@@ -61,6 +61,7 @@ test('Playable board: Rock warning on four rails, not inside squares; then nativ
   await expect(frame).toBeVisible();
   await expect(frame).toHaveAttribute('data-phase','warn');
   await expect(frame.locator('.wcw-lava-plaque')).toHaveText('Dung Nham');
+  await expect(frame.locator('.wcw-lava-plaque')).toHaveCSS('color', 'rgb(255, 244, 222)');
   await expect(page.locator('.wcb .wcb-tag[title*="Đá Lửa"]').first()).toBeVisible();
   expect(await frame.evaluate(el=>{
     const b=el.parentElement!.querySelector<HTMLElement>('.wcb')!;
@@ -83,6 +84,7 @@ test('Playable board: Rock warning on four rails, not inside squares; then nativ
   await play(page,f.impact);
   await expect(frame).toHaveAttribute('data-phase','cool');
   await expect(frame).toBeHidden();
+  await expect(frame.locator('.wcw-lava-plaque b')).toBeEmpty();
   const played=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).moves,storage);
   expect(played).toHaveLength(f.moves.length+2);expect(played.at(-1)).toEqual(f.impact);
 });
@@ -91,7 +93,9 @@ test('Loading at last warning never replays the cue; reduced motion keeps one st
   await page.setViewportSize({width:360,height:740});
   await page.emulateMedia({reducedMotion:'reduce'});
   await join(page,true);
-  await expect(page.locator('.wcw-lava-warning')).toBeHidden();
+  const idleFrame = page.locator('.wcw-lava-warning');
+  await expect(idleFrame).toBeHidden();
+  await expect(idleFrame.locator('.wcw-lava-plaque b')).toBeEmpty();
   let f=await join(page);
   await play(page,f.warning);
   const frame=page.locator('.wcw-lava-warning');

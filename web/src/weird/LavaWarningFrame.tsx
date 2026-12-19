@@ -28,6 +28,8 @@ export default function LavaWarningFrame({ signal, rockVisualClock }: {
   const run = useRef<Run | null>(null);
   const [asset, ready] = useState(false);
   const [prefs, setPrefs] = useState(preferences);
+  const [painted, setPainted] = useState(false);
+  const paintedRef = useRef(false);
 
   useEffect(() => {
     const img = new Image();
@@ -46,7 +48,13 @@ export default function LavaWarningFrame({ signal, rockVisualClock }: {
     const el = box.current, c = canvas.current, title = plaque.current, img = image.current;
     const board = el?.parentElement?.querySelector<HTMLElement>('.wcb');
     if (!el || !c || !title || !board) return;
-    const hide = () => { el.hidden = true; delete el.dataset.phase; };
+    // The forecast clock may retain a cooled cue. Expose its title only while painted.
+    const showTitle = (visible: boolean) => {
+      if (paintedRef.current === visible) return;
+      paintedRef.current = visible;
+      setPainted(visible);
+    };
+    const hide = () => { el.hidden = true; delete el.dataset.phase; showTitle(false); };
     if (!signal || prefs.off) { run.current = null; hide(); return; }
     if (signal.phase === 'warn' && run.current?.id !== signal.at) {
       run.current = { id: signal.at, start: performance.now() };
@@ -116,6 +124,7 @@ export default function LavaWarningFrame({ signal, rockVisualClock }: {
         el.hidden = false;
         el.style.opacity = String(opacity);
         el.dataset.phase = signal.phase;
+        showTitle(true);
       } else hide();
       if (animate) raf = requestAnimationFrame(tick);
     }
@@ -133,7 +142,7 @@ export default function LavaWarningFrame({ signal, rockVisualClock }: {
       <canvas ref={canvas} />
       <span ref={plaque} className="wcw-lava-plaque">
         <img src={`${base}art/icons/weather/lava.png`} alt="" draggable={false} />
-        <b>{t('weather.lava')}</b>
+        <b>{painted ? t('weather.lava') : null}</b>
       </span>
     </div>
   );

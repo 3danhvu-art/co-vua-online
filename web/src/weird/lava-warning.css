@@ -19,7 +19,7 @@
   align-items: center;
   gap: calc(var(--lava-icon-size) * .28);
   transform: translate(-50%, -50%);
-  color: #fff4de;
+  color: var(--weather-lava-plaque-ink);
   white-space: nowrap;
   font-family: var(--font-body);
   line-height: 1;
