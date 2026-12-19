@@ -195,7 +195,7 @@ function statusOf(state: WeirdState, judgeMaterial: boolean, hasBoardMove = () =
   if (state.cards?.pendingRevive) return { over: false, turn: state.turn, check: false };
   const check = weirdInCheck(state);
   // Đang đi nước giả hoặc còn lá "tính nước" đánh được thì chưa hết nước.
-  if (!isGhostActive(state) && !hasBoardMove() && !labShieldSacrificeMoves(state).length && !cardsCanAct(state) && !blessCanAct(state) && !returnCanAct(state)) {
+  if (!isGhostActive(state) && !hasBoardMove() && !hasLegalShieldSacrifice(state) && !cardsCanAct(state) && !blessCanAct(state) && !returnCanAct(state)) {
     return check ? { over: true, winner: other(state.turn), reason: 'checkmate' } : { over: true, winner: null, reason: 'stalemate' };
   }
   const draw = (reason: 'insufficient' | 'threefold' | 'fifty'): Status => ({ over: true, winner: null, reason });
@@ -566,7 +566,7 @@ function processReviveCapture(before: WeirdState, applied: Applied, projectWeath
         // Resolve a terminal position after the choice instead when such an effect is active.
         const enemy = other(mover);
         const enemyHidden = cards.fog?.color === enemy || cards.ghost?.color === enemy;
-        const noReply = !enemyHidden && !hasLegalMove(probe) && !cardsCanAct(probe) && !blessCanAct(probe) && !returnCanAct(probe) && (!weirdInCheck(probe) || crown(probe) === null);
+        const noReply = !enemyHidden && !hasLegalMove(probe) && !(isV4(probe) && hasLegalShieldSacrifice(probe)) && !cardsCanAct(probe) && !blessCanAct(probe) && !returnCanAct(probe) && (!weirdInCheck(probe) || crown(probe) === null);
         if (squares.length > 0 && !lost && !noReply) {
           pendingRevive = { color: mover, type: watch.type, victimId: watch.victimId, origin: watch.square, squares };
         }
@@ -691,7 +691,7 @@ function finishTurnCore(state: WeirdState, rawApplied: Applied, projectWeather: 
     }
   }
 
-  const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 && !labShieldSacrificeMoves(next).length && !cardsCanAct(next)
+  const crowned = next.extra === null && !next.weather?.lost && weirdInCheck(next) && legalMoves(next).length === 0 && !hasLegalShieldSacrifice(next) && !cardsCanAct(next)
     && !blessCanAct(next) && !returnCanAct(next) // Ruleset 4: hành động không tốn lượt còn giải được chiếu thì chưa lên ngôi.
     ? crown(next)
     : null;
@@ -763,6 +763,22 @@ function shieldChoices(state:WeirdState):ShieldChoice[]{
 }
 export const labShieldSacrificeMoves=(state:WeirdState)=>shieldChoices(state).map(x=>x.move);
 
+/** Tách nước ứng viên trên bàn nhìn thấy khỏi nước thực hiện được. Từ chối va chạm mà không tiêu Khiên. */
+function prepareShieldSacrifice(state: WeirdState, move: WeirdMove): WeirdState | null {
+  const board = [...state.board];
+  board[move.from] = spend(board[move.from]!, 'shield');
+  const stripped = { ...state, board };
+  return !state.cards || resolvedProjection(stripped, move).resolved.kind === 'real' ? stripped : null;
+}
+
+/** Dùng khi phân xử; không gọi playWeird/weirdStatus từ trong phép dò tiếp diễn. */
+export function hasLegalShieldSacrifice(state: WeirdState): boolean {
+  const choices = shieldChoices(state);
+  return isV4(state) && state.cards
+    ? choices.some(({ move }) => prepareShieldSacrifice(state, move) !== null)
+    : choices.length > 0;
+}
+
 /**
  * Đi một nước; null nếu sai luật, ván đã kết thúc, đang chờ chọn ô phục sinh, hoặc đang đi nước giả Trợ Quân.
  * Nước chọn trong góc nhìn mà luật thật không có thì xử theo luật va chạm (resolveMove):
@@ -779,15 +795,8 @@ export function playWeird(state: WeirdState, input: MoveInput): Played | 'forbid
     if(!selected)return null;
     if(isV4(state)){
       // Đi như nước thường trên ván thật đã tiêu Khiên: thời tiết bốc thật, quân ẩn va chạm như mọi nước.
-      const from=selected.move.from;
-      const board=[...state.board];
-      board[from]=spend(board[from]!,'shield');
-      const stripped={...state,board};
-      // Quân ẩn chặn đường: bác, không mất Khiên, không mất lượt (Vũ chốt).
-      if(state.cards){
-        const chosen=viewMoves(stripped).find(wanted)??legalMoves(stripped).find(wanted);
-        if(chosen&&resolvedProjection(stripped,chosen).resolved.kind!=='real')return 'forbidden';
-      }
+      const stripped = prepareShieldSacrifice(state, selected.move);
+      if (!stripped) return 'forbidden';
       const played=playWeird(stripped,{from:input.from,to:input.to,via:selected.move.kind,...(input.promotion&&{promotion:input.promotion})});
       if(!played||played==='forbidden')return played;
       const event={type:'labShieldSacrifice',piece:selected.piece,from:input.from,to:input.to} as const;

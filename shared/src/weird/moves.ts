@@ -1,5 +1,5 @@
 import type { Color, Promotion } from '../rules';
-import { advanceWeird, isGhostActive, weirdStatus } from './game';
+import { advanceWeird, isGhostActive, hasLegalShieldSacrifice, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, wardOf } from './abilities';
 import { isV4 } from './ruleset';
 import { applyBless, blessGuard, blessOnDeath } from './abilities/bless';
@@ -993,12 +993,13 @@ export function returnCanAct(state: WeirdState): boolean {
 }
 
 /**
- * Sau một hành động không tốn lượt, bên đi còn làm được gì không (C4): nước thường, lá tốn lượt,
+ * Sau một hành động không tốn lượt, bên đi còn làm được gì không (C4): nước thường, nước tự phá Khiên, lá tốn lượt,
  * hoặc một hành động không tốn lượt khác (ví dụ đặt quân bị Sợ Hãi về rồi Ban Phước gỡ).
  * Dừng chắc chắn: mỗi bước tiêu một Ban Phước hoặc bớt một quân đang nghỉ.
  */
 function canActAfterFree(state: WeirdState): boolean {
-  return hasLegalMove(state) || cardsCanAct(state) || blessCanAct(state) || returnCanAct(state);
+  return hasLegalMove(state) || hasLegalShieldSacrifice(state)
+    || cardsCanAct(state) || blessCanAct(state) || returnCanAct(state);
 }
 
 /** Exact existence check for search leaves, without generating every legal move. */

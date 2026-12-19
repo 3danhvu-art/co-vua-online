@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Color } from '../../rules';
 import { type AbilityCode, makePiece, nameOf, parseSquare, type Piece, type PieceType, type WeirdState } from '../board';
+import { withHand } from '../cards/test-utils';
 import { orderValue } from '../engine';
 import { isBlessAction, isMoveAction, isReturnAction, labShieldSacrificeMoves, legalMoves, newWeirdGame, playAction, replayWeird, weirdFromFen, weirdStatus, withSeen, type Loadout, type WeirdAction } from '../game';
 import { loadoutErrors, mirrorLoadout } from '../loadout';
@@ -127,6 +128,41 @@ describe.each([false, true])('bot ruleset 4 • đảo màu %s', (flip) => {
     expect(after.turn).not.toBe(me);
     expect(after.board[parseSquare(c('g7'))!]!.spent).toContain('shield');
     expect(weirdStatus(after)).toMatchObject({ over: true, winner: me, reason: 'checkmate' });
+  });
+
+  it('Ban Phước gỡ Sợ Hãi để mở nước tự phá Khiên duy nhất: chưa hòa bí', () => {
+    const fen = 'r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1';
+    const s = build(fen, { f6: ['bless'], g6: ['shield'] }, { g6: { fear: 2 } });
+    expect(legalMoves(s)).toHaveLength(0);
+    expect(labShieldSacrificeMoves(s)).toHaveLength(0);
+    expect(weirdStatus(s).over).toBe(false);
+    // Nếu Ban Phước đã tiêu, thế ban đầu thật sự hòa bí.
+    const spent = build(fen, { f6: ['bless'], g6: ['shield'] }, { f6: { spent: ['bless'] }, g6: { fear: 2 } });
+    expect(weirdStatus(spent)).toMatchObject({ over: true, reason: 'stalemate' });
+
+    const bless = { bless: c('f6') };
+    const move = { from: c('g6'), to: c('g7'), via: 'normal', breakOwnShield: true } as const;
+    const afterBless = apply(s, [bless]);
+    expect(afterBless.turn).toBe(me);
+    expect(legalMoves(afterBless)).toHaveLength(0);
+    expect(labShieldSacrificeMoves(afterBless)).toHaveLength(1);
+    const actions = turn(s);
+    expect(actions).toEqual([bless, move]);
+    expect(weirdStatus(apply(s, actions))).toMatchObject({ over: true, reason: 'checkmate', winner: me });
+  });
+
+  it('không tính nước tự phá trông như hợp lệ khi Con Bạc ẩn đang ghim Tốt', () => {
+    const fen = 'r5nk/5K2/5NP1/7p/8/8/8/4rr2 w - - 0 1';
+    const pos = (fear: number) => withHand(build(fen,
+      { f6: ['bless'], g6: ['shield'], h5: ['gambler'] },
+      { g6: { fear }, h5: { shown: [], gamble: [2] }, ...(fear ? {} : { f6: { spent: ['bless'] } }) },
+    ), me, []);
+    const locked = pos(2);
+    const cleansed = pos(0);
+    expect(labShieldSacrificeMoves(cleansed)).toHaveLength(1); // ứng viên nhìn thấy, không tiết lộ quân ghim
+    expect(weirdStatus(cleansed)).toMatchObject({ over: true, reason: 'stalemate' });
+    expect(weirdStatus(locked)).toMatchObject({ over: true, reason: 'stalemate' });
+    expect(playAction(locked, { bless: c('f6') })).toBeNull();
   });
 
   it('còn nước thường thì không tự phá Khiên', () => {
