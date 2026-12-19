@@ -13,6 +13,7 @@ python3 horrorfic.py   # -> bg-scene-{day,night}.png (Ngày: thánh đường s�
 python3 sun_moon_board.py # -> web/public/art/skins/sun-moon-goddess/ (12 quân v6 từ sun_moon_v6.py, bàn Song Giới, 12 props, khung 360px, preview, skin.json)
 node sun_moon_vfx.mjs     # -> web/public/art/skins/sun-moon-goddess/fx/ (8 strip move/capture bằng pixelfx + piece-vfx.json)
 python3 sun_moon_scene_vfx.py # -> web/public/art/skins/sun-moon-goddess/fx/ (frame-vfx, frame-win-sun/moon, idle-ground, win-white/black + ground-vfx.json)
+python3 shop_bg_thumbs.py # -> web/public/art/skins/<id>/shop-bg-{light,dark}.webp (ảnh nhỏ 192px của món Nền web trong shop, dựng từ chính các lớp nền trang; cần cairosvg)
 ```
 
 Ảnh được gắn qua token `--page-decor` (lớp cố định theo khung nhìn, chỉ trên `body`) và `--page-art` (lớp lặp, cũng dùng ở sân khấu thẻ shop) trong `web/src/ui/skins/<id>.css`.

@@ -404,7 +404,7 @@
   image-rendering: pixelated;
 }
 .wch-rat-run { animation: wch-rat-legs 0.24s steps(1) infinite, wch-rat-runvis 7s linear both; }
-.wch-rat-sniff { background-position-x: 100%; animation: wch-rat-sniffvis 7s linear both, wch-rat-nose 0.4s steps(1) infinite; }
+.wch-rat-sniff { background-position-x: 100%; animation: wch-rat-sniffvis 7s linear both, wch-rat-nose 0.4s steps(5) infinite; }
 @keyframes wch-rat-ltr {
   0% { transform: translateX(calc(-40 * var(--S))); }
   20%, 42% { transform: translateX(calc(130 * var(--S))); }

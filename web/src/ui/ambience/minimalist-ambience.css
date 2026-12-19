@@ -269,7 +269,7 @@
 }
 .wcm-campus .c-sway { animation: wcm-sway 5s ease-in-out infinite alternate; }
 @keyframes wcm-sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
-.wcm-campus .c-burner { transform-box: fill-box; transform-origin: center; animation: wcm-burner 0.9s steps(3) infinite; }
+.wcm-campus .c-burner { transform-box: fill-box; transform-origin: center; animation: wcm-burner 0.9s steps(12) infinite; }
 @keyframes wcm-burner { 0% { opacity: 0.5; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.25); } 100% { opacity: 0.7; } }
 .wcm-campus .c-bird { animation: wcm-orbit calc(13s + var(--i) * 2s) linear calc(var(--i) * -3s) infinite; }
 @keyframes wcm-orbit {

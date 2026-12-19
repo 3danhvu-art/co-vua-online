@@ -114,7 +114,7 @@ AI 3 draws board and piece VFX per skin (piece idle, move, capture, check, promo
 | Alpha | 0 or 255; no blur, no soft glow, no gradients; fades are done by dithering or by removing pixels |
 | Colour | 3-tone ramps from section 3 (H/B/S) + outline; at most 4 colours per effect |
 | Light | from the left, as on the pieces |
-| Timing | `steps(n)` at 12 fps (6-8 fps for idle loops); one-shot effects max 1.2 s (game result max 2.0 s); start after the 180 ms slide |
+| Timing | Every motion plays at **24 fps or more** (owner, 2026-12-19): code motion uses `steps(n)` with n ≥ 25 × the longest keyframe segment in seconds (or a smooth curve); pixelfx effects are authored at 12/8 fps and baked at 24 (`MIN_FX_FPS` in `web/src/vfx/bridge.ts`); new sprite strips and animated images are drawn at 24 fps or more. Two-state blinks (on/off) are not motion. One-shot effects max 1.2 s (game result max 2.0 s); start after the 180 ms slide |
 | Size | exactly one square, 40x40 native (nothing spills into neighbours); board-wide effects only for weather and ambient |
 | Readability | never hide a piece for more than 2 frames; never cover coordinates for long; check keeps the red `--danger` ring |
 | Hues | ice blue, lava orange, portal violet are weather only; red is check and danger; honey is UI accent |
