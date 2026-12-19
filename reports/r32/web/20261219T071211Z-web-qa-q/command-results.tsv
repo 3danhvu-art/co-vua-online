@@ -1,0 +1,84 @@
+check	exit	scope
+F-build	0	command exit only
+F-focus	0	85 passed (85)
+F-frames	0	1 passed (1)
+F-guide	1	2 failed; 2 passed
+F-known-owner	0	3 passed
+F-new	0	3 passed (3)
+F-other	0	42 passed (42)
+F-reg	0	23 passed (23)
+F-shop	0	1 passed
+F-versions	1	2 failed; 1 passed
+F-warning-build	0	command exit only
+F-warning-post	0	29 passed (29)
+F-warning-pre	1	1 failed (1)
+FLIP-build	0	command exit only
+FLIP-unit	0	205 passed (205)
+SLIDE-build	0	command exit only
+SLIDE-unit	0	204 passed (204)
+driver-FLIP-1280	0	2 passed
+driver-FLIP-375	0	2 passed
+driver-base-1280	0	2 passed
+driver-base-375	0	2 passed
+fix-motion-1280	1	1 failed; 2 passed
+fix-motion-375	0	3 passed
+flip-FLIP-1280	1	2 failed; 2 passed
+flip-FLIP-375	1	2 failed; 2 passed
+flip-base-1280	1	3 failed; 1 passed
+flip-base-375	1	3 failed; 1 passed
+m2-SLIDE-1280	1	2 failed; 5 passed
+m2-SLIDE-375	0	7 passed
+m2-base-1280	1	3 failed; 4 passed
+m2-base-375	1	3 failed; 4 passed
+orig-SLIDE-1280	0	1 passed
+orig-SLIDE-375	1	1 failed
+orig-base-1280	1	1 failed
+orig-base-375	1	1 failed
+slide-fix-build	0	command exit only
+slide-fix-post	0	90 passed (90)
+slide-fix-pre	1	1 failed (1)
+start-build	0	command exit only
+start-motion-1280	0	3 passed
+start-motion-375	0	3 passed
+start-post	1	1 failed | 89 passed (90)
+start-pre	1	1 failed (1)
+start-real-event-build	0	command exit only
+start-real-event-post	0	90 passed (90)
+start-real-event-pre	1	1 failed (1)
+static-FLIP-1280-early	0	1 passed
+static-FLIP-375-early	0	1 passed
+static-SLIDE-1280-edge	1	1 failed; 2 passed
+static-SLIDE-375-edge	1	1 failed; 2 passed
+static-SLIDE-375-mobile-history	0	1 passed
+static-SLIDE-orient-375-mobile-history	0	1 passed
+static-base-1280-early	1	1 failed
+static-base-1280-edge	1	1 failed; 2 passed
+static-base-375-early	1	1 failed
+static-base-375-edge	1	1 failed; 2 passed
+static-guide	0	4 passed
+drop-SLIDE-1280	1	1 failed
+drop-SLIDE-375	1	1 failed
+drop-base-1280	1	1 failed
+drop-base-375	1	1 failed
+rapid-SLIDE-1280	1	1 failed
+rapid-SLIDE-375	1	1 failed
+rapid-base-1280	1	1 failed
+rapid-base-375	1	1 failed
+rapid-separated-SLIDE-1280	0	1 passed
+rapid-separated-SLIDE-375	0	1 passed
+rapid-separated-base-1280	0	1 passed
+rapid-separated-base-375	0	1 passed
+explicit-skin-SLIDE-1280	0	1 passed
+explicit-skin-SLIDE-375	0	1 passed
+explicit-skin-base-1280	0	1 passed
+explicit-skin-base-375	0	1 passed
+horror-SLIDE-1280	0	1 passed
+horror-SLIDE-375	0	1 passed
+horror-SLIDE-start-1280	0	1 passed
+horror-SLIDE-start-375	0	1 passed
+horror-base-1280	1	1 failed
+horror-base-375	1	1 failed
+rapid-separated-SLIDE-1280	0	1 passed
+rapid-separated-SLIDE-375	0	1 passed
+rapid-separated-base-1280	0	1 passed
+rapid-separated-base-375	0	1 passed

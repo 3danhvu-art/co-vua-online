@@ -1,0 +1,139 @@
+diff --git a/web/src/courses/CoursePage.tsx b/web/src/courses/CoursePage.tsx
+index 5ffaddbd9fb530034bd706411b1bd6a3fce140e9..d0db239d5bea1417cbd8ba00e18f02c5e5fb643a 100644
+--- a/web/src/courses/CoursePage.tsx
++++ b/web/src/courses/CoursePage.tsx
+@@ -71,8 +71,8 @@ export default function CoursePage({
+   }
+ 
+   const syncBadge = scope.userId ? (
+-    <span className="wccr-sync" role="status" data-status={writer.canSync ? writer.status : 'offline'}>
+-      {!writer.canSync || writer.status === 'error'
++    <span className="wccr-sync" role="status" data-status={scope.hasVolatileSnapshot() ? 'memory-only' : writer.canSync ? writer.status : 'offline'}>
++      {scope.hasVolatileSnapshot() ? t('puzzleGame.onlyInTab') : !writer.canSync || writer.status === 'error'
+         ? t('puzzleGame.savedLocallyOffline')
+         : writer.status === 'saving'
+           ? t('puzzleGame.saving')
+diff --git a/web/src/i18n/messages/learning/de.ts b/web/src/i18n/messages/learning/de.ts
+index e3b4013c90be9ef9f04680367113a9b0e05b210e..4147bc6ebc33a4656cb34243fccb08df7504fdd2 100644
+--- a/web/src/i18n/messages/learning/de.ts
++++ b/web/src/i18n/messages/learning/de.ts
+@@ -1,6 +1,7 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.onlyInTab": "Die lokale Kopie liegt nur in diesem Tab. Bis zur Synchronisierung nicht schließen.",
+   "puzzleGame.streakEndedFeedback": "Falsch. Deine Serie endet nach {0} Aufgaben. {1}",
+   "puzzleGame.alternativeSolved": "Richtig! Eine alternative Lösung. {0}",
+   "puzzleGame.correctContinue": "Richtig! Finde den nächsten Zug.",
+diff --git a/web/src/i18n/messages/learning/en-GB.ts b/web/src/i18n/messages/learning/en-GB.ts
+index 7666a7f95dace9e4c0fd6ce11ac437d478ae266e..73f5153c0a7c97630055a8ddc15eb6180fb14a15 100644
+--- a/web/src/i18n/messages/learning/en-GB.ts
++++ b/web/src/i18n/messages/learning/en-GB.ts
+@@ -1,6 +1,7 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.onlyInTab": "The local copy is only in this tab. Keep it open until synced.",
+   "puzzle.pz-21.hint": "Two white rooks on the d-file can break through the black rook’s defence.",
+   "coursePage.fiveInteractiveStagesPlusEndgame": "Work through five interactive stages, then practise endgames against Stockfish.",
+   "stage.tactics.description": "Recognise and use forks and pins that can decide a game.",
+diff --git a/web/src/i18n/messages/learning/en-US.ts b/web/src/i18n/messages/learning/en-US.ts
+index 3783e4138dae022870f6a89bfb39676d48914e4f..dd7c13fb4bbde42df96df246f17245ba92e81fa4 100644
+--- a/web/src/i18n/messages/learning/en-US.ts
++++ b/web/src/i18n/messages/learning/en-US.ts
+@@ -1,6 +1,7 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.onlyInTab": "The local copy is only in this tab. Keep it open until synced.",
+   "puzzleGame.streakEndedFeedback": "Incorrect. Your streak ended after {0} puzzles. {1}",
+   "puzzleGame.alternativeSolved": "Correct! You found another solution. {0}",
+   "puzzleGame.correctContinue": "Correct! Find the next move.",
+diff --git a/web/src/i18n/messages/learning/vi.ts b/web/src/i18n/messages/learning/vi.ts
+index c279a3b6cf14c7c323e341120dd99ce6c115d1ad..47f2c1f0dfe341debf12c77f07e5e6cda95cc1b9 100644
+--- a/web/src/i18n/messages/learning/vi.ts
++++ b/web/src/i18n/messages/learning/vi.ts
+@@ -1,4 +1,5 @@
+ export default {
++  "puzzleGame.onlyInTab": "Bản cục bộ chỉ ở trong tab này. Đừng đóng tab trước khi đồng bộ.",
+   "puzzleGame.streakEndedFeedback": "Sai mất rồi! Chuỗi của bạn dừng ở {0} bài. {1}",
+   "puzzleGame.alternativeSolved": "Chính xác! (Lời giải thay thế) {0}",
+   "puzzleGame.correctContinue": "Chính xác! Hãy tìm nước đi tiếp theo.",
+diff --git a/web/src/i18n/messages/learning/zh-CN.ts b/web/src/i18n/messages/learning/zh-CN.ts
+index 58a4ee4ceb175f822fb51e7145536fe245ab9144..866779b508f1ff422cfdb625b27e4e17d9617899 100644
+--- a/web/src/i18n/messages/learning/zh-CN.ts
++++ b/web/src/i18n/messages/learning/zh-CN.ts
+@@ -1,6 +1,7 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.onlyInTab": "本地副本仅保存在此标签页。同步前请勿关闭。",
+   "puzzleGame.streakEndedFeedback": "走错了。你的连胜止于 {0} 题。{1}",
+   "puzzleGame.alternativeSolved": "正确！这是另一种解法。{0}",
+   "puzzleGame.correctContinue": "正确！请找下一步。",
+diff --git a/web/src/i18n/messages/learning/zh-TW.ts b/web/src/i18n/messages/learning/zh-TW.ts
+index aa27b0b125fa1e874c8e41b74716a5dd77b773b8..bfd2739ed9f56a293f98e8ffcca9e9a6ebed4344 100644
+--- a/web/src/i18n/messages/learning/zh-TW.ts
++++ b/web/src/i18n/messages/learning/zh-TW.ts
+@@ -1,6 +1,7 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.onlyInTab": "本機副本只保存在此分頁。同步前請勿關閉。",
+   "puzzleGame.streakEndedFeedback": "走錯了。你的連勝止於 {0} 題。{1}",
+   "puzzleGame.alternativeSolved": "正確！這是另一種解法。{0}",
+   "puzzleGame.correctContinue": "正確！請找下一步。",
+diff --git a/web/src/lib/learningDurability.qa.test.tsx b/web/src/lib/learningDurability.qa.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9ccdd5bfb66ccc327e79dd5d186618e2c668da4
+--- /dev/null
++++ b/web/src/lib/learningDurability.qa.test.tsx
+@@ -0,0 +1,20 @@
++// @vitest-environment jsdom
++import {render, screen, act, cleanup} from '@testing-library/react';
++import {MemoryRouter} from 'react-router';
++import {afterEach,expect,it,vi} from 'vitest';
++import {LearningProgressProvider,useLearningScope} from './learningScope';
++import CoursePage from '../courses/CoursePage';
++import PuzzleGame from '../puzzles/PuzzleGame';
++vi.mock('react-chessboard',()=>({Chessboard:()=>null}));
++afterEach(()=>{cleanup();vi.restoreAllMocks();localStorage.clear()});
++function LocalEdit(){const scope=useLearningScope();return <button onClick={()=>{scope.store.setItem('co-vua:courses',JSON.stringify({completedIds:['fixture']}));scope.changed()}}>QA edit</button>}
++it('Course and Puzzle do not claim a durable local copy when an edit exists in RAM only',()=>{
++ const fake=vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw new DOMException('quota','QuotaExceededError')});
++ render(<MemoryRouter><LearningProgressProvider client={null} userId="qa-owner" generation={1} isCurrent={()=>true}><CoursePage/><PuzzleGame/><LocalEdit/></LearningProgressProvider></MemoryRouter>);
++ act(()=>screen.getByText('QA edit').click());
++ expect(fake).toHaveBeenCalled();
++ const badges=Array.from(document.querySelectorAll('.wccr-sync,.wcpz-sync'));
++ expect(badges).toHaveLength(2);
++ expect(badges.map(e=>e.getAttribute('data-status'))).toEqual(['memory-only','memory-only']);
++ expect(badges.every(e=>e.textContent?.includes('tab'))).toBe(true);
++});
+diff --git a/web/src/lib/learningScope.tsx b/web/src/lib/learningScope.tsx
+index 3265616614a7d53c66c0fb38e75647c007cc5fd7..146cf62aba567479a937f68c8c192777b6fde66f 100644
+--- a/web/src/lib/learningScope.tsx
++++ b/web/src/lib/learningScope.tsx
+@@ -72,7 +72,7 @@ function createScope(environment: string | null, { client, userId, isCurrent }:
+     },
+   } : null;
+   return {
+-    userId, store, changed, current, remote, saveRemote,
++    userId, store, changed, current, remote, saveRemote, hasVolatileSnapshot: () => memory.size > 0,
+     activate: () => { if (lifetime.signal.aborted) lifetime = new AbortController(); },
+     dispose: () => lifetime.abort(),
+     subscribe(listener: () => void) {
+diff --git a/web/src/puzzles/PuzzleGame.tsx b/web/src/puzzles/PuzzleGame.tsx
+index d724032dc3108c2bc5eb89ff9311d7d71951d9e5..9c3c1015023e5bb95e716ec8a44ff78299b703d2 100644
+--- a/web/src/puzzles/PuzzleGame.tsx
++++ b/web/src/puzzles/PuzzleGame.tsx
+@@ -427,8 +427,8 @@ export default function PuzzleGame({
+             </div>
+ 
+             {scope.userId && (
+-              <div className="wcpz-sync" role="status" data-status={writer.canSync ? writer.status : 'offline'}>
+-                {!writer.canSync || writer.status === 'error'
++              <div className="wcpz-sync" role="status" data-status={scope.hasVolatileSnapshot() ? 'memory-only' : writer.canSync ? writer.status : 'offline'}>
++                {scope.hasVolatileSnapshot() ? t('puzzleGame.onlyInTab') : !writer.canSync || writer.status === 'error'
+                   ? t('puzzleGame.savedLocallyOffline')
+                   : writer.status === 'saving'
+                     ? t('puzzleGame.saving')

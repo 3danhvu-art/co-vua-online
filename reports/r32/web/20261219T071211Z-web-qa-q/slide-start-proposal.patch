@@ -1,0 +1,67 @@
+diff --git a/web/src/ui/board-reorientation.qa.test.tsx b/web/src/ui/board-reorientation.qa.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..b99134238ae832f1a1cad1743e33723685d5c39e
+--- /dev/null
++++ b/web/src/ui/board-reorientation.qa.test.tsx
+@@ -0,0 +1,21 @@
++// @vitest-environment jsdom
++import {act,cleanup,fireEvent,render} from '@testing-library/react';
++import {it,expect,vi,afterEach} from 'vitest';
++import PixelBoard,{type MoveFx} from './board';
++import type {PieceCode} from './game-data';
++// jsdom does not expose AnimationEvent; supply the browser event signature before React resolves vendor event names.
++vi.hoisted(() => {
++  if (!('AnimationEvent' in window)) Object.defineProperty(window,'AnimationEvent',{configurable:true,value:class extends Event {}});
++});
++afterEach(()=>{cleanup();vi.useRealTimers()});
++it('interrupts only generic slide on reorientation without replaying it or hiding the skin capture',()=>{
++ vi.useFakeTimers();const fx:MoveFx={id:1,from:'e4',to:'d5',capture:true,check:null};
++ const scene=(side:'w'|'b',id:number)=><PixelBoard pieces={{d5:'wp',e1:'wk',e8:'bk'}} pieceSrc={(code:PieceCode)=>'/'+code+'.png'} fx={{...fx,id}} orientation={side} showcaseSkin="horrorfic-chess"/>;
++ const view=render(scene('w',1));const slide=()=>document.querySelector('[data-sq="d5"] .wcb-piece.slide');
++ expect(slide()).not.toBeNull();act(()=>vi.advanceTimersByTime(50));
++ view.rerender(scene('b',1));expect(slide()).not.toBeNull();
++ // The browser has now reported the first CSS animation. Only a subsequent reorientation should interrupt it.
++ const started=new Event('animationstart',{bubbles:true});Object.defineProperty(started,'animationName',{value:'wcb-slide'});fireEvent(slide()!,started);
++ view.rerender(scene('w',1));expect(slide()).toBeNull();expect(document.querySelector('[data-sq="d5"]')?.getAttribute('data-fx')).toBe('capture');
++ view.rerender(scene('b',1));expect(slide()).toBeNull();view.rerender(scene('w',2));expect(slide()).not.toBeNull();
++});
+diff --git a/web/src/ui/board.tsx b/web/src/ui/board.tsx
+index d5b996fb7cac2df6cb4bf6b5e4fa1a55aeb63907..003ed1b0c04ccf6f4f115d108644e8ceb18f8f0e 100644
+--- a/web/src/ui/board.tsx
++++ b/web/src/ui/board.tsx
+@@ -1,4 +1,4 @@
+-import { useEffect } from 'react';
++import { useEffect, useLayoutEffect } from 'react';
+ import { playSfx } from '../audio/soundManager';
+ import { useLocale } from '../i18n/LocaleProvider';
+ /**
+@@ -120,6 +120,14 @@ export default function PixelBoard({
+   const landing = useOneShot(fx?.id);
+   const [finishedSlide, setFinishedSlide] = useState<number | null>(null);
+   useEffect(() => { if (fx == null) setFinishedSlide(null); }, [fx]);
++  // An expensive skin can rotate before the browser paints the first frame. Do
++  // not consume a move until its own CSS animation has actually started.
++  const [startedSlide, setStartedSlide] = useState<{id:number; side:Side} | null>(null);
++  const hasTurned = fx != null && startedSlide?.id === fx.id && startedSlide.side !== orientation;
++  useLayoutEffect(() => {
++    if (hasTurned && fx) setFinishedSlide(fx.id);
++    if (!fx) setStartedSlide(null);
++  }, [hasTurned, fx]);
+   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
+   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
+   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
+@@ -313,9 +321,12 @@ export default function PixelBoard({
+                 <NguyetEvent key={`nguyet-origin:${nguyetShot.token}`} shot={nguyetShot} facing={orientation} origin />}
+               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
+               {piece && (
+-                <span data-far={piece[0] !== orientation || undefined} onAnimationEnd={(event) => {
++                <span data-far={piece[0] !== orientation || undefined} onAnimationStart={(event) => {
++                  if (landingMove && event.target === event.currentTarget && event.animationName === 'wcb-slide')
++                    setStartedSlide({id: landingMove.id, side: orientation});
++                }} onAnimationEnd={(event) => {
+                   if (landingMove && event.target === event.currentTarget && event.animationName === 'wcb-slide') setFinishedSlide(landingMove.id);
+-                }} className={`wcb-piece${landingMove && finishedSlide !== landingMove.id ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
++                }} className={`wcb-piece${landingMove && !hasTurned && finishedSlide !== landingMove.id ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
+                   {pieceSkin === NGUYET_NHAT
+                     ? <NguyetPiece code={piece} className="px" square={sq}
+                       motion={prefs.motion && !viewing && !result && nguyetShot?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />
