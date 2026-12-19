@@ -6,7 +6,7 @@ import { botCardActions, botGhostMove, botReviveMove, botSwap, cardBonus } from 
 import { CARD_INFO } from '../cards/catalog';
 import type { CardInput, CardRulesVersion } from '../cards/types';
 import { MATE } from '../engine';
-import { isCardAction, isGhostAction, isGhostActive, isMoveAction, isReviveAction, legalMoves, playAction, weirdViewStatus, withSeen, type BlessInput, type ReturnInput, type WeirdAction } from '../game';
+import { isCardAction, isGhostAction, isGhostActive, isMoveAction, isReviveAction, labShieldSacrificeMoves, legalMoves, playAction, weirdViewStatus, withSeen, type BlessInput, type MoveInput, type ReturnInput, type WeirdAction } from '../game';
 import { blessCanAct } from '../moves';
 import { isV4 } from '../ruleset';
 import { stateFromHintSnapshot, type WeirdHintSnapshot } from '../view';
@@ -127,6 +127,27 @@ export function botFreeAction(view: WeirdState): BlessInput | ReturnInput | null
   return null;
 }
 
+/**
+ * Tự phá Khiên (C12, ruleset 4): chỉ khi không còn nước thường và không còn hành động không tốn lượt nào (đã làm
+ * hết ở botFreeAction), mà vẫn còn nước tự phá hợp lệ — để máy không đứng im ở thế luật coi là chưa hết nước.
+ * Chọn nước có điểm evaluateWeirdBot cao nhất (chiếu hết thắng hẳn), giữ thứ tự khi bằng điểm.
+ * Luật chỉ mở nước này ở ván không bài, không thời tiết (xem shieldChoices).
+ */
+export function botShieldSacrifice(view: WeirdState): MoveInput | null {
+  if (!isV4(view) || legalMoves(view).length > 0) return null;
+  const side = view.turn;
+  let best: { input: MoveInput; score: number } | null = null;
+  for (const move of labShieldSacrificeMoves(view)) {
+    const input: MoveInput = { from: nameOf(move.from), to: nameOf(move.to), ...(move.promotion && { promotion: move.promotion }), via: move.kind, breakOwnShield: true };
+    const played = playAction(view, input);
+    if (!played || played === 'forbidden') continue;
+    const status = weirdViewStatus(played.state, side);
+    const score = status.over ? (status.winner === null ? 0 : status.winner === side ? MATE : -MATE) : evaluateWeirdBot(played.state, side);
+    if (!best || score > best.score) best = { input, score };
+  }
+  return best?.input ?? null;
+}
+
 /** Chạy tìm kiếm theo mức rồi sắp thứ tự thử nước. Chỉ dùng thông tin công khai trong snapshot. */
 export function chooseBotMove(
   snapshot: WeirdHintSnapshot,
@@ -193,6 +214,9 @@ export function planBotTurn(snapshot: WeirdHintSnapshot, level: BotLevel, opts: 
 
   if (!view.cards) {
     for (let free = botFreeAction(view); free && act(free); free = botFreeAction(view));
+    // Tự phá Khiên chỉ có ở ván không bài (shieldChoices): hết nước thường và hết hành động không tốn lượt mới dùng.
+    const sacrifice = botShieldSacrifice(view);
+    if (sacrifice && act(sacrifice)) return { actions, candidates: [] };
     return { actions, candidates: pickCandidate(search(view, deadline).candidates, level, random) };
   }
 

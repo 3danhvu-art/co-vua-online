@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ABILITY_KINDS, type AbilityCode, type BlessInput, type CardInput, cardTargets, type Color, type GhostInput, ghostMoves, inFogZone, isGhostActive, live, type MoveInput, type MoveKind, nameOf, parseSquare, playAction, type Promotion,
+  ABILITY_KINDS, type AbilityCode, type BlessInput, type CardInput, cardTargets, type Color, type GhostInput, ghostMoves, inFogZone, isGhostActive, labShieldSacrificeMoves, live, type MoveInput, type MoveKind, nameOf, parseSquare, playAction, type Promotion,
   reinforceWait, type ReturnInput, returnSquares, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
@@ -158,7 +158,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
     if (p.masked && (reveal || p.color === viewer || p.known)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
     else if (canShowWait(p,viewer) && p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
     // Con Bạc đã lộ (ruleset 4: từ đầu ván) thì roll công khai: đối thủ cũng thấy hàng chờ.
-    if (p.gamble?.length && (reveal || p.color === viewer || p.shown.includes('gambler'))) parts.push({ text: p.gamble.join(' → '), label: t('weirdBoard.gambleTag', p.gamble.join(', ')) });
+    if (p.gamble?.length && (reveal || p.color === viewer || (state.ruleset === 4 && p.shown.includes('gambler')))) parts.push({ text: p.gamble.join(' → '), label: t('weirdBoard.gambleTag', p.gamble.join(', ')) });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
     if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
@@ -234,8 +234,15 @@ export default function WeirdBoard({
   const status = weirdStatus(state);
   const resting = state.resting ?? [];
   const selectedPiece = selected ? state.board[parseSquare(selected) ?? -1] : null;
-  const blessable = !!selected && !!selectedPiece && enabled && !cardMode && !reviveTurn && !ghostTurn && selectedPiece.color === own
-    && live(selectedPiece, 'bless') && ((r) => r !== null && r !== 'forbidden')(playAction(state, { bless: selected }));
+  const actsNow = !!selected && !!selectedPiece && enabled && !cardMode && !reviveTurn && !ghostTurn && selectedPiece.color === own;
+  const blessable = actsNow && !!onBless
+    && live(selectedPiece!, 'bless') && ((r) => r !== null && r !== 'forbidden')(playAction(state, { bless: selected! }));
+  // Tự phá Khiên (C12, ruleset 4): nước của quân đang chọn mà chỉ đi được khi tự phá Khiên; gửi như nước đi (onMove).
+  const sacrifices: MoveInput[] = actsNow && state.turn === own && state.ruleset === 4
+    ? labShieldSacrificeMoves(state).filter((m) => nameOf(m.from) === selected).map((m) => ({
+      from: nameOf(m.from), to: nameOf(m.to), ...(m.promotion && { promotion: m.promotion }), via: m.kind, breakOwnShield: true as const,
+    }))
+    : [];
   const mated = status.over && status.reason === 'checkmate' ? state.turn : null;
   const view = weirdBoardView(
     shown.board,
@@ -384,11 +391,16 @@ export default function WeirdBoard({
           <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={Math.max(0,(vfx?.cardCastAt??0)-performance.now())} />
         </>}
       />
-      {(blessable || resting.length > 0) && (
+      {(blessable || sacrifices.length > 0 || resting.length > 0) && (
         <div className="wcw-v4" role="group" aria-label={t('weirdBoard.restTitle')}>
           {blessable && selected && (
             <button type="button" className="wc-btn" onClick={() => onBless?.({ bless: selected })}>{t('weirdBoard.bless')}</button>
           )}
+          {sacrifices.map((input) => (
+            <button key={`${input.to}${input.promotion ?? ''}`} type="button" className="wc-btn" onClick={() => onMove(input)}>
+              {t('weirdBoard.shieldSacrifice', input.from, `${input.to}${input.promotion ? `=${input.promotion.toUpperCase()}` : ''}`)}
+            </button>
+          ))}
           {resting.length > 0 && <strong>{t('weirdBoard.restTitle')}</strong>}
           {resting.map(({ piece, left }) => {
             const ready = left === 0 && piece.color === state.turn && enabled && !cardMode && !reviveTurn && !ghostTurn

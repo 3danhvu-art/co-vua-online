@@ -114,8 +114,16 @@ describe('LoadoutEditor luật mới (ruleset 4)', () => {
     expect(enabled.sort()).toEqual(['Ban Phước', 'Fear Sacrifice', 'Jump', 'Pushing Confident', 'Quick Feet']);
   });
 
-  it('ván cũ vẫn cho Nghỉ Cái Đã không có trong danh sách (11 kỹ năng)', () => {
+  it('ván cũ không có kỹ năng luật mới trong danh sách (vd. Ban Phước)', () => {
     render(<Harness />);
     expect(screen.queryByRole('button', { name: 'Ban Phước' })).toBeNull();
+  });
+
+  it('ván cũ: mô tả Khiên giữ nguyên chữ luật cũ', () => {
+    const { container } = render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Shield' }));
+    const text = container.querySelector('.wcw-preview p')!.textContent!;
+    expect(text).toBe(ABILITY_INFO.shield.text);
+    expect(text).not.toContain('dấu cộng');
   });
 });

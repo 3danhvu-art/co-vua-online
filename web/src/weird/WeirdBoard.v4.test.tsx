@@ -44,6 +44,39 @@ describe.each(['w', 'b'] as const)('giao diện luật mới • phe %s', (me) =
     expect(onBless).toHaveBeenCalledWith({ bless: c('e2') });
   });
 
+  it('chọn quân Ban Phước mà màn không nhận onBless thì không có nút', () => {
+    mount(v4(fen('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1'), { [c('e2')]: ['bless'] }), me);
+    fireEvent.click(sq(c('e2')));
+    expect(screen.queryByRole('button', { name: 'Ban Phước' })).toBeNull();
+  });
+
+  // Vua f7 bị nhốt, Mã f6 bị ghim; Tốt g6 mang Khiên chỉ đi được g7 (chiếu hết) bằng cách tự phá Khiên.
+  const sacrifice = () => {
+    const s = v4(fen('r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1'), { [c('g6')]: ['shield'] });
+    return { ...s, board: s.board.map((p) => (p?.id === c('g6') ? { ...p, shown: ['shield' as const] } : p)) };
+  };
+
+  it('tự phá Khiên (C12): chọn quân mang Khiên thì có nút, bấm gửi nước breakOwnShield', () => {
+    const onMove = vi.fn();
+    mount(sacrifice(), me, { onMove });
+    const label = `Tự phá Khiên: ${c('g6')}→${c('g7')}`;
+    expect(screen.queryByRole('button', { name: label })).toBeNull();
+    fireEvent.click(sq(c('g6')));
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(onMove).toHaveBeenCalledWith({ from: c('g6'), to: c('g7'), via: 'normal', breakOwnShield: true });
+  });
+
+  it('tự phá Khiên: không phải lượt mình hoặc bàn bị khoá thì không có nút', () => {
+    const label = `Tự phá Khiên: ${c('g6')}→${c('g7')}`;
+    mount(sacrifice(), me === 'w' ? 'b' : 'w');
+    fireEvent.click(sq(c('g6')));
+    expect(screen.queryByRole('button', { name: label })).toBeNull();
+    cleanup();
+    mount(sacrifice(), me, { enabled: false });
+    fireEvent.click(sq(c('g6')));
+    expect(screen.queryByRole('button', { name: label })).toBeNull();
+  });
+
   it('quân không có Ban Phước hoặc đã dùng thì không có nút', () => {
     const state = v4(fen('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1'), { [c('e2')]: ['bless'], [c('e1')]: ['jump'] });
     const spent = { ...state, board: state.board.map((p) => (p?.id === c('e2') ? { ...p, spent: ['bless' as const] } : p)) };
@@ -138,5 +171,32 @@ describe('nhật ký sự kiện luật mới', () => {
     ];
     for (const line of lines) expect(line).toBeTruthy();
     expect(lines[1]).toContain('5');
+  });
+});
+
+describe('ván luật cũ (không ruleset): bàn không có điều khiển luật mới', () => {
+  /** Cùng thế cờ như các test trên nhưng không có ruleset 4. */
+  function legacy(fen: string, abilities: Record<string, AbilityCode[]>, patch: Record<string, object> = {}): WeirdState {
+    const base = weirdFromFen(fen);
+    const board = base.board.map((p, i) => (p && abilities[nameOf(i)] ? { ...p, abilities: abilities[nameOf(i)], ...patch[nameOf(i)] } : p));
+    return { ...base, board };
+  }
+
+  it('quân mang Ban Phước, Khiên (thế tự phá), Con Bạc có hàng chờ: không nút, không nhóm .wcw-v4, không nhãn hàng chờ', () => {
+    const onBless = vi.fn();
+    const onMove = vi.fn();
+    const { container } = mount(legacy('4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', { e2: ['bless'] }), 'w', { onBless, onMove });
+    fireEvent.click(sq('e2'));
+    expect(container.querySelector('.wcw-v4')).toBeNull();
+    cleanup();
+    const shield = mount(legacy('r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1', { g6: ['shield'] }, { g6: { shown: ['shield'] } }), 'w', { onBless, onMove });
+    fireEvent.click(sq('g6'));
+    expect(shield.container.querySelector('.wcw-v4')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Tự phá Khiên/ })).toBeNull();
+    cleanup();
+    mount(legacy('4k3/8/8/8/8/8/8/3QK3 w - - 0 1', { d1: ['gambler'] }, { d1: { gamble: [3, 2], shown: ['gambler'] } }), 'b');
+    expect(sq('d1').getAttribute('aria-label')).not.toContain('Con Bạc');
+    expect(onBless).not.toHaveBeenCalled();
+    expect(onMove).not.toHaveBeenCalled();
   });
 });

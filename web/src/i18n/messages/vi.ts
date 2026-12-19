@@ -554,6 +554,7 @@ const messages = {
   "abilityHint.scout": "Đi như Hậu, chỉ ăn 1 ô hình dấu cộng",
   "abilityHint.gambler": "Mỗi 5 lượt tung xúc xắc để đi xa",
   "weirdBoard.bless": "Ban Phước",
+  "weirdBoard.shieldSacrifice": "Tự phá Khiên: {0}→{1}",
   "weirdBoard.restTitle": "Quân đang nghỉ",
   "weirdBoard.restLeft": "{0}: còn {1} lượt",
   "weirdBoard.restReady": "{0}: về được, chọn ô",

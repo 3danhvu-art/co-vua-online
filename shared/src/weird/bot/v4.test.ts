@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Color } from '../../rules';
-import { type AbilityCode, makePiece, nameOf, type Piece, type PieceType, type WeirdState } from '../board';
+import { type AbilityCode, makePiece, nameOf, parseSquare, type Piece, type PieceType, type WeirdState } from '../board';
 import { orderValue } from '../engine';
-import { isBlessAction, isMoveAction, isReturnAction, legalMoves, newWeirdGame, playAction, weirdFromFen, weirdStatus, withSeen, type Loadout, type WeirdAction } from '../game';
+import { isBlessAction, isMoveAction, isReturnAction, labShieldSacrificeMoves, legalMoves, newWeirdGame, playAction, weirdFromFen, weirdStatus, withSeen, type Loadout, type WeirdAction } from '../game';
 import { loadoutErrors, mirrorLoadout } from '../loadout';
 import { returnSquares } from '../abilities/rest';
 import { weirdHintSnapshot, weirdView } from '../view';
@@ -112,6 +112,27 @@ describe.each([false, true])('bot ruleset 4 • đảo màu %s', (flip) => {
     const actions = turn(s);
     expect(actions[0]).toEqual({ bless: c('e3') });
     expect(apply(s, actions).turn).not.toBe(me);
+  });
+
+  it('hết nước thường, chỉ tự phá Khiên (C12) đi được: bot phá Khiên đi nước chiếu hết, không đứng im', () => {
+    // Vua f7 bị nhốt (Xe a8, e1; Mã g8 được Vua h8 giữ), Mã f6 bị Xe f1 ghim; Tốt g6 mang Khiên chỉ có g7,
+    // mà g7 chiếu hết (quân mang Khiên không được chiếu hết) nên chỉ còn cách tự phá Khiên.
+    const s = build('r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1', { g6: ['shield'] });
+    expect(legalMoves(s)).toHaveLength(0);
+    expect(labShieldSacrificeMoves(s)).toHaveLength(1);
+    expect(weirdStatus(s).over).toBe(false);
+    const actions = turn(s);
+    expect(actions).toEqual([{ from: c('g6'), to: c('g7'), via: 'normal', breakOwnShield: true }]);
+    const after = apply(s, actions);
+    expect(after.turn).not.toBe(me);
+    expect(after.board[parseSquare(c('g7'))!]!.spent).toContain('shield');
+    expect(weirdStatus(after)).toMatchObject({ over: true, winner: me, reason: 'checkmate' });
+  });
+
+  it('còn nước thường thì không tự phá Khiên', () => {
+    const s = build('6nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1', { g6: ['shield'] });
+    expect(labShieldSacrificeMoves(s).length).toBeGreaterThan(0);
+    expect(turn(s).some((a) => isMoveAction(a) && a.breakOwnShield)).toBe(false);
   });
 
   it('nước swap không được xếp như nước ăn quân mình', () => {
