@@ -1,3 +1,4 @@
+import { PawnLoading } from '../ui/Loading';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../i18n/LocaleProvider';
 import { PixelDialog } from '../ui/components';
@@ -69,7 +70,7 @@ export default function InviteFriendsDialog({ open, onClose, roomCode, mode, rat
       <p className="wc-hint">{inviteDetails(t, { mode, rated, timeControl, roomCode })}. {t('social.inviteHint')}</p>
       {error && <p className="wc-error" role="alert">{error}</p>}
       {!social && <p className="wc-hint">{t('social.error.auth_required')}</p>}
-      {social && friends === null && !error && <p className="wc-hint" role="status">{t('social.loading')}</p>}
+      {social && friends === null && !error && <PawnLoading label={t('social.loading')} />}
       {friends?.length === 0 && <p className="wc-hint">{t('social.inviteNoFriends')}</p>}
       {friends && friends.length > 0 && (
         <ul className="wcs-list">

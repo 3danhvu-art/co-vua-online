@@ -1,3 +1,4 @@
+import { BusyDots } from './Loading';
 import { copyFor } from '../i18n/extended/copy';
 import { useCopy } from '../i18n/extended/useCopy';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -518,8 +519,8 @@ export function Login({ theme, onToggleTheme, pieceSrc, onSubmit, error, notice,
             </label>
             {message && <p className="wc-error" role="alert">{message}</p>}
             {notice && <p className="wc-hint" role="status">{notice}</p>}
-            <button className="wc-btn primary big" type="submit" disabled={busy}>
-              {busy ? t('submitting') : signup ? t('createAccount') : t('signIn')}
+            <button className="wc-btn primary big" type="submit" disabled={busy} aria-busy={busy}>
+              {busy ? <>{t('submitting')}<BusyDots /></> : signup ? t('createAccount') : t('signIn')}
             </button>
             {signup && (
               <p className="wcp-auth-legal">
@@ -631,7 +632,7 @@ export function Menu({
               <RoomWaiting room={room} onCancel={() => onCancelRoom?.()} />
             ) : searching !== null && searchingMode === 'casual' ? (
               <div className="wcp-searching" role="status">
-                <span className="wcp-dots" aria-hidden><i /><i /><i /></span>
+                <BusyDots />
                 <span>{t('searchingForAnOpponent')} {t('searchElapsed', searching)}</span>
                 <button className="wc-btn" onClick={onCancel}>{t('cancelSearch')}</button>
               </div>
@@ -682,7 +683,7 @@ export function Menu({
               </button>
             ) : (
               <div className="wcp-searching" role="status">
-                <span className="wcp-dots" aria-hidden><i /><i /><i /></span>
+                <BusyDots />
                 <span>{t('searchingForAnOpponent')} {t('searchElapsed', searching)}</span>
                 <button className="wc-btn" onClick={onCancel}>{t('cancelSearch')}</button>
               </div>

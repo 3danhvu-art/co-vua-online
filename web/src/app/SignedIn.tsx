@@ -1,3 +1,4 @@
+import { LoadingStatus } from '../ui/Loading';
 import { useLocale } from '../i18n/LocaleProvider';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
@@ -146,7 +147,7 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
         </p>
       </Shell>
     ) : (
-      <Shell {...chrome}><p role="status">{t('loadingProfile')}</p></Shell>
+      <Shell {...chrome}><LoadingStatus label={t('loadingProfile')} /></Shell>
     ),
     play: game ? (
       <Shell {...chrome} back={unfinished ? undefined : '/menu'}>
@@ -163,7 +164,7 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
         />
       </Shell>
     ) : waiting ? (
-      <Shell {...chrome}><p role="status">{t('connecting')}</p></Shell>
+      <Shell {...chrome}><LoadingStatus board label={t('connecting')} /></Shell>
     ) : (
       <Navigate to="/menu" replace />
     ),

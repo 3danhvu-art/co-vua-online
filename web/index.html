@@ -19,6 +19,9 @@
       } catch (e) {
         document.documentElement.dataset.skin = 'default';
       }
+      if (!document.documentElement.dataset.theme) {
+        document.documentElement.dataset.theme = window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
       // Same for saved settings (mirrors app/settings.ts).
       try {
         var s = JSON.parse(localStorage.getItem('wc-settings') || '{}') || {};
@@ -31,9 +34,68 @@
         document.documentElement.dataset.motion = 'full';
       }
     </script>
+    <link rel="stylesheet" href="/src/ui/skins/boot.css" />
   </head>
   <body class="wc">
-    <div id="root"></div>
+    <!-- Keep React free to mount and fetch while the splash is visible. -->
+    <div class="wc-boot">
+      <div class="wc-boot-crest" aria-hidden="true"><i></i><i></i></div>
+      <div class="wc-boot-title">Weird<b>Chess</b></div>
+      <div class="wc-boot-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="wc-boot-status" role="status">Loading…</div>
+    </div>
+    <div id="root">
+      <!-- React replaces this on its first commit, even after a slow start. -->
+      <div id="wc-boot-slow" hidden>
+        <p role="status">This is taking longer than expected.</p>
+        <a class="wc-btn primary" href="">Try again</a>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const splash = document.querySelector('.wc-boot');
+        const root = document.getElementById('root');
+        const slow = document.getElementById('wc-boot-slow');
+        // Before the locale provider is available, use the same default and saved locale.
+        const labels = {
+          vi: ['Đang tải…', 'Trang đang tải lâu hơn dự kiến.', 'Thử lại'],
+          de: ['Wird geladen…', 'Das Laden dauert länger als erwartet.', 'Erneut versuchen'],
+          'zh-CN': ['加载中…', '加载时间比预期长。', '重试'],
+          'zh-TW': ['載入中…', '載入時間比預期長。', '重試'],
+          'en-GB': ['Loading…', 'This is taking longer than expected.', 'Try again']
+        };
+        try {
+          const locale = localStorage.getItem('wc-locale');
+          if (Object.hasOwn(labels, locale)) {
+            document.documentElement.lang = locale;
+            const [loading, message, retry] = labels[locale];
+            document.getElementById('wc-boot-status').textContent = loading;
+            slow.querySelector('p').textContent = message;
+            slow.querySelector('a').textContent = retry;
+          }
+        } catch {}
+
+        // Both deadlines run from the first frame, independently of the app bundle.
+        root.inert = true;
+        requestAnimationFrame(() => {
+          const finish = () => {
+            observer.disconnect();
+            clearTimeout(deadline);
+            slow.hidden = false;
+            root.inert = false;
+            splash.remove();
+          };
+          const observer = new MutationObserver(() => {
+            if (!slow.isConnected) finish();
+          });
+          const deadline = setTimeout(finish, 3000);
+          setTimeout(() => {
+            if (!slow.isConnected) finish();
+            else observer.observe(root, { childList: true });
+          }, 1000);
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

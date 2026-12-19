@@ -1,3 +1,4 @@
+import { BusyDots } from './Loading';
 import { type FormEvent, useEffect, useId, useState } from 'react';
 import {
   AVATAR_LABELS, AVATARS, type AvatarId, FRAME_LABELS, FRAMES, type FrameId, NAME_COOLDOWN_DAYS, NAME_MAX, NAME_MIN,
@@ -113,8 +114,8 @@ export function ProfileEditor({ open, name, look, actions, onClose }: {
       actions={
         <>
           <button type="button" className="wc-btn" onClick={onClose}>{t('profile.cancel')}</button>
-          <button type="submit" form={`${id}-form`} className="wc-btn primary" disabled={busy || !nameOk}>
-            {busy ? t('profile.saving') : t('profile.save')}
+          <button type="submit" form={`${id}-form`} className="wc-btn primary" disabled={busy || !nameOk} aria-busy={busy}>
+            {busy ? <>{t('profile.saving')}<BusyDots /></> : t('profile.save')}
           </button>
         </>
       }

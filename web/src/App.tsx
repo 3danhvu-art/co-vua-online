@@ -1,3 +1,4 @@
+import { LoadingStatus } from './ui/Loading';
 import type { MessageKey } from './i18n/messages/vi';
 import { useLocale } from './i18n/LocaleProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -130,7 +131,7 @@ export default function App({ client = supabase, online = useOnline }: Props) {
     const accountPage = (element: ReactNode, backTo = '/menu') => guarded(() => <Shell {...chrome} back={backTo}>{element}</Shell>);
     const classic = (element: ReactNode, backTo?: string) => route(
       <Shell {...chrome} back={backTo ?? (signed ? '/menu' : '/guest')}>
-        {session === undefined ? <p className="wc-hint" role="status">{t('loading')}</p> : element}
+        {session === undefined ? <LoadingStatus label={t('loading')} /> : element}
       </Shell>,
     );
 

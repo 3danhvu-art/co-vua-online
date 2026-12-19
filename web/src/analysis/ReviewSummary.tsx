@@ -44,7 +44,10 @@ export default function ReviewSummary({ evals, reviewed, opening, progress, fail
             <div className="wcr-progress"
               role="progressbar" aria-label={t('analysisProgress')}
               aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
-              <span>{t('analysisInProgress')} {progress.done}/{progress.total}</span>
+              <span className="wc-load-count">
+                <span>{t('analysisInProgress')} {progress.done}/{progress.total}</span>
+                <b aria-hidden="true">{Math.floor(100 * progress.done / progress.total)}%</b>
+              </span>
               <span className="wcr-progress-track" aria-hidden="true">
                 <span style={{ width: `${100 * progress.done / progress.total}%` }} />
               </span>

@@ -614,6 +614,7 @@ function Playing({
     <ClassicMatch
       title={t(coachSession ? 'playWithCoach' : 'playTheComputer')}
       status={turnLabel}
+      loadingBoard={!engineReady && !failed && !isOver && moves.length === 0 && !fen}
       tone={isOver ? 'over' : botTurn || !engineReady ? 'waiting' : status.check ? 'check' : undefined}
       moves={moves}
       moveKinds={showEval ? reviewed.map((move) => move?.kind) : undefined}

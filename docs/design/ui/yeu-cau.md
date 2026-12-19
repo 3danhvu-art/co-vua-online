@@ -99,3 +99,20 @@ Dev đã nối thời tiết vào Weird chung máy (`/weird`, ván mới lưu v3
 - 3 icon thời tiết: `ice` Kỷ Băng Hà, `lava` Dung Nham, `disaster` Thảm Hoạ.
 - 6 icon kỹ năng: `wall` Tường Băng, `chill` Băng Lạnh, `carpet` Thảm Lửa, `rock` Đá Lửa, `quake` Động Đất, `collapse` Sụp Đổ.
 - 4 icon trạng thái: cháy bỏng, choáng, suy yếu, đóng băng (thay cho `🔥 ⚡ ↓ ❄` đang dùng tạm).
+
+## Giao diện chờ đã duyệt · 19/12/2026
+
+Bản giao diện được thử trên mã nguồn `main` tại `24af0b7d18ab79362ca4868a75f8fec43a3ad657`. Màn khởi động có thời gian hiển thị từ 1 đến 3 giây cho mỗi lần mở trang hoặc tải lại.
+
+| Vị trí | Trạng thái hiển thị |
+| --- | --- |
+| `web/index.html` | Màn Ngày hoặc Đêm nằm cạnh `#root`. React vẫn khởi động song song. Khi đủ 1 giây, chuyển ngay nếu đã có giao diện. Sau 3 giây, nếu mã ứng dụng chưa sẵn sàng, hiện thông báo và nút thử lại. Trang tự mở khi tải xong. |
+| `App`, `RequireAuth`, `SignedIn` | Quân mã chạy khi chờ phiên hoặc hồ sơ. Khi kết nối vào bàn và chưa nhận được ván, hiện bàn chờ. |
+| `BotGame`, `ClassicMatch` | Dùng cờ `loadingBoard` cho lúc chuẩn bị Stockfish đầu ván. Bỏ ô lật ngay khi sẵn sàng hoặc lỗi. Ván đã có nước đi và thế FEN giữ nguyên bàn. |
+| `ReviewSummary` | Hiện phần trăm từ `progress.done / progress.total`. Giá trị cho trình đọc màn hình vẫn theo số bước thực tế. |
+| Shop, lịch sử, bạn bè | Giữ bố cục khi tải. Shop dùng lưới hiện tại với một bộ và sáu món. Hộp lịch sử Wpoint và mời bạn dùng ba quân tốt. |
+| Đăng nhập, lưu hồ sơ, tìm đối thủ | Ba chấm nảy dùng trạng thái chờ sẵn có. Nhãn và thao tác hủy vẫn như trước. |
+
+Các hiệu ứng nằm trong `web/src/ui/Loading.tsx`, `loading.css` và `skins/boot.css`. Kiểm tra cả cài đặt giảm chuyển động trong web và trong hệ điều hành. Ảnh nền `web/public/ui/loading/dusk.png` là tranh pixel 400 × 240 vẽ bằng mã cho bản xem trước WeirdChess. Quân cờ và phông chữ lấy từ tài nguyên sẵn có của dự án.
+
+Đã kiểm tra bản build, bộ kiểm thử các workspace và nhóm Playwright `@pr-smoke`. Khi kiểm tra tải chậm, dùng dữ liệu tài khoản giả ở máy cục bộ, giữ phản hồi cho đến khi đã thấy giao diện chờ rồi cho tải tiếp. Ở cả 360 và 1440 px, kiểm tra khi có dữ liệu, khi lỗi, khi đóng hộp thoại và khi đi nước đầu tiên. Chuyển trang nội bộ, hộp thoại, thao tác trong ván và các khu vực chờ dữ liệu không có độ trễ bắt buộc.
