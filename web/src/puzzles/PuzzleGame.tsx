@@ -70,7 +70,13 @@ export default function PuzzleGame({
   const [mode, setMode] = useState<PuzzleMode>('practice');
   const [theme, setTheme] = useState<PuzzleTheme | 'all'>('all');
   const [tier, setTier] = useState<DifficultyTier>('all');
-  const [index, setIndex] = useState(0);
+  // Deep link from the Academy event: /puzzles?puzzle=<id> opens that puzzle in practice mode.
+  const [index, setIndex] = useState(() => {
+    if (typeof window === 'undefined') return 0;
+    const id = new URLSearchParams(window.location.search).get('puzzle');
+    const at = id ? puzzles.findIndex((p) => p.id === id) : -1;
+    return at < 0 ? 0 : at;
+  });
   const [runId, setRunId] = useState(0);
 
   // Trạng thái riêng cho chế độ Puzzle Streak & Ôn bài sai

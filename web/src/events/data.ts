@@ -291,8 +291,8 @@ function sourceGameEvents(): readonly GameEvent[] {
       tone: 'emerald',
       artPosition: '66% center',
       badge: 'THỬ THÁCH',
-      status: 'active',
-      statusText: 'Đang theo dõi tiến độ',
+      status: 'permanent',
+      statusText: 'Mở thường trực',
       duration: 'Cập nhật tự động theo tài khoản',
       icon: asset('art/analysis/brilliant.png'),
       banner: asset('art/banners/courses-puzzles.png'),
@@ -300,7 +300,7 @@ function sourceGameEvents(): readonly GameEvent[] {
       shortTitle: 'Puzzle Streak & Khóa học',
       title: 'Đua chuỗi Puzzle Streak & Học viện Khai cuộc',
       summary:
-        'Chinh phục chuỗi Puzzle bất bại tăng dần Elo từ 400 đến 1900 và hoàn thành các chặng Khai cuộc Trắng, Phòng thủ Đen, Tàn cuộc cơ bản.',
+        'Học 18 bài qua 5 chương, từ Luật FIDE tới Tàn cuộc, và leo chuỗi 26 Puzzle từ 450 đến 1850 Elo.',
       highlights: [
         {
           icon: asset('art/analysis/brilliant.png'),

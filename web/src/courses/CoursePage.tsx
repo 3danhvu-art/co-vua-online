@@ -36,6 +36,13 @@ type Props = {
   syncDelayMs?: number;
 };
 
+/** Deep link from the Academy event: /courses?lesson=<id> opens that lesson. */
+function initialLessonId(): string | null {
+  if (typeof window === 'undefined') return null;
+  const id = new URLSearchParams(window.location.search).get('lesson');
+  return id && LESSONS.some((lesson) => lesson.id === id) ? id : null;
+}
+
 export default function CoursePage({
   loadBook = defaultLoadBook,
   userId = null,
@@ -45,7 +52,7 @@ export default function CoursePage({
 }: Props) {
   const { t } = useLocale();
   const [progress, setProgress] = useState(() => loadCourseProgress(localStorage));
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(initialLessonId);
   const [activeDrillId, setActiveDrillId] = useState<string | null>(null);
   const [book, setBook] = useState<Book | null>(null);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');

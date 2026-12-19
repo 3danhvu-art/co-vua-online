@@ -19,9 +19,11 @@ export type EventChallengeProps = {
   onComplete?: (id: string, actions: string[]) => void | Promise<void>;
   /** Practice remains interactive but never submits a reward claim. */
   practiceMode?: boolean;
+  /** Local, reward-free notice of a solve with the number of wrong tries since the last reset. */
+  onSolved?: (id: string, wrongTries: number) => void;
 };
 
-type RunProps = Pick<EventChallengeProps, 'eventId' | 'onComplete'> & {
+type RunProps = Pick<EventChallengeProps, 'eventId' | 'onComplete' | 'onSolved'> & {
   locale: Locale;
   challenge: EventChallengeData;
   practiceMode: boolean;
@@ -48,7 +50,7 @@ const fallback: Readonly<Record<string, string>> = {
   'Thế cờ dàn sẵn, chỉ mô phỏng các luật thời tiết và lá bài cần dùng.': 'A fixed scenario that models only the weather and cards needed here.',
 };
 
-function ChallengeRun({ challenge, eventId, practiceMode, onComplete, locale }: RunProps) {
+function ChallengeRun({ challenge, eventId, practiceMode, onComplete, onSolved, locale }: RunProps) {
   const { pieceSrc: currentPieces } = useSkin();
   const t = translator(locale);
   const tr = (source: string, ...values: readonly (string | number)[]) => {
@@ -63,6 +65,7 @@ function ChallengeRun({ challenge, eventId, practiceMode, onComplete, locale }: 
   const [feedback, setFeedback] = useState<Feedback>();
   const submission = useRef(0);
   const locked = useRef(false);
+  const wrongTries = useRef(0);
   const orientation = challenge.fen.split(' ')[1] === 'b' ? 'b' : 'w';
   const done = state.actions.length === challenge.solution.length;
   const usesWeather = ['weather', 'shift', 'shorten'].includes(challenge.mode);
@@ -90,6 +93,7 @@ function ChallengeRun({ challenge, eventId, practiceMode, onComplete, locale }: 
   function reset() {
     submission.current++;
     locked.current = false;
+    wrongTries.current = 0;
     setState(initialChallengeState(challenge));
     setMode('move');
   }
@@ -98,6 +102,7 @@ function ChallengeRun({ challenge, eventId, practiceMode, onComplete, locale }: 
     if (done || locked.current) return;
     const next = applyChallengeAction(challenge, state, token);
     if (!next) {
+      wrongTries.current++;
       setFeedback('wrong');
       return;
     }
@@ -110,6 +115,7 @@ function ChallengeRun({ challenge, eventId, practiceMode, onComplete, locale }: 
     }
     locked.current = true;
     setFeedback('won');
+    onSolved?.(challenge.id, wrongTries.current);
     if (!practiceMode && onComplete) {
       const attemptId = ++submission.current;
       Promise.resolve().then(() => onComplete(challenge.id, [...next.actions])).catch(() => {
@@ -211,12 +217,12 @@ function ChallengeRun({ challenge, eventId, practiceMode, onComplete, locale }: 
   );
 }
 
-export function EventChallenge({ eventId, locale, challengeIndex = 0, onComplete, practiceMode = !onComplete }: EventChallengeProps) {
+export function EventChallenge({ eventId, locale, challengeIndex = 0, onComplete, onSolved, practiceMode = !onComplete }: EventChallengeProps) {
   const appLocale = useLocale().locale;
   const chosenLocale = locale ?? appLocale;
   const challenge = getChallenges(eventId, chosenLocale)[challengeIndex];
   if (!challenge) return null;
   return <ChallengeRun key={eventId + ':' + challenge.id} eventId={eventId} challenge={challenge}
-    locale={chosenLocale} onComplete={onComplete} practiceMode={practiceMode} />;
+    locale={chosenLocale} onComplete={onComplete} onSolved={onSolved} practiceMode={practiceMode} />;
 }
 export default EventChallenge;

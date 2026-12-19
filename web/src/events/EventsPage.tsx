@@ -18,13 +18,47 @@ import {
 } from './data';
 import './events.css';
 import EventsModal from './EventsModal';
+import AcademyNotebook from './permanent/AcademyNotebook';
+import WeirdTower from './permanent/WeirdTower';
+import { academyContinueHref, buildAcademySnapshot } from './permanent/academyData';
+import { clearedCount, loadTowerProgress, nextTowerFloor, TOWER_EVENT_ID, TOWER_FLOORS } from './permanent/towerData';
+import { permanentCopy } from './permanent/permanentCopy';
+import { getChallenges } from './gameContent';
+import { loadCourseProgress } from '../courses/storage';
+import { loadPuzzleProgress } from '../puzzles/storage';
+import './permanent/permanent.css';
 import { markAllEventsRead, markEventRead } from './storage';
 
 type Props = { eventClient?: SupabaseClient | null; eventUserId?: string | null };
 
+const ACADEMY_ID = 'puzzle-course-sprint';
+const PERMANENT_PAGES = new Set([ACADEMY_ID, TOWER_EVENT_ID]);
+
+/** Progress line and "Continue" target for the two permanent events' cards. */
+function permanentCard(eventId: string, c: ReturnType<typeof permanentCopy>) {
+  try {
+    if (eventId === ACADEMY_ID) {
+      const snap = buildAcademySnapshot(loadCourseProgress(localStorage), loadPuzzleProgress(localStorage));
+      return { stat: c('academyStat', snap.lessonsDone, snap.lessonsTotal, snap.bestStreak), href: academyContinueHref(snap) };
+    }
+    if (eventId === TOWER_EVENT_ID) {
+      const ids = getChallenges(TOWER_EVENT_ID).map((ch) => ch.id);
+      const progress = loadTowerProgress(localStorage);
+      return {
+        stat: c('towerStat', clearedCount(ids, progress), TOWER_FLOORS.length),
+        href: `/events/${TOWER_EVENT_ID}?floor=${nextTowerFloor(ids, progress).number}`,
+      };
+    }
+  } catch {
+    // Storage blocked: fall back to the shared card.
+  }
+  return null;
+}
+
 export default function EventsPage({eventClient,eventUserId}: Props = {}) {
   const tr = useCopy();
   const { locale } = useLocale();
+  const pc = permanentCopy(locale);
   const { eventId } = useParams<{ eventId?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -53,6 +87,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
   if (detailEvent) {
     const milestones = buildEventMilestones(detailEvent.id, progress, locale);
     const isSunMoon = detailEvent.id === 'sun-moon-launch';
+    const isPermanentPage = PERMANENT_PAGES.has(detailEvent.id);
     return (
       <main className="wcev-page wcev-page--detail" data-event-style={detailEvent.id}>
         <div className="wcev-breadcrumb-row">
@@ -60,7 +95,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
             {tr("← Tất cả Sự kiện")}</Link>
         </div>
 
-        <header className="wcev-stage-card wcev-detail-stage" data-tone={detailEvent.tone}>
+        <header className="wcev-stage-card wcev-detail-stage" data-tone={detailEvent.tone} data-compact={isPermanentPage ? '' : undefined}>
           <div className="wcev-detail-art">
             <EventArt
               className="wcev-cover-img"
@@ -75,7 +110,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
             <div className="wcev-stage-heading">
               <div className="wcev-stage-meta">
                 <span className="wcev-pill">{detailEvent.badge}</span>
-                {isSunMoon && <span className="wcev-pill subtle">{detailEvent.statusText}</span>}
+                {(isSunMoon || isPermanentPage) && <span className="wcev-pill subtle">{detailEvent.statusText}</span>}
               </div>
               <h1>
                 <span className="wcev-title-star" aria-hidden="true">✦</span>
@@ -98,7 +133,7 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
             </button>
           </div>
 
-          {!isSunMoon && <div className="wcev-stage-bottom">
+          {!isSunMoon && !isPermanentPage && <div className="wcev-stage-bottom">
             <div className="wcev-emblem-group">
               {detailEvent.secondaryAction && (
                 <Link to={detailEvent.secondaryAction.to} className="wcev-emblem-btn">
@@ -126,7 +161,8 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
           </div>}
         </header>
 
-        {isSunMoon ? <SunMoonPreview /> : <EventExperience
+        {isSunMoon ? <SunMoonPreview /> : detailEvent.id === ACADEMY_ID ? <AcademyNotebook />
+          : detailEvent.id === TOWER_EVENT_ID ? <WeirdTower eventClient={eventClient} eventUserId={eventUserId} /> : <EventExperience
           key={JSON.stringify([detailEvent.id, eventUserId])}
           event={detailEvent}
           milestones={milestones}
@@ -275,7 +311,8 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
       {activeTab === 'events' ? (
         <div className="wcev-event-stack">
           {events.map((ev) => {
-            const subStat = ev.hasLiveProgress
+            const permanent = permanentCard(ev.id, pc);
+            const subStat = permanent ? permanent.stat : ev.hasLiveProgress
               ? tr("{0}/{1} Puzzle · Streak {2}", progress.puzzlesSolved, progress.puzzlesTotal, progress.bestStreak)
               : `${ev.highlights[0]?.value ?? ev.statusText}`;
             return (
@@ -329,7 +366,17 @@ export default function EventsPage({eventClient,eventUserId}: Props = {}) {
                     </span>
                   </Link>
 
-                  {ev.id !== 'sun-moon-launch' && <div className="wcev-emblem-group">
+                  {permanent && <div className="wcev-emblem-group">
+                    <Link to={permanent.href} className="wcev-emblem-btn primary">
+                      <span className="wcev-emblem-icon" aria-hidden="true">
+                        <img src={ev.primaryAction.icon ?? ev.icon} alt="" />
+                      </span>
+                      <span className="wcev-emblem-text">
+                        <strong>{pc('continue')}</strong>
+                      </span>
+                    </Link>
+                  </div>}
+                  {ev.id !== 'sun-moon-launch' && !permanent && <div className="wcev-emblem-group">
                     {ev.secondaryAction && (
                       <Link to={ev.secondaryAction.to} className="wcev-emblem-btn">
                         {ev.secondaryAction.icon && (
