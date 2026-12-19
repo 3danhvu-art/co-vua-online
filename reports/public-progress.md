@@ -2,11 +2,21 @@
 
 **Ước lượng toàn lộ trình 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
 
+## QA T ngày 19/12/2026
+
+[Phân công Web và App/CLI](r32/coordinator/qa-t-main-handoff.md) · [13 bước dựng trên nền #128](r32/coordinator/qa-t-inputs.tsv) · [4 ca đổi chủ](r32/coordinator/qa-s-owner-probe.tsx.txt)
+
+Ưu tiên xác nhận SS trên trình duyệt đúng nền `f34b017`. Bàn giao sớm để xét riêng. SF2 cần kiểm dịch vụ và tình huống quay lại tài khoản khi chưa biết kết quả ghi. Chưa duyệt merge hoặc triển khai.
+
 ## QA S ngày 19/12/2026
 
-[Phân công Web và App/CLI](r32/coordinator/qa-s-main-handoff.md) · [10 bước vá](r32/coordinator/qa-s-inputs.tsv) · [7 ca điều phối](r32/coordinator/qa-r-save-probe.tsx.txt)
+[Kết luận S và kiểm lại nền #128](r32/coordinator/qa-s-release-decision.md) · [Phiếu S](r32/coordinator/qa-s-main-handoff.md) · [Web S](r32/web/20261219T095133Z-web-qa-s/report.md) · [App S](r32/phase-b/20261219T095140Z-app-cli-qa-s/report.md)
 
-Chờ báo cáo QA S. Ưu tiên kiểm thứ tự lưu cùng tài khoản, giới hạn dữ liệu và đối chứng trình duyệt ở 375 px. Chưa duyệt thay đổi dịch vụ hoặc phát hành.
+| Phần kiểm | Kết quả | Quyết định |
+| --- | --- | --- |
+| Weird trượt quân | Hai nhóm xác nhận SS ở 1280/375 trên nền cũ. Bản dựng lại kèm test điều hướng đạt 1.124/1.124 Web. | Xét riêng sau khi đối chứng trình duyệt trên nền mới. |
+| F1/F1a | SF2 đạt 1.168/1.168 Web và 7/7 ca điều phối trên nền mới. Phản hồi muộn sau đổi chủ có thể giữ phần mới ở máy. | BLOCKED. Chưa có bằng chứng chặn ghi cũ, đối soát và quay lui tại dịch vụ. |
+| FLIP | Độc lập với SS và SF2. | Giữ điều kiện QA Q. |
 
 ## QA R ngày 19/12/2026
 
@@ -735,3 +745,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 19/12/2026 | 72/100 | [Đối chiếu QA Q](r32/coordinator/qa-q-release-decision.md). Chỉ FLIP được đề xuất xét riêng. Giữ F1/F1a và SLIDE. Thay đổi 0 điểm. Gate 01 BLOCKED. |
 | 19/12/2026 | 72/100 | [Phân công QA R](r32/coordinator/qa-r-main-handoff.md) cho Web và App/CLI, kiểm riêng F1/F1a và SLIDE. Thay đổi 0 điểm. Gate 01 BLOCKED. |
 | 19/12/2026 | 72/100 | [Đối chiếu R](r32/coordinator/qa-r-release-decision.md) và [phân công S](r32/coordinator/qa-s-main-handoff.md). Giữ F BLOCKED, SS cần kiểm màn hình hẹp. Thay đổi 0 điểm. Gate 01 BLOCKED. |
+| 19/12/2026 | 72/100 | [Đối chiếu S](r32/coordinator/qa-s-release-decision.md) và [phân công T](r32/coordinator/qa-t-main-handoff.md). Ghim lại trên #128. Cần kiểm trình duyệt SS, giữ F BLOCKED. Thay đổi 0 điểm. Gate 01 BLOCKED. |

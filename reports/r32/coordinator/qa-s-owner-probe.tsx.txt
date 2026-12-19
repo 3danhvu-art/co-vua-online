@@ -1,0 +1,96 @@
+// @vitest-environment jsdom
+// Coordinator diagnostic. Only synthetic data in memory. No real auth or network.
+import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {afterEach, expect, it} from 'vitest';
+import type {SupabaseClient} from '@supabase/supabase-js';
+import {LearningProgressProvider, useLearningScope, useLearningWriter, useProgressSnapshot} from './learningScope';
+import type {LearningProgressRow} from './progressSync';
+
+const current = () => true;
+afterEach(() => {cleanup(); localStorage.clear()});
+const status = () => screen.getByRole('status').textContent;
+const edit = () => fireEvent.click(screen.getByRole('button'));
+function View() {
+  const s = useLearningScope();
+  const snap = useProgressSnapshot(s);
+  const w = useLearningWriter(s, undefined, 10);
+  return <>
+    <output>{s.userId}/{w.phase}/{snap.solvedPuzzleIds.length}</output>
+    <button onClick={() => {
+      const solvedIds = ['pz-01', 'pz-02'].slice(0, snap.solvedPuzzleIds.length+1);
+      s.store.setItem('co-vua:puzzles', JSON.stringify({solvedIds}));
+      s.changed(); w.save();
+    }}>solve</button>
+  </>;
+}
+
+for (const mode of ['normal', 'read-late', 'unsent', 'ack-late']) {
+  it(mode + ' / same browser A to B then A', async () => {
+    let owner='A';
+    const rows = new Map<string, LearningProgressRow>();
+    const writes: string[] = [], reads: string[] = [];
+    let release!: () => void;
+    const hold = new Promise<void>(resolve => {release=resolve});
+    if (mode==='read-late') rows.set('A', {
+      user_id:'A', puzzle_rating:800, puzzle_streak:0, puzzle_best_streak:0,
+      solved_puzzle_ids:['pz-01'], failed_puzzle_ids:[], completed_lesson_ids:[],
+      updated_at:new Date(0).toISOString()
+    });
+    const client = {
+      supabaseUrl:'https://qa.invalid',
+      auth:{getSession:async()=>({data:{session:{user:{id:owner},access_token:'fixture'}}})},
+      from:()=>({
+        id:'', select(){return this}, eq(_col:string,id:string){this.id=id; return this},
+        retry(){return this}, setHeader(){return this}, abortSignal(){return this},
+        async maybeSingle(){
+          reads.push(this.id);
+          if(mode==='read-late' && reads.length===1) await hold;
+          return {data:rows.get(this.id) ?? null,error:null};
+        },
+        upsert(row: LearningProgressRow) {
+          writes.push(row.user_id + ':' + row.solved_puzzle_ids.length);
+          rows.set(row.user_id,structuredClone(row));
+          const result=(async()=>{
+            if(mode==='ack-late' && writes.length===1) await hold;
+            return {error:null};
+          })();
+          return Object.assign(result,{retry(){return this}, setHeader(){return this}, abortSignal(){return this}});
+        }
+      })
+    } as unknown as SupabaseClient;
+    function view(generation:number) {
+      return <LearningProgressProvider client={client} generation={generation} userId={owner} isCurrent={current}><View/></LearningProgressProvider>;
+    }
+    const ui=render(view(1));
+    await waitFor(()=>expect(reads).toEqual(['A']));
+    if(mode!=='read-late') edit();
+    if(mode==='normal') await waitFor(()=>expect(status()).toBe('A/saved/1'));
+    if(mode==='ack-late') {
+      await waitFor(()=>expect(writes).toEqual(['A:1']));
+      expect(status()).toBe('A/sending/1');
+    }
+    owner='B'; ui.rerender(view(2));
+    await waitFor(()=>expect(reads.at(-1)).toBe('B'));
+    await act(async()=>{release();await hold; await new Promise(r=>setTimeout(r,50))});
+    expect(status()).toBe('B/idle/0');
+    expect(rows.has('B')).toBe(false);
+    expect(writes).toEqual(mode==='read-late'||mode==='unsent'?[]:['A:1']);
+    owner='A'; ui.rerender(view(3));
+    await waitFor(()=>expect(reads.at(-1)).toBe('A'));
+    await act(async()=>{await new Promise(r=>setTimeout(r,30))});
+    const before=status();
+    expect(before).toMatch(/^A\/[^/]+\/1$/);
+    if(mode==='normal'||mode==='ack-late') {
+      edit();
+      await waitFor(()=>expect(status()).toMatch(/^A\/(saved|unknown)\/2$/));
+    }
+    console.log(JSON.stringify({mode, before, after:status(), reads, writes, remote:rows.get('A')?.solved_puzzle_ids.length??0}));
+    if(mode==='normal') expect(writes).toEqual(['A:1','A:2']);
+    if(mode==='ack-late') {
+      // A new edit cannot cause an implicit replay. Only a verified reconciliation could clear this state.
+      expect(status()).toBe('A/unknown/2');
+      expect(writes).toEqual(['A:1']);
+    }
+    expect(rows.has('B')).toBe(false);
+  });
+}

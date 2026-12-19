@@ -1,10 +1,16 @@
 # WeirdChess · Bàn giao Gate 01
 
-**19/12/2026 · QA S · 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
+**19/12/2026 · QA T · 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
 
 ## Việc đang giao
 
-Đọc [kết luận QA R](r32/coordinator/qa-r-release-decision.md), [phân công QA S](r32/coordinator/qa-s-main-handoff.md) và [10 bước vá](r32/coordinator/qa-s-inputs.tsv). Web xử lý hai trường hợp báo đồng bộ sai đã tái hiện trong mô phỏng. App/CLI ưu tiên kiểm SS ở 375 px rồi đối chiếu bản lưu RP trên dịch vụ QA cô lập. Chưa duyệt merge hoặc phát hành.
+Đọc [kết luận QA S](r32/coordinator/qa-s-release-decision.md), [phân công QA T](r32/coordinator/qa-t-main-handoff.md) và [13 bước dựng trên f34b017](r32/coordinator/qa-t-inputs.tsv). Hai AI ưu tiên đối chứng SS trên Chrome/Chromium sau #128, báo sớm rồi kiểm riêng SF2 và đối soát lần lưu chưa rõ kết quả. Chưa duyệt phát hành.
+
+## Kết quả QA S
+
+[Phiếu S](r32/coordinator/qa-s-main-handoff.md) · [Web S](r32/web/20261219T095133Z-web-qa-s/report.md) · [App S](r32/phase-b/20261219T095140Z-app-cli-qa-s/report.md) · [4 ca điều phối bổ sung](r32/coordinator/qa-s-owner-probe.tsx.txt)
+
+SS đã có đối chứng độc lập 1280/375 px trên nền fc43ee2. SF2 vượt qua 7/7 ca mô phỏng cũ trên nền mới, vẫn chưa đủ bằng chứng dịch vụ. FLIP tiếp tục xét riêng.
 
 ## Kết quả QA R
 
