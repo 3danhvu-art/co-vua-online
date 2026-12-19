@@ -1,0 +1,255 @@
+{
+  "description": "8 native diagnostic extension rows of historical sole-escape; plain, active Fog, opponent decoy, both. Decoy/fog state injected, no claim about natural frequency or physical touch.",
+  "count": 8,
+  "passed": 8,
+  "rows": [
+    {
+      "fen": "k7/2K5/8/R7/8/8/7P/8 b - - 0 1",
+      "mirror": false,
+      "form": "plain",
+      "turn": "b",
+      "from": "a8",
+      "to": "a7",
+      "must": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "fen": "k7/2K5/8/R7/8/8/7P/8 b - - 0 1",
+      "mirror": false,
+      "form": "fog",
+      "turn": "b",
+      "from": "a8",
+      "to": "a7",
+      "must": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "fen": "k7/2K5/8/R7/8/8/7P/8 b - - 0 1",
+      "mirror": false,
+      "form": "decoy",
+      "turn": "b",
+      "from": "a8",
+      "to": "a7",
+      "must": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "fen": "k7/2K5/8/R7/8/8/7P/8 b - - 0 1",
+      "mirror": false,
+      "form": "both",
+      "turn": "b",
+      "from": "a8",
+      "to": "a7",
+      "must": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "fen": "8/7p/8/8/r7/8/2k5/K7 w - - 0 1",
+      "mirror": true,
+      "form": "plain",
+      "turn": "w",
+      "from": "a1",
+      "to": "a2",
+      "must": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "fen": "8/7p/8/8/r7/8/2k5/K7 w - - 0 1",
+      "mirror": true,
+      "form": "fog",
+      "turn": "w",
+      "from": "a1",
+      "to": "a2",
+      "must": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "fen": "8/7p/8/8/r7/8/2k5/K7 w - - 0 1",
+      "mirror": true,
+      "form": "decoy",
+      "turn": "w",
+      "from": "a1",
+      "to": "a2",
+      "must": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "fen": "8/7p/8/8/r7/8/2k5/K7 w - - 0 1",
+      "mirror": true,
+      "form": "both",
+      "turn": "w",
+      "from": "a1",
+      "to": "a2",
+      "must": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "actual": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true,
+        false,
+        false,
+        true
+      ],
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "environment": "live Chrome / anonymous; fresh browser context",
+  "url": "https://co-vua-online.3danhvu.workers.dev",
+  "observed_utc": "2026-12-19 10:22–10:23",
+  "manual_checks": [
+    {
+      "route": "/guest",
+      "expected": "Guest classical play only; Weird sign-in required",
+      "observed": "Đăng nhập để chơi chế độ Weird",
+      "pass": true
+    },
+    {
+      "route": "/local",
+      "expected": "Weird account gate",
+      "observed": "Weird card links /login",
+      "pass": true
+    },
+    {
+      "route": "/local/classic",
+      "actions": [
+        "e2e4",
+        "d7d5",
+        "e4xd5",
+        "reload",
+        "Qd8xd5"
+      ],
+      "expected": "Local save survives reload; active side and captured pieces correct; can move again",
+      "observed": "Reload on ply 3: white pawn d5, Black to move; then Qxd5, Black queen d5, White to move; SAN e4 d5 exd5 Qxd5.",
+      "pass": true
+    },
+    {
+      "route": "/bot",
+      "settings": "Cổ điển; 800 Elo; Trắng; không đồng hồ",
+      "actions": [
+        "e2e4",
+        "wait for bot",
+        "reload"
+      ],
+      "expected": "Bot replies and reload keeps board and ply count",
+      "observed": "Máy đang nghĩ → Đến lượt bạn; SAN e4 c6; after reload Black pawn c6 and White pawn e4, 2 plies. Weird link pointed to /login (Cần tài khoản).",
+      "pass": true
+    }
+  ],
+  "not_run": [
+    "authenticated production Weird or ranked",
+    "physical phone or emulated mobile viewport",
+    "production change or v4 activation"
+  ]
+}

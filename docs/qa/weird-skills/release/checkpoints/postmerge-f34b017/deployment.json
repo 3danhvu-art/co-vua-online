@@ -1,0 +1,38 @@
+{
+  "observed_utc": "2026-12-19",
+  "repository": "3danhvu-art/co-vua-online",
+  "main": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+  "main_tree": "a2fcfc84062c98353e0669508ad8ef332b2de164",
+  "merged_pr": [
+    {
+      "number": 126,
+      "merged_at": "2026-12-19T09:52:06Z",
+      "merge": "22be9c4199450b433cc1b6978557ddaa4d450776",
+      "tree": "b94d87390134bc433a42d914f866d25f960b9f74",
+      "approved_pr_head": "808dd8a78626f91d1ddb26a28927601ac2a179b9",
+      "cloudflare_run": 50472985043,
+      "cloudflare_result": "success"
+    },
+    {
+      "number": 128,
+      "merged_at": "2026-12-19T10:11:54Z",
+      "merge": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+      "cloudflare_run": 50474810869,
+      "cloudflare_job": 155743718331,
+      "cloudflare_result": "success",
+      "cloudflare_worker_version": "7e31295d-6934-46ef-a414-a70657717221",
+      "worker_url": "https://co-vua-online.3danhvu.workers.dev",
+      "deploy_log_utc": "2026-12-19T10:12:31Z",
+      "pr_ci_run": 50474375702,
+      "pr_ci_job": 155742362211,
+      "pr_ci_shared": 925,
+      "pr_ci_server": 92,
+      "pr_ci_web": 1123,
+      "pr_ci_chromium": 11
+    }
+  ],
+  "limits": [
+    "CI tests are pre-merge runs, not live user journeys.",
+    "Neither reaching the live shell as a guest nor a successful Worker deploy certifies in-game v4."
+  ]
+}

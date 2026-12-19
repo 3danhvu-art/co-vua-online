@@ -51,3 +51,5 @@ SPRITE chết của Trợ Quân lộ loại quân khi cải trang nằm ngoài s
 [Kiểm ba phán quyết mới @f04c9cb, CI trên dfac33b](checkpoints/pr126-f04c9cb/README.md): giữ PR do hai ca ngưỡng lộ Con Bạc; tách cửa trước bật v4 ở ván có bài.
 
 [Sửa luật lộ Con Bạc trên PR #126: kiểm sự kiện lộ khi quân thực tới ô ngoài tầm gốc](checkpoints/pr126-fix-con-bac/README.md). Kết luận theo đúng head, main và CI trong báo cáo; không bật v4.
+
+[Kiểm sau merge #126 và #128, main `f34b017`](checkpoints/postmerge-f34b017/README.md): tách xác minh Cloudflare, thao tác trên web thật và QA luật v4 cô lập; không bật luật mới trên web.
