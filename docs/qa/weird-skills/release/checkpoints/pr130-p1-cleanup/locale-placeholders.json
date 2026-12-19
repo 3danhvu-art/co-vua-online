@@ -1,0 +1,27 @@
+[
+  {
+    "locale": "en-US",
+    "count": 18,
+    "mismatches": []
+  },
+  {
+    "locale": "en-GB",
+    "count": 18,
+    "mismatches": []
+  },
+  {
+    "locale": "de",
+    "count": 18,
+    "mismatches": []
+  },
+  {
+    "locale": "zh-CN",
+    "count": 18,
+    "mismatches": []
+  },
+  {
+    "locale": "zh-TW",
+    "count": 18,
+    "mismatches": []
+  }
+]

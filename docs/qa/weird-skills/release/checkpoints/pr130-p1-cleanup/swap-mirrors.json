@@ -1,0 +1,162 @@
+[
+  {
+    "color": "b",
+    "ruleset": "legacy",
+    "fog": false,
+    "equipped": false,
+    "expected": "reject",
+    "applied": false,
+    "visible": true,
+    "ok": true
+  },
+  {
+    "color": "b",
+    "ruleset": 4,
+    "fog": false,
+    "equipped": false,
+    "expected": "reject",
+    "applied": false,
+    "visible": true,
+    "ok": true
+  },
+  {
+    "color": "b",
+    "ruleset": "legacy",
+    "fog": false,
+    "equipped": true,
+    "expected": "reject",
+    "applied": false,
+    "visible": true,
+    "ok": true
+  },
+  {
+    "color": "b",
+    "ruleset": 4,
+    "fog": false,
+    "equipped": true,
+    "expected": "swap",
+    "applied": true,
+    "visible": true,
+    "ok": true
+  },
+  {
+    "color": "b",
+    "ruleset": "legacy",
+    "fog": true,
+    "equipped": false,
+    "expected": "reject",
+    "applied": false,
+    "visible": false,
+    "ok": true
+  },
+  {
+    "color": "b",
+    "ruleset": 4,
+    "fog": true,
+    "equipped": false,
+    "expected": "reject",
+    "applied": false,
+    "visible": false,
+    "ok": true
+  },
+  {
+    "color": "b",
+    "ruleset": "legacy",
+    "fog": true,
+    "equipped": true,
+    "expected": "reject",
+    "applied": false,
+    "visible": false,
+    "ok": true
+  },
+  {
+    "color": "b",
+    "ruleset": 4,
+    "fog": true,
+    "equipped": true,
+    "expected": "swap",
+    "applied": true,
+    "visible": false,
+    "ok": true
+  },
+  {
+    "color": "w",
+    "ruleset": "legacy",
+    "fog": false,
+    "equipped": false,
+    "expected": "reject",
+    "applied": false,
+    "visible": true,
+    "ok": true
+  },
+  {
+    "color": "w",
+    "ruleset": 4,
+    "fog": false,
+    "equipped": false,
+    "expected": "reject",
+    "applied": false,
+    "visible": true,
+    "ok": true
+  },
+  {
+    "color": "w",
+    "ruleset": "legacy",
+    "fog": false,
+    "equipped": true,
+    "expected": "reject",
+    "applied": false,
+    "visible": true,
+    "ok": true
+  },
+  {
+    "color": "w",
+    "ruleset": 4,
+    "fog": false,
+    "equipped": true,
+    "expected": "swap",
+    "applied": true,
+    "visible": true,
+    "ok": true
+  },
+  {
+    "color": "w",
+    "ruleset": "legacy",
+    "fog": true,
+    "equipped": false,
+    "expected": "reject",
+    "applied": false,
+    "visible": false,
+    "ok": true
+  },
+  {
+    "color": "w",
+    "ruleset": 4,
+    "fog": true,
+    "equipped": false,
+    "expected": "reject",
+    "applied": false,
+    "visible": false,
+    "ok": true
+  },
+  {
+    "color": "w",
+    "ruleset": "legacy",
+    "fog": true,
+    "equipped": true,
+    "expected": "reject",
+    "applied": false,
+    "visible": false,
+    "ok": true
+  },
+  {
+    "color": "w",
+    "ruleset": 4,
+    "fog": true,
+    "equipped": true,
+    "expected": "swap",
+    "applied": true,
+    "visible": false,
+    "ok": true
+  }
+]

@@ -1,0 +1,15 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./vite.config" without a file extension (vitest.config.ts:2:24). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /tmp/pr130-replay/web
+
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  18:00:45
+   Duration  7.20s (transform 57%, environment 17%, import 14%, tests 12%)
+
+    Isolate  2 workers spawned · ~788ms startup each (spawn + environment, per file)
+             at least ~788ms faster with isolate: false — reuses workers across files instead of one per file
+

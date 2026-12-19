@@ -1,0 +1,1 @@
+6/6 Vitest (4 validator + 2 component jsdom): lên bàn trong WeirdLocal và WeirdBot, bản lưu v4 seed 7 có 64 ô, a3–a2 hợp lệ sau Khiên, không mất version, remount khôi phục 5 hành động và Xe a2. Không phải Chromium/thiết bị thật.

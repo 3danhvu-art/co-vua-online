@@ -1,0 +1,378 @@
+[
+  {
+    "control": "actual",
+    "mirror": false,
+    "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+    "cast": {
+      "bless": "f6"
+    },
+    "sacrifice": {
+      "from": "g6",
+      "to": "g7",
+      "breakOwnShield": true
+    },
+    "initial": {
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "inCheck": false,
+      "turn": "w",
+      "blessCanAct": false,
+      "hasLegalMove": false,
+      "ordinary": [],
+      "sb": [],
+      "bot": []
+    },
+    "castAccepted": false,
+    "castResult": null,
+    "afterSacrifice": null
+  },
+  {
+    "control": "already-cleansed",
+    "mirror": false,
+    "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+    "cast": {
+      "bless": "f6"
+    },
+    "sacrifice": {
+      "from": "g6",
+      "to": "g7",
+      "breakOwnShield": true
+    },
+    "initial": {
+      "status": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "inCheck": false,
+      "turn": "w",
+      "blessCanAct": false,
+      "hasLegalMove": false,
+      "ordinary": [],
+      "sb": [
+        [
+          "g6",
+          "g7"
+        ]
+      ],
+      "bot": [
+        {
+          "from": "g6",
+          "to": "g7",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ]
+    },
+    "castAccepted": false,
+    "castResult": null,
+    "afterSacrifice": {
+      "over": true,
+      "winner": "w",
+      "reason": "checkmate"
+    }
+  },
+  {
+    "control": "no-blessing",
+    "mirror": false,
+    "fen": "r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1",
+    "cast": {
+      "bless": "f6"
+    },
+    "sacrifice": {
+      "from": "g6",
+      "to": "g7",
+      "breakOwnShield": true
+    },
+    "initial": {
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "inCheck": false,
+      "turn": "w",
+      "blessCanAct": false,
+      "hasLegalMove": false,
+      "ordinary": [],
+      "sb": [],
+      "bot": []
+    },
+    "castAccepted": false,
+    "castResult": null,
+    "afterSacrifice": null
+  },
+  {
+    "control": "extra-pawn",
+    "mirror": false,
+    "fen": "r5nk/5K2/5NP1/8/8/8/P7/4rr2 w - - 0 1",
+    "cast": {
+      "bless": "f6"
+    },
+    "sacrifice": {
+      "from": "g6",
+      "to": "g7",
+      "breakOwnShield": true
+    },
+    "initial": {
+      "status": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "inCheck": false,
+      "turn": "w",
+      "blessCanAct": true,
+      "hasLegalMove": true,
+      "ordinary": [
+        [
+          "a2",
+          "a3"
+        ],
+        [
+          "a2",
+          "a4"
+        ]
+      ],
+      "sb": [],
+      "bot": [
+        {
+          "from": "a2",
+          "to": "a3",
+          "via": "normal"
+        }
+      ]
+    },
+    "castAccepted": true,
+    "castResult": {
+      "status": {
+        "over": false,
+        "turn": "w",
+        "check": false
+      },
+      "inCheck": false,
+      "turn": "w",
+      "blessCanAct": false,
+      "hasLegalMove": true,
+      "ordinary": [
+        [
+          "a2",
+          "a3"
+        ],
+        [
+          "a2",
+          "a4"
+        ]
+      ],
+      "sb": [
+        [
+          "g6",
+          "g7"
+        ]
+      ],
+      "bot": [
+        {
+          "from": "a2",
+          "to": "a3",
+          "via": "normal"
+        }
+      ]
+    },
+    "afterSacrifice": {
+      "over": true,
+      "winner": "w",
+      "reason": "checkmate"
+    }
+  },
+  {
+    "control": "actual",
+    "mirror": true,
+    "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+    "cast": {
+      "bless": "f3"
+    },
+    "sacrifice": {
+      "from": "g3",
+      "to": "g2",
+      "breakOwnShield": true
+    },
+    "initial": {
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "inCheck": false,
+      "turn": "b",
+      "blessCanAct": false,
+      "hasLegalMove": false,
+      "ordinary": [],
+      "sb": [],
+      "bot": []
+    },
+    "castAccepted": false,
+    "castResult": null,
+    "afterSacrifice": null
+  },
+  {
+    "control": "already-cleansed",
+    "mirror": true,
+    "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+    "cast": {
+      "bless": "f3"
+    },
+    "sacrifice": {
+      "from": "g3",
+      "to": "g2",
+      "breakOwnShield": true
+    },
+    "initial": {
+      "status": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "inCheck": false,
+      "turn": "b",
+      "blessCanAct": false,
+      "hasLegalMove": false,
+      "ordinary": [],
+      "sb": [
+        [
+          "g3",
+          "g2"
+        ]
+      ],
+      "bot": [
+        {
+          "from": "g3",
+          "to": "g2",
+          "via": "normal",
+          "breakOwnShield": true
+        }
+      ]
+    },
+    "castAccepted": false,
+    "castResult": null,
+    "afterSacrifice": {
+      "over": true,
+      "winner": "b",
+      "reason": "checkmate"
+    }
+  },
+  {
+    "control": "no-blessing",
+    "mirror": true,
+    "fen": "4RR2/8/8/8/8/5np1/5k2/R5NK b - - 0 1",
+    "cast": {
+      "bless": "f3"
+    },
+    "sacrifice": {
+      "from": "g3",
+      "to": "g2",
+      "breakOwnShield": true
+    },
+    "initial": {
+      "status": {
+        "over": true,
+        "winner": null,
+        "reason": "stalemate"
+      },
+      "inCheck": false,
+      "turn": "b",
+      "blessCanAct": false,
+      "hasLegalMove": false,
+      "ordinary": [],
+      "sb": [],
+      "bot": []
+    },
+    "castAccepted": false,
+    "castResult": null,
+    "afterSacrifice": null
+  },
+  {
+    "control": "extra-pawn",
+    "mirror": true,
+    "fen": "4RR2/p7/8/8/8/5np1/5k2/R5NK b - - 0 1",
+    "cast": {
+      "bless": "f3"
+    },
+    "sacrifice": {
+      "from": "g3",
+      "to": "g2",
+      "breakOwnShield": true
+    },
+    "initial": {
+      "status": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "inCheck": false,
+      "turn": "b",
+      "blessCanAct": true,
+      "hasLegalMove": true,
+      "ordinary": [
+        [
+          "a7",
+          "a6"
+        ],
+        [
+          "a7",
+          "a5"
+        ]
+      ],
+      "sb": [],
+      "bot": [
+        {
+          "from": "a7",
+          "to": "a6",
+          "via": "normal"
+        }
+      ]
+    },
+    "castAccepted": true,
+    "castResult": {
+      "status": {
+        "over": false,
+        "turn": "b",
+        "check": false
+      },
+      "inCheck": false,
+      "turn": "b",
+      "blessCanAct": false,
+      "hasLegalMove": true,
+      "ordinary": [
+        [
+          "a7",
+          "a6"
+        ],
+        [
+          "a7",
+          "a5"
+        ]
+      ],
+      "sb": [
+        [
+          "g3",
+          "g2"
+        ]
+      ],
+      "bot": [
+        {
+          "from": "a7",
+          "to": "a6",
+          "via": "normal"
+        }
+      ]
+    },
+    "afterSacrifice": {
+      "over": true,
+      "winner": "b",
+      "reason": "checkmate"
+    }
+  }
+]
