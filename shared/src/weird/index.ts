@@ -1,12 +1,16 @@
-export { ABILITY_CODES, ABILITY_INFO, EXCLUSIVE, GAMBLER_EXCLUSIVE, KING_CATEGORIES, LEGACY_ABILITY_CODES, NOT_ON_KING, SCOUT_EXCLUSIVE } from './catalog';
+export { ABILITY_CODES, ABILITY_INFO, EXCLUSIVE, GAMBLER_EXCLUSIVE, KING_CATEGORIES, LEGACY_ABILITY_CODES, NOT_ON_KING, SCOUT_EXCLUSIVE, SHIELD_TEXT_V4 } from './catalog';
 export type { AbilityCategory } from './catalog';
 export type { AbilityCode, Piece as WeirdPiece, PieceType, WeirdState } from './board';
 export { live, nameOf, parseSquare, reveal, spend } from './board';
-export type { Loadout, MoveInput, Played, Target, WeirdAction, WeirdStatus } from './game';
+export type { BlessInput, Loadout, MoveInput, Played, ReturnInput, Target, WeirdAction, WeirdStatus } from './game';
+export { returnSquares } from './abilities/rest';
+export type { Resting } from './abilities/rest';
 export {
   advanceWeird,
   cardBlocked,
+  isBlessAction,
   isCardAction,
+  isReturnAction,
   isGhostAction,
   isGhostActive,
   isMoveAction,

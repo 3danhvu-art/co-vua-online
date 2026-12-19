@@ -40,13 +40,16 @@ export const ABILITY_INFO: Record<AbilityCode, { name: string; category: Ability
   quick: { name: 'Quick Feet', category: 'range', text: 'Một lần, đi hoặc ăn sang 1 trong 8 ô xung quanh.' },
   fear: { name: 'Fear Sacrifice', category: 'buff', text: 'Khi bị ăn: quân địch quanh đó bị giảm tầm trong 2 nước kế tiếp.' },
   bash: { name: 'Bash Push', category: 'attack', text: 'Một lần, bước lên 1 trong 3 ô phía trước, đẩy lùi quân địch ở ô đó.' },
-  rebound: { name: 'Phản Chấn', category: 'turn', text: 'Luật mới: quân bị ăn bật lại kẻ ăn (chi tiết cài ở các bước sau).' },
-  swap: { name: 'Dịch Chuyển', category: 'range', text: 'Luật mới: đổi chỗ với quân mình (chi tiết cài ở các bước sau).' },
-  bless: { name: 'Ban Phước', category: 'buff', text: 'Luật mới: một lần, thanh tẩy hiệu ứng xấu quanh quân này (bán kính 1 ô).' },
-  rest: { name: 'Nghỉ Cái Đã', category: 'turn', text: 'Luật mới: bị ăn thì nghỉ vài lượt rồi quay về sân nhà.' },
-  scout: { name: 'Trinh Thám', category: 'range', text: 'Luật mới: quân đi theo cách thám hiểm (chi tiết cài ở các bước sau).' },
-  gambler: { name: 'Con Bạc', category: 'range', text: 'Luật mới: cứ 5 lượt roll xúc xắc, kết quả cho tầm đi (chi tiết cài ở các bước sau).' },
+  rebound: { name: 'Phản Chấn', category: 'turn', text: 'Đỡ 1 lần và làm choáng đúng quân vừa tấn công trong lượt kế của phe nó. Break ăn xuyên Phản Chấn nhưng quân ăn vẫn bị choáng.' },
+  swap: { name: 'Dịch Chuyển', category: 'range', text: 'Đổi chỗ với quân mình trong phạm vi 2 ô, tốn 1 lượt; được tạo chiếu nếu Vua mình an toàn; không tính là ăn. Không đổi với Vua và quân đang đóng băng. Xe bị đổi mất quyền nhập thành cánh đó. Tốt không được đổi vào hàng cuối. Quân đến ô thời tiết chịu hiệu ứng như đi vào ô đó.' },
+  bless: { name: 'Ban Phước', category: 'buff', text: 'Dùng chủ động không tốn lượt, mỗi ván 1 lần; chưa dùng thì tự kích hoạt khi quân mang nó chết. Quân mình trong vòng 1 ô đang dính hiệu ứng xấu được gỡ hết; quân chưa cần gỡ nhận 1 lượt tự thanh tẩy, bảo lưu tới khi dính hiệu ứng xấu hoặc được đánh lá Thanh Tẩy.' },
+  rest: { name: 'Nghỉ Cái Đã', category: 'turn', text: 'Bị ăn thì quân tạm rời bàn rồi trở lại sau số lượt phe mình: Tốt 2, Mã 5, Tượng 5, Xe 10, Hậu 20; chọn ô trống trong 2 hàng sân nhà. Không lắp chung với Zombie.' },
+  scout: { name: 'Trinh Thám', category: 'range', text: 'Đi như Hậu trên đường trống, không xuyên quân; chỉ ăn hoặc chiếu ở 1 ô liền kề hình dấu cộng. Công khai cho cả hai bên từ đầu ván. Không lắp lên Vua, không lắp chung với Con Bạc, Nhảy, Nhanh, Húc.' },
+  gambler: { name: 'Con Bạc', category: 'range', text: 'Cơ bản đi/ăn như Vua 1 ô. Mỗi 5 lượt phe mình tung xúc xắc 1 lần; mỗi kết quả N là 1 quyền đi tối đa N ô theo 8 hướng, dùng theo thứ tự đã tung. Tối đa 4 kết quả chờ; đủ 4 thì lần tung mới bị bỏ. Không lắp lên Vua, không lắp chung với Trinh Thám, Nhảy, Nhanh, Húc.' },
 };
+
+/** Mô tả Khiên theo luật mới (ruleset 4); ván cũ giữ ABILITY_INFO.shield.text. */
+export const SHIELD_TEXT_V4 = 'Đỡ 1 lần bị ăn, và 1 lần chết vì cháy hoặc Đá Đè (đỡ xong chỉ số đó về 0). Không đỡ ngưỡng chết vì độc 100 hay Cấp Tốc 3. Đỡ xong, lượt kế quân được đi 1 ô trống theo hình dấu cộng, không ăn, không chiếu.';
 
 /** Vua chỉ được lắp ability thuộc các nhóm này. */
 export const KING_CATEGORIES: readonly AbilityCategory[] = ['buff', 'range'];

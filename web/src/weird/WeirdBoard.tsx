@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ABILITY_KINDS, type AbilityCode, type CardInput, cardTargets, type Color, type GhostInput, ghostMoves, inFogZone, isGhostActive, type MoveInput, type MoveKind, nameOf, type Promotion,
-  reinforceWait, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
+  ABILITY_KINDS, type AbilityCode, type BlessInput, type CardInput, cardTargets, type Color, type GhostInput, ghostMoves, inFogZone, isGhostActive, live, type MoveInput, type MoveKind, nameOf, parseSquare, playAction, type Promotion,
+  reinforceWait, type ReturnInput, returnSquares, type ReviveInput, type SkillCode, weirdNeedsPromotion, weirdOptions, type WeirdState, weirdStatus, weirdTargets, weirdView,
 } from 'shared';
 import type { Translate } from '../i18n/locale';
 import { useLocale } from '../i18n/LocaleProvider';
@@ -21,6 +21,7 @@ import WeirdVfx, { type VfxShots } from './WeirdVfx';
 import ApprovedCardFog from './ApprovedCardFog';
 import type { CardLoop } from './cardPresentation';
 import { canShowWait } from './ghostPresentation';
+import { pieceName } from './events';
 
 type Props = {
   state: WeirdState;
@@ -52,6 +53,10 @@ type Props = {
   onGhost?: (input: GhostInput) => void;
   /** Đang chọn ô Phục Sinh quanh quân vừa ăn lại: bấm ô sáng gửi nước phục sinh. */
   onRevive?: (input: ReviveInput) => void;
+  /** Ban Phước chủ động (ruleset 4): nút hiện khi quân chọn có Ban Phước còn dùng được. */
+  onBless?: (input: BlessInput) => void;
+  /** Đặt quân Nghỉ Cái Đã về (ruleset 4): chọn quân ở danh sách bên bàn, rồi bấm ô về. */
+  onReturn?: (input: ReturnInput) => void;
   onSquareInspect?: (square: string) => void;
   onSquarePreview?: (square: string | null) => void;
 };
@@ -152,6 +157,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
     // Số chờ: chủ thấy; đối thủ thấy khi đã bị Lộ Diện (known, spec 3.5).
     if (p.masked && (reveal || p.color === viewer || p.known)) parts.push({ text: `⌛${p.wait}`, label: t('cards.tag.waiting', p.wait) });
     else if (canShowWait(p,viewer) && p.type !== 'z' && p.wait > 0) parts.push({ text: '⏸', label: t('weirdBoard.restTag') });
+    if (p.gamble?.length && (reveal || p.color === viewer)) parts.push({ text: p.gamble.join(' → '), label: t('weirdBoard.gambleTag', p.gamble.join(', ')) });
     if (p.boost > 0) parts.push({ text: '+1', label: t('weirdBoard.boostTag', p.boost) });
     if (p.fear > 0) parts.push({ text: `−${p.fear}`, label: t('weirdBoard.fearTag', p.fear) });
     if (p.burn > 0) parts.push({ text: `🔥${p.burn}`, label: t('weather.tag.burn', p.burn) });
@@ -192,7 +198,7 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  */
 export default function WeirdBoard({
   state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, cardLoops = [], playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
-  cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, reveal = false,
+  cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, onBless, onReturn, reveal = false,
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
@@ -200,11 +206,13 @@ export default function WeirdBoard({
   const [pending, setPending] = useState<{ from: string; to: string; via?: MoveKind } | null>(null);
   const [choice, setChoice] = useState<{ from: string; to: string; kinds: MoveKind[] } | null>(null);
   const [reinforce, setReinforce] = useState<CardInput['piece'] | null>(null);
+  const [returning, setReturning] = useState<string | null>(null);
 
   useEffect(() => {
     setSelected(null);
     setPending(null);
     setChoice(null);
+    setReturning(null);
   }, [state, enabled]);
   useEffect(() => setReinforce(null), [cardMode?.card, state]);
   useEffect(() => onSelect?.(selected), [selected, onSelect]);
@@ -216,12 +224,17 @@ export default function WeirdBoard({
   const reviveTurn = enabled && state.cards?.pendingRevive?.color === state.turn ? state.cards.pendingRevive : null;
   const reviveSquares = reviveTurn ? reviveTurn.squares.map(nameOf) : [];
   const fakes = ghostTurn ? ghostMoves(state) : [];
+  const returnSquareNames = enabled && returning ? returnSquares(state, returning).map(nameOf) : [];
   const targets = (square: string) => {
     if (!enabled || cardMode || reviveTurn) return [];
     if (ghostTurn) return fakes.filter((m) => m.from === square).map((m) => ({ to: m.to, ability: false }));
     return weirdTargets(state, square);
   };
   const status = weirdStatus(state);
+  const resting = state.resting ?? [];
+  const selectedPiece = selected ? state.board[parseSquare(selected) ?? -1] : null;
+  const blessable = !!selected && !!selectedPiece && enabled && !cardMode && !reviveTurn && !ghostTurn && selectedPiece.color === own
+    && live(selectedPiece, 'bless') && ((r) => r !== null && r !== 'forbidden')(playAction(state, { bless: selected }));
   const mated = status.over && status.reason === 'checkmate' ? state.turn : null;
   const view = weirdBoardView(
     shown.board,
@@ -285,6 +298,11 @@ export default function WeirdBoard({
       : cardMode);
 
   function onSquare(square: string, alt = false) {
+    if (returning) {
+      if (returnSquareNames.includes(square)) onReturn?.({ returnId: returning, to: square });
+      setReturning(null);
+      return;
+    }
     if (reviveTurn) {
       if (reviveSquares.includes(square)) onRevive?.({ revive: square });
       return;
@@ -335,6 +353,7 @@ export default function WeirdBoard({
           ...reach.filter((target) => !target.ability && !view.pieces[target.to]).map((target) => target.to),
           ...cardSquares.filter((sq) => !view.pieces[sq]),
           ...reviveSquares,
+          ...returnSquareNames,
         ]}
         captures={[
           ...reach.filter((target) => !target.ability && view.pieces[target.to]).map((target) => target.to),
@@ -364,6 +383,24 @@ export default function WeirdBoard({
           <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={Math.max(0,(vfx?.cardCastAt??0)-performance.now())} />
         </>}
       />
+      {(blessable || resting.length > 0) && (
+        <div className="wcw-v4" role="group" aria-label={t('weirdBoard.restTitle')}>
+          {blessable && selected && (
+            <button type="button" className="wc-btn" onClick={() => onBless?.({ bless: selected })}>{t('weirdBoard.bless')}</button>
+          )}
+          {resting.length > 0 && <strong>{t('weirdBoard.restTitle')}</strong>}
+          {resting.map(({ piece, left }) => {
+            const ready = left === 0 && piece.color === state.turn && enabled && !cardMode && !reviveTurn && !ghostTurn
+              && returnSquares(state, piece.id).length > 0;
+            return (
+              <button key={piece.id} type="button" className="wc-btn" aria-pressed={returning === piece.id} disabled={!ready}
+                onClick={() => setReturning(returning === piece.id ? null : piece.id)}>
+                {t(left === 0 ? 'weirdBoard.restReady' : 'weirdBoard.restLeft', pieceName(piece.id, t), left)}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <PixelDialog
         open={choice !== null}
         title={t('weirdBoard.chooseMove')}

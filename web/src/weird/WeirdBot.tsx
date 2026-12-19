@@ -316,6 +316,8 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
                 onCardCancel={cardPlay.cancel}
                 onGhost={play}
                 onRevive={play}
+                onBless={play}
+                onReturn={play}
                 onSquareInspect={inspectSquare}
                 onSquarePreview={previewSquare}
               />

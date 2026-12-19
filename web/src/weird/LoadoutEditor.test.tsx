@@ -72,3 +72,50 @@ describe('LoadoutEditor', () => {
     expect(items).toEqual(LEGACY_ABILITY_CODES.map((c) => ABILITY_INFO[c].name).filter((n) => items.includes(n)));
   });
 });
+
+describe('LoadoutEditor luật mới (ruleset 4)', () => {
+  function V4({ initial = {} }: { initial?: Loadout }) {
+    const [v, setV] = useState<Loadout>(initial);
+    return <LoadoutEditor side="w" value={v} onChange={setV} ruleset={4} />;
+  }
+  const names = ['Shield', 'Break', 'Jump', 'Pawn Boom', 'Pushing Confident', 'Zombie', 'Force Castle', 'Struggle Round', 'Quick Feet', 'Fear Sacrifice', 'Bash Push',
+    'Phản Chấn', 'Dịch Chuyển', 'Ban Phước', 'Nghỉ Cái Đã', 'Trinh Thám', 'Con Bạc'];
+
+  it('mặc định ván cũ hiện 11 kỹ năng, ruleset 4 hiện đủ 17 với tên theo spec', () => {
+    const legacy = render(<Harness />);
+    expect(legacy.container.querySelectorAll('.wcw-skill')).toHaveLength(11);
+    cleanup();
+    const { container } = render(<V4 />);
+    const shown = [...container.querySelectorAll('.wcw-skill-picker')].map((b) => b.textContent);
+    expect(shown).toEqual(names);
+  });
+
+  it('mô tả Khiên theo luật mới và mô tả kỹ năng mới theo spec', () => {
+    const { container } = render(<V4 />);
+    const preview = () => container.querySelector('.wcw-preview p')!.textContent!;
+    fireEvent.click(screen.getByRole('button', { name: 'Shield' }));
+    expect(preview()).toContain('dấu cộng');
+    fireEvent.click(screen.getByRole('button', { name: 'Ban Phước' }));
+    expect(preview()).toContain('không tốn lượt');
+    fireEvent.click(screen.getByRole('button', { name: 'Con Bạc' }));
+    expect(preview()).toContain('xúc xắc');
+  });
+
+  it('khoá cặp loại trừ và kỹ năng không lắp lên Vua', () => {
+    render(<V4 initial={{ d2: ['zombie'], c2: ['scout'] }} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Tốt d2/ }));
+    expect((screen.getByRole('checkbox', { name: 'Nghỉ Cái Đã' }) as HTMLInputElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /^Tốt c2/ }));
+    expect((screen.getByRole('checkbox', { name: 'Con Bạc' }) as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole('checkbox', { name: 'Jump' }) as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole('checkbox', { name: 'Ban Phước' }) as HTMLInputElement).disabled).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: /^Vua e1/ }));
+    const enabled = screen.getAllByRole('checkbox').filter((c) => !(c as HTMLInputElement).disabled).map((c) => c.parentElement!.textContent!.trim());
+    expect(enabled.sort()).toEqual(['Ban Phước', 'Fear Sacrifice', 'Jump', 'Pushing Confident', 'Quick Feet']);
+  });
+
+  it('ván cũ vẫn cho Nghỉ Cái Đã không có trong danh sách (11 kỹ năng)', () => {
+    render(<Harness />);
+    expect(screen.queryByRole('button', { name: 'Ban Phước' })).toBeNull();
+  });
+});
