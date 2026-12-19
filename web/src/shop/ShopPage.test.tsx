@@ -97,7 +97,7 @@ describe('ShopPage', () => {
     // Nền web hiện ảnh nhỏ của trang skin (giao diện cố định Ngày của Anh đào), không còn chỉ là ô màu.
     const bgArt = within(sakura).getByText('Nền web').closest('li')!.querySelector('.wcsv-art-bg img');
     expect(bgArt?.getAttribute('src')).toMatch(/art\/skins\/sakura-blossom\/shop-bg-light\.webp$/);
-    // Bàn cờ hiện ảnh nhỏ cả mặt bàn của skin, không còn là ô màu 4x4.
+    // Bàn cờ hiện ảnh nhỏ phóng to mặt bàn của skin, không còn là ô màu 4x4.
     const boardArt = within(sakura).getByText('Bàn cờ').closest('li')!.querySelector('.wcsv-art-board img');
     expect(boardArt?.getAttribute('src')).toMatch(/art\/skins\/sakura-blossom\/shop-board\.webp$/);
     // Không có nút mua lẻ từng phần trong bộ.

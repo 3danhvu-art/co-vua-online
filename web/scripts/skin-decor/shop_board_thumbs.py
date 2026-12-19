@@ -1,4 +1,5 @@
-"""Ảnh nhỏ của món "Bàn cờ" trong shop: mỗi skin một ảnh vuông 192x192 của cả mặt bàn 8x8, không quân, không khung.
+"""Ảnh nhỏ của món "Bàn cờ" trong shop: mỗi skin một ảnh vuông 192x192 phóng to một vùng 3x3 ô của mặt bàn
+(không quân, không khung), để thấy rõ họa tiết trong ô khi ảnh hiện ở cỡ 44-64px.
 
 Ảnh dựng lại đúng cách bàn được vẽ trong web/src/ui/board.css và GameBoard.tsx:
 - Skin vẽ cả bàn (skin.json có boardImage: Royal Crimson, Horrorfic, Sun & Moon, Picasso): board.png phủ kín bàn.
@@ -6,7 +7,8 @@
   phủ ảnh light.png / dark.png kéo giãn đúng một ô. Ô a8 (góc trên trái) là ô sáng.
 
 Bàn của mọi skin giống nhau ở Ngày và Đêm (token bàn nằm trong khối chung của ui/skins/<id>.css), nên mỗi skin một ảnh.
-Khung bàn cờ là món riêng nên không vẽ ở đây.
+Vùng cắt (CROP): skin ô lát và bàn họa tiết lặp lấy góc trên trái (ô a8 sáng); Horrorfic và Sun & Moon lấy giữa bàn,
+chỗ có huy hiệu và vòng nhật nguyệt. Khung bàn cờ là món riêng nên không vẽ ở đây.
 
 Chạy:
     cd web/scripts/skin-decor
@@ -26,7 +28,18 @@ ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / 'public' / 'art' / 'skins'
 OUT_SIZE = 192
 SQ = 40  # cỡ một ô khi dựng (sprite gốc 40x40)
-SKINS = ['sakura-blossom', 'royal-crimson', 'pet-board', 'horrorfic-chess', 'sun-moon-goddess', 'minimalist', 'picasso']
+VIEW = SQ * 3  # vùng 3x3 ô
+# Góc trên trái của vùng cắt, tính bằng px trên bàn 320x320.
+CROP = {
+    'sakura-blossom': (0, 0),
+    'royal-crimson': (0, 0),
+    'pet-board': (0, 0),
+    'horrorfic-chess': (100, 92),   # huy hiệu giữa bàn
+    'sun-moon-goddess': (100, 100),  # trăng khuyết và mặt trời giữa vòng
+    'minimalist': (0, 0),
+    'picasso': (0, 0),
+}
+SKINS = list(CROP)
 
 
 def hexrgb(value: str) -> tuple[int, int, int]:
@@ -60,8 +73,10 @@ def board(skin: str) -> Image.Image:
 
 def main() -> None:
     for skin in SKINS:
-        # 320 -> 192: phóng 3 lần cho đều điểm ảnh rồi thu mượt, để ô nào cũng rộng như nhau.
-        big = board(skin).resize((SQ * 8 * 3, SQ * 8 * 3), Image.NEAREST)
+        x, y = CROP[skin]
+        view = board(skin).crop((x, y, x + VIEW, y + VIEW))
+        # 120 -> 192: phóng 8 lần cho đều điểm ảnh rồi thu mượt, để ô nào cũng rộng như nhau.
+        big = view.resize((VIEW * 8, VIEW * 8), Image.NEAREST)
         small = big.convert('RGB').resize((OUT_SIZE, OUT_SIZE), Image.LANCZOS)
         path = ART / skin / 'shop-board.webp'
         small.save(path, 'WEBP', quality=90, method=6)

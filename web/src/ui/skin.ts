@@ -14,7 +14,7 @@ export type SkinDef = {
   /** Có ảnh nhỏ món "Nền web" trong shop: /art/skins/<id>/shop-bg-<light|dark>.webp (192x192, một ảnh cho mỗi giao diện
    * skin có; vẽ bằng web/scripts/skin-decor/shop_bg_thumbs.py từ chính các lớp nền trang của skin). */
   shopBg?: boolean;
-  /** Có ảnh nhỏ món "Bàn cờ" trong shop: /art/skins/<id>/shop-board.webp (192x192, cả mặt bàn 8x8 không quân, không khung;
+  /** Có ảnh nhỏ món "Bàn cờ" trong shop: /art/skins/<id>/shop-board.webp (192x192, phóng to một vùng 3x3 ô của mặt bàn, không quân, không khung;
    * một ảnh vì bàn giống nhau ở Ngày và Đêm; vẽ bằng web/scripts/skin-decor/shop_board_thumbs.py từ chính ô lát hoặc ảnh bàn của skin). */
   shopBoard?: boolean;
 };
