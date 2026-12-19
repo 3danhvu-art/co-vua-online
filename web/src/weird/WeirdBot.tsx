@@ -1,3 +1,4 @@
+import { useLavaWarning } from './lavaWarning';
 import { type ReactNode, useId, useMemo, useState } from 'react';
 import {
   type BotLevel, type Color, type Deck, CARD_RULES_VERSION, type CardRulesVersion, isGhostActive, DECK_PRESETS, isCardAction, isMoveAction, isSwapAction, LEVELS, type Loadout, loadoutErrors, mirrorLoadout, newWeirdGame,
@@ -221,6 +222,8 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   const step = status.over && !staged ? reviewStep : null;
   const boardState = step === null ? staged ?? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null && !staged ? status : weirdStatus(boardState);
+  const lavaWarning = useLavaWarning(`WeirdBot:${saved.seed}`, saved.moves.length, boardState.weather,
+    step === null && !saved.reviewUnlocked && !status.over, !staged && vfx?.shots.some(shot => shot.name === 'weather.rock') ? vfx.id : null);
   const stagedLoops=useMemo(()=>staged?cardLoopsOf(startingState,played.slice(0,-1),human):null,[staged,startingState,played,human]);
   const stepAction = step === null ? undefined : saved.moves[step - 1];
   const { thinking } = useWeirdBot({
@@ -306,6 +309,7 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
                 lastMove={step === null ? staged?null:last : stepAction && isMoveAction(stepAction) ? stepAction : null}
                 fx={step === null && !staged && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !staged && !saved.reviewUnlocked ? vfx : null}
+                lavaWarning={lavaWarning}
                 cardLoops={step === null && !boardStatus.over ? stagedLoops??cardLoops : []}
                 result={boardStatus.over ? outcomeFor(boardStatus, human) : undefined}
                 resultSide={human}

@@ -1,3 +1,4 @@
+import { useLavaWarning } from './lavaWarning';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   type Color, type Deck, CARD_RULES_VERSION, type CardRulesVersion, isGhostAction, isGhostActive, isMoveAction, type Loadout, loadoutErrors, newWeirdGame, playAction, PRESETS, presetFor, viewMoves,
@@ -191,6 +192,8 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const step = status.over && !staged ? reviewStep : null;
   const boardState = step === null ? staged ?? state : step === 0 ? startingState : played[step - 1].state;
   const boardStatus = step === null && !staged ? status : weirdStatus(boardState);
+  const lavaWarning = useLavaWarning(`WeirdLocal:${seed}`, saved.moves.length, boardState.weather,
+    step === null && !saved.reviewUnlocked && !status.over, !staged && vfx?.shots.some(shot => shot.name === 'weather.rock') ? vfx.id : null);
   const ghostTurn = !locked && !status.over && !state.cards?.pendingRevive && isGhostActive(state);
   const ghostPaused = !locked && !status.over && state.cards?.ghost?.color === state.turn && Boolean(state.cards.ghost.paused);
   const reviveTurn = !locked && !status.over && state.cards?.pendingRevive?.color === state.turn ? state.cards.pendingRevive : null;
@@ -282,6 +285,7 @@ function Playing({ saved, onChange, onReview, onNew }: {
                 lastMove={step === null ? staged?null:last : stepAction && isMoveAction(stepAction) ? stepAction : null}
                 fx={step === null && !staged && !saved.reviewUnlocked ? fx : null}
                 vfx={step === null && !staged && !saved.reviewUnlocked ? vfx : null}
+                lavaWarning={lavaWarning}
                 cardLoops={step === null && !boardStatus.over ? stagedLoops??cardLoops : []}
                 playVfxOnMount={handoffStep !== undefined && handoffStep === vfx?.id}
                 result={boardStatus.over ? outcomeFor(boardStatus, orientation === 'white' ? 'w' : 'b') : undefined}

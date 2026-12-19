@@ -3,7 +3,7 @@
  * Hiệu ứng lặp (tile thời tiết, dấu trạng thái, cảnh báo ô) chạy theo thế cờ; hiệu ứng một lần chỉ chạy
  * cho hành động mới nhất (không chạy khi tải lại trang hay Đi lại).
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { APPROVED_CARD_SHOTS, warmApprovedCard, warmApprovedCards } from '../vfx/approvedCards';
 import { supportPose } from '../vfx/approvedCardsSupport';
 import type { CardLoop, CardShot } from './cardPresentation';
@@ -15,6 +15,7 @@ import type { PieceCode } from '../ui/game-data';
 import { type Board, playEffect, prepareEffect, startAmbient, startWarning } from '../vfx';
 import { type Loop, loopsOf, type Shot, warningsOf } from './vfxPlan';
 import { shotTiming } from './weirdSfx';
+import type { RockVisualClock } from './LavaWarningFrame';
 
 export type VfxShots = { id: number; shots: readonly (Shot|CardShot)[]; sounds?: readonly WeirdSfxName[];
   cardCastAt?: number; fogCast?: boolean; fogEntrance?: boolean; terrainDelay?: readonly string[];
@@ -62,11 +63,12 @@ function sprite(src: string): Promise<HTMLImageElement | null> {
   return ready.decode().then(() => ready, () => null);
 }
 
-export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer = null, cardLoops = noLoops, playOnMount = false }: {
+export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer = null, cardLoops = noLoops, playOnMount = false, rockVisualClock }: {
   state: WeirdState;
   shots: VfxShots | null;
   orientation: Board['orientation'];
   playOnMount?: boolean;
+  rockVisualClock?: RefObject<RockVisualClock | null>;
   cardLoops?: readonly CardLoop[];
   viewer?: Color | null;
   pieceSrc: (code: PieceCode) => string;
@@ -184,6 +186,9 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer =
     for (const shot of shots.shots) {
       const approved=cardName(shot.name);
       const timing = shotTiming(shot.name);
+      if (shot.name === 'weather.rock' && rockVisualClock) {
+        rockVisualClock.current = { id, at: startAt + (timing.visualDelay ?? 0) };
+      }
       if(approved && quiet)continue;
       const play = (img?: HTMLImageElement | null) => {
         if (generation.current !== currentGeneration || over.current !== t.over || (approved&&cardAbort.signal.aborted)) return;

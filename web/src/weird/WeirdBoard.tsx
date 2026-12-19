@@ -19,6 +19,8 @@ import { type CardMode, nextSquares } from './CardPanel';
 import { type Warning, warningsOf } from './vfxPlan';
 import WeirdVfx, { type VfxShots } from './WeirdVfx';
 import ApprovedCardFog from './ApprovedCardFog';
+import LavaWarningFrame, { type RockVisualClock } from './LavaWarningFrame';
+import type { LavaWarningSignal } from './lavaWarning';
 import type { CardLoop } from './cardPresentation';
 import { canShowWait } from './ghostPresentation';
 import { pieceName } from './events';
@@ -33,6 +35,7 @@ type Props = {
   fx?: MoveFx | null;
   /** VFX một lần của nước cuối (AI 2); null khi đang xem lại nước cũ. */
   vfx?: VfxShots | null;
+  lavaWarning?: LavaWarningSignal | null;
   cardLoops?: readonly CardLoop[];
   playVfxOnMount?: boolean;
   /** Game result for `resultSide` (default: the side at the bottom of the board). */
@@ -198,11 +201,12 @@ function tagsOf(state: WeirdState, viewer: Color, t: Translate, reveal = false) 
  * Chuột trái = nước thường; chuột phải vào ô đích = nước nhờ ability (luật 2026-12-12).
  */
 export default function WeirdBoard({
-  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, cardLoops = [], playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
+  state, orientation, enabled, ownSide, lastMove = null, fx = null, vfx = null, lavaWarning = null, cardLoops = [], playVfxOnMount, result, resultSide, horrorficMatch, onMove, onSelect, onSquareInspect, onSquarePreview,
   cardMode = null, onCardPick, onCardCancel, onGhost, onRevive, onBless, onReturn, reveal = false,
 }: Props) {
   const { t } = useLocale();
   const { pieceSrc } = useSkin();
+  const rockVisualClock = useRef<RockVisualClock | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string; via?: MoveKind } | null>(null);
   const [choice, setChoice] = useState<{ from: string; to: string; kinds: MoveKind[] } | null>(null);
@@ -387,7 +391,8 @@ export default function WeirdBoard({
         label={t('weirdChessboard')}
         // VFX lặp (dấu trạng thái, băng vẽ lên quân) theo góc nhìn: không lộ quân trong sương, vị trí thật, loại thật Trợ Quân.
         overlay={<>
-          <WeirdVfx state={shown} viewer={reveal ? null : own} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
+          {shown.weather?.kind === 'lava' && !reveal && <LavaWarningFrame signal={lavaWarning} rockVisualClock={rockVisualClock} />}
+          <WeirdVfx rockVisualClock={rockVisualClock} state={shown} viewer={reveal ? null : own} shots={vfx} cardLoops={cardLoops} playOnMount={playVfxOnMount} orientation={orientation} pieceSrc={pieceSrc} />
           <ApprovedCardFog fog={reveal?null:shown.cards?.fog??null} viewer={own} orientation={orientation} boxes={fogBoxes} ownSquares={ownFogSquares} castId={latestFogId} delayMs={Math.max(0,(vfx?.cardCastAt??0)-performance.now())} />
         </>}
       />
