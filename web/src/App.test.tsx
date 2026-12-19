@@ -390,7 +390,9 @@ describe('App routes (signed in)', () => {
   it('sảnh nối tìm trận Casual, mở phòng và link mời vào useOnline', async () => {
     const online = openSignedIn('/menu?room=K7P2QX');
     await menuShown();
-    expect(online.calls.joinRoom).toHaveBeenCalledWith('K7P2QX');
+    // useRoomInvite joins in a passive effect, after the menu heading can be visible.
+    await waitFor(() => expect(online.calls.joinRoom).toHaveBeenCalledWith('K7P2QX'));
+    expect(online.calls.joinRoom).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Tìm trận Casual' }));
     expect(online.calls.search).toHaveBeenCalledWith('casual');
     online.set({ room: { code: 'AB3K9Q', mode: 'casual', timeControl: { baseMinutes: 10, incrementSeconds: 0 }, color: 'random', style: 'classic' } });
