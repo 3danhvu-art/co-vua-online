@@ -4739,5 +4739,47 @@
     "locations": [
       "web/src/guide/content.ts:478"
     ]
+  },
+  {
+    "id": "xad763b7097c6",
+    "source": "Phản Chấn",
+    "locations": [
+      "shared/src/weird/catalog.ts:43"
+    ]
+  },
+  {
+    "id": "xb521d625a11b",
+    "source": "Dịch Chuyển",
+    "locations": [
+      "shared/src/weird/catalog.ts:44"
+    ]
+  },
+  {
+    "id": "x1c893d9ca276",
+    "source": "Ban Phước",
+    "locations": [
+      "shared/src/weird/catalog.ts:45"
+    ]
+  },
+  {
+    "id": "xb826cca55227",
+    "source": "Nghỉ Cái Đã",
+    "locations": [
+      "shared/src/weird/catalog.ts:46"
+    ]
+  },
+  {
+    "id": "x20b54d82cdd1",
+    "source": "Trinh Thám",
+    "locations": [
+      "shared/src/weird/catalog.ts:47"
+    ]
+  },
+  {
+    "id": "xb585979dcde1",
+    "source": "Con Bạc",
+    "locations": [
+      "shared/src/weird/catalog.ts:48"
+    ]
   }
 ]

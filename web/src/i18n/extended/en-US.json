@@ -667,5 +667,11 @@
   "x03e5d5371de2": "Revive mark",
   "x3a355d1fd5c2": "Friendly piece marked with Revive for n turns; capture its killer if it falls to revive it.",
   "xedf9acd25d91": "Revive killer target",
-  "x48588bed06cc": "Enemy piece that captured your Revive-marked piece: capture it within n turns to trigger Revive."
+  "x48588bed06cc": "Enemy piece that captured your Revive-marked piece: capture it within n turns to trigger Revive.",
+  "xad763b7097c6": "Rebound",
+  "xb521d625a11b": "Swap",
+  "x1c893d9ca276": "Blessing",
+  "xb826cca55227": "Take a Break",
+  "x20b54d82cdd1": "Scout",
+  "xb585979dcde1": "Gambler"
 }

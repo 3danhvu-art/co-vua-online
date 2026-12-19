@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Color } from '../../rules';
 import { type AbilityCode, makePiece, nameOf, parseSquare, type Piece, type PieceType, type WeirdState } from '../board';
+import { withHand } from '../cards/test-utils';
 import { orderValue } from '../engine';
-import { isBlessAction, isMoveAction, isReturnAction, labShieldSacrificeMoves, legalMoves, newWeirdGame, playAction, weirdFromFen, weirdStatus, withSeen, type Loadout, type WeirdAction } from '../game';
+import { isBlessAction, isMoveAction, isReturnAction, labShieldSacrificeMoves, legalMoves, newWeirdGame, playAction, replayWeird, weirdFromFen, weirdStatus, withSeen, type Loadout, type WeirdAction } from '../game';
 import { loadoutErrors, mirrorLoadout } from '../loadout';
 import { returnSquares } from '../abilities/rest';
 import { weirdHintSnapshot, weirdView } from '../view';
@@ -129,6 +130,41 @@ describe.each([false, true])('bot ruleset 4 • đảo màu %s', (flip) => {
     expect(weirdStatus(after)).toMatchObject({ over: true, winner: me, reason: 'checkmate' });
   });
 
+  it('Ban Phước gỡ Sợ Hãi để mở nước tự phá Khiên duy nhất: chưa hòa bí', () => {
+    const fen = 'r5nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1';
+    const s = build(fen, { f6: ['bless'], g6: ['shield'] }, { g6: { fear: 2 } });
+    expect(legalMoves(s)).toHaveLength(0);
+    expect(labShieldSacrificeMoves(s)).toHaveLength(0);
+    expect(weirdStatus(s).over).toBe(false);
+    // Nếu Ban Phước đã tiêu, thế ban đầu thật sự hòa bí.
+    const spent = build(fen, { f6: ['bless'], g6: ['shield'] }, { f6: { spent: ['bless'] }, g6: { fear: 2 } });
+    expect(weirdStatus(spent)).toMatchObject({ over: true, reason: 'stalemate' });
+
+    const bless = { bless: c('f6') };
+    const move = { from: c('g6'), to: c('g7'), via: 'normal', breakOwnShield: true } as const;
+    const afterBless = apply(s, [bless]);
+    expect(afterBless.turn).toBe(me);
+    expect(legalMoves(afterBless)).toHaveLength(0);
+    expect(labShieldSacrificeMoves(afterBless)).toHaveLength(1);
+    const actions = turn(s);
+    expect(actions).toEqual([bless, move]);
+    expect(weirdStatus(apply(s, actions))).toMatchObject({ over: true, reason: 'checkmate', winner: me });
+  });
+
+  it('không tính nước tự phá trông như hợp lệ khi Con Bạc ẩn đang ghim Tốt', () => {
+    const fen = 'r5nk/5K2/5NP1/7p/8/8/8/4rr2 w - - 0 1';
+    const pos = (fear: number) => withHand(build(fen,
+      { f6: ['bless'], g6: ['shield'], h5: ['gambler'] },
+      { g6: { fear }, h5: { shown: [], gamble: [2] }, ...(fear ? {} : { f6: { spent: ['bless'] } }) },
+    ), me, []);
+    const locked = pos(2);
+    const cleansed = pos(0);
+    expect(labShieldSacrificeMoves(cleansed)).toHaveLength(1); // ứng viên nhìn thấy, không tiết lộ quân ghim
+    expect(weirdStatus(cleansed)).toMatchObject({ over: true, reason: 'stalemate' });
+    expect(weirdStatus(locked)).toMatchObject({ over: true, reason: 'stalemate' });
+    expect(playAction(locked, { bless: c('f6') })).toBeNull();
+  });
+
   it('còn nước thường thì không tự phá Khiên', () => {
     const s = build('6nk/5K2/5NP1/8/8/8/8/4rr2 w - - 0 1', { g6: ['shield'] });
     expect(labShieldSacrificeMoves(s).length).toBeGreaterThan(0);
@@ -173,8 +209,9 @@ const SEEDS = Array.from({ length: 50 }, (_, i) => i + 1);
  * là lỗi. Đang dở Force Castle (extra) thì cùng bên được gọi bot lần nữa, như ván thật.
  * Trả số hành động không tốn lượt (Ban Phước, đặt quân về) bot đã dùng.
  */
-function selfPlay(seed: number): number {
+function selfPlay(seed: number) {
   let free = 0;
+  const record: WeirdAction[] = [];
   const white = seed % 2 ? WHITE_A : WHITE_B;
   const black = mirrorLoadout(seed % 3 ? WHITE_B : WHITE_A);
   let state = newWeirdGame({ w: white, b: black }, { ruleset: 4, seed });
@@ -188,6 +225,7 @@ function selfPlay(seed: number): number {
       const r = playAction(state, action);
       if (!r || r === 'forbidden') throw Error(`${where}: bị bác ${JSON.stringify(action)}`);
       if (isBlessAction(action) || isReturnAction(action)) free++;
+      record.push(action);
       state = r.state;
     }
     if (state.turn === side && !weirdStatus(state).over) {
@@ -196,6 +234,7 @@ function selfPlay(seed: number): number {
         const r = playAction(state, move);
         if (r === null) throw Error(`${where}: nước sai luật ${JSON.stringify(move)}`);
         if (r === 'forbidden') continue;
+        record.push(move);
         state = r.state;
         break;
       }
@@ -203,7 +242,7 @@ function selfPlay(seed: number): number {
     }
     expect(state.turn !== side || state.extra !== null || weirdStatus(state).over, `${where}: lượt chưa kết thúc`).toBe(true);
   }
-  return free;
+  return { free, record, state, loadouts: { w: white, b: black } };
 }
 
 describe('bot ruleset 4: tự đấu', () => {
@@ -218,9 +257,17 @@ describe('bot ruleset 4: tự đấu', () => {
     selfPlay(seed);
   }, 60_000);
 
+  // Phát lại phải giữ ruleset: thiếu nó, ván dựng lại là ván luật cũ và hành động v4 (Ban Phước, đặt về) bị bác.
+  it('replayWeird với ruleset 4 dựng lại đúng ván tự đấu', () => {
+    const { record, state, loadouts, free } = selfPlay(1);
+    expect(free).toBeGreaterThan(0);
+    expect(replayWeird(loadouts, record, 1, undefined, undefined, 4).state).toEqual(state);
+    expect(() => replayWeird(loadouts, record, 1)).toThrow();
+  }, 60_000);
+
   // Bộ trang bị có Nghỉ Cái Đã và Ban Phước: tự đấu phải thật sự đi qua các hành động không tốn lượt.
   it('tự đấu có dùng hành động không tốn lượt', () => {
     // Tự tính lại (không dựa vào các test seed ở trên): seed 1 dùng 2 lần.
-    expect(selfPlay(1)).toBeGreaterThan(0);
+    expect(selfPlay(1).free).toBeGreaterThan(0);
   }, 60_000);
 });

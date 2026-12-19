@@ -236,7 +236,8 @@ export default function WeirdBoard({
     return weirdTargets(state, square);
   };
   const status = weirdStatus(state);
-  const resting = state.resting ?? [];
+  // Quân đang nghỉ theo góc nhìn: kỹ năng chưa lộ của quân đối thủ bị che (weirdView).
+  const resting = shown.resting ?? [];
   const selectedPiece = selected ? state.board[parseSquare(selected) ?? -1] : null;
   const actsNow = !!selected && !!selectedPiece && enabled && !cardMode && !reviveTurn && !ghostTurn && selectedPiece.color === own;
   const blessable = actsNow && !!onBless

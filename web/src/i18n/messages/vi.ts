@@ -537,6 +537,7 @@ const messages = {
   "weirdLocal.restStatus": "Vừa đỡ bằng Shield: lượt kế không đi được.",
   "weirdBoard.altHint": "Chuột phải (giữ lâu trên điện thoại) vào ô đích để đi bằng ability.",
   "abilityHint.shield": "Chặn một lần bị ăn",
+  "abilityHint.shieldV4": "Đỡ 1 lần bị ăn và 1 lần chết vì cháy hoặc Đá Đè, rồi đi 1 ô",
   "abilityHint.break": "Bỏ qua hiệu ứng của quân bị ăn",
   "abilityHint.jump": "Trượt qua 1 quân chắn đường",
   "abilityHint.boom": "Bị ăn thì loại địch chéo phía trước",

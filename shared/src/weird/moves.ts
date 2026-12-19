@@ -1,5 +1,5 @@
 import type { Color, Promotion } from '../rules';
-import { advanceWeird, isGhostActive, weirdStatus } from './game';
+import { advanceWeird, isGhostActive, hasLegalShieldSacrifice, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, wardOf } from './abilities';
 import { isV4 } from './ruleset';
 import { applyBless, blessGuard, blessOnDeath } from './abilities/bless';
@@ -966,8 +966,8 @@ export function freeActionAllowed(state: WeirdState): boolean {
 }
 
 /**
- * Ruleset 4 (như C4 với lá không tốn lượt): bên đi còn Ban Phước chưa dùng mà ban xong có ít nhất một nước hợp lệ
- * thì chưa hết nước (không chiếu hết, không hết nước). Chỉ gọi khi không còn nước thường.
+ * Ruleset 4 (như C4 với lá không tốn lượt): bên đi còn Ban Phước chưa dùng mà ban xong còn làm được gì
+ * (canActAfterFree: nước, lá tốn lượt, hành động không tốn lượt khác) thì chưa hết nước (không chiếu hết, không hết nước). Chỉ gọi khi không còn nước thường.
  */
 export function blessCanAct(state: WeirdState): boolean {
   if (!freeActionAllowed(state)) return false;
@@ -976,20 +976,30 @@ export function blessCanAct(state: WeirdState): boolean {
     const board = [...state.board];
     board[square] = spend(p, 'bless');
     applyBless(board, square, []);
-    return hasLegalMove({ ...state, board });
+    return canActAfterFree({ ...state, board });
   });
 }
 
 /**
- * Ruleset 4 (như blessCanAct): bên đi có quân Nghỉ Cái Đã tới hạn mà đặt về một ô hợp lệ xong có ít nhất một nước hợp lệ
- * (ví dụ quân về chắn chiếu) thì chưa hết nước. Chỉ gọi khi không còn nước thường.
+ * Ruleset 4 (như blessCanAct): bên đi có quân Nghỉ Cái Đã tới hạn mà đặt về một ô hợp lệ xong còn làm được gì
+ * (ví dụ quân về chắn chiếu, hoặc về cạnh quân Ban Phước để được gỡ hiệu ứng) thì chưa hết nước. Chỉ gọi khi không còn nước thường.
  */
 export function returnCanAct(state: WeirdState): boolean {
   if (!state.resting?.length || !freeActionAllowed(state)) return false;
   return state.resting.some((r) => r.piece.color === state.turn && r.left === 0 && returnSquares(state, r.piece.id).some((square) => {
     const { board, weather } = landReturned(state, r.piece, square);
-    return hasLegalMove({ ...state, board, ...(weather && { weather }), resting: state.resting!.filter((x) => x !== r) });
+    return canActAfterFree({ ...state, board, ...(weather && { weather }), resting: state.resting!.filter((x) => x !== r) });
   }));
+}
+
+/**
+ * Sau một hành động không tốn lượt, bên đi còn làm được gì không (C4): nước thường, nước tự phá Khiên, lá tốn lượt,
+ * hoặc một hành động không tốn lượt khác (ví dụ đặt quân bị Sợ Hãi về rồi Ban Phước gỡ).
+ * Dừng chắc chắn: mỗi bước tiêu một Ban Phước hoặc bớt một quân đang nghỉ.
+ */
+function canActAfterFree(state: WeirdState): boolean {
+  return hasLegalMove(state) || hasLegalShieldSacrifice(state)
+    || cardsCanAct(state) || blessCanAct(state) || returnCanAct(state);
 }
 
 /** Exact existence check for search leaves, without generating every legal move. */
