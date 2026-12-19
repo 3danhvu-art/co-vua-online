@@ -88,6 +88,7 @@ const BLESS_MIN = 2;
  * 1. quân Nghỉ Cái Đã tới hạn luôn được đặt về, vào ô có điểm evaluateWeirdBot cao nhất (giữ thứ tự ô khi bằng điểm);
  * 2. Ban Phước khi quanh quân mang có ít nhất BLESS_MIN quân mình dính hiệu ứng xấu;
  * 3. hết nước thường mà Ban Phước mở được nước (blessCanAct) thì ban, để không đứng im.
+ * Ô đặt về hay lần ban phước làm ván kết thúc (tự hết nước) thì tránh khi còn lựa chọn khác.
  */
 export function botFreeAction(view: WeirdState): BlessInput | ReturnInput | null {
   if (!isV4(view)) return null;
@@ -99,7 +100,8 @@ export function botFreeAction(view: WeirdState): BlessInput | ReturnInput | null
       const input = { returnId: piece.id, to: nameOf(square) };
       const played = playAction(view, input);
       if (!played || played === 'forbidden') continue;
-      const score = evaluateWeirdBot(played.state, side);
+      // Ô đặt về làm ván kết thúc (tự hết nước) chỉ chọn khi không còn ô nào khác.
+      const score = weirdViewStatus(played.state, side).over ? -Infinity : evaluateWeirdBot(played.state, side);
       if (!best || score > best.score) best = { to: input.to, score };
     }
     if (best) return { returnId: piece.id, to: best.to };
@@ -121,7 +123,8 @@ export function botFreeAction(view: WeirdState): BlessInput | ReturnInput | null
   if (carriers.length > 0 && legalMoves(view).length === 0 && blessCanAct(view)) {
     for (const square of carriers) {
       const played = playAction(view, { bless: nameOf(square) });
-      if (played && played !== 'forbidden' && legalMoves(played.state).length > 0) return { bless: nameOf(square) };
+      // Ban xong còn làm được gì (nước, lá, hành động không tốn lượt khác), không chỉ nước thường.
+      if (played && played !== 'forbidden' && !weirdViewStatus(played.state, side).over) return { bless: nameOf(square) };
     }
   }
   return null;
