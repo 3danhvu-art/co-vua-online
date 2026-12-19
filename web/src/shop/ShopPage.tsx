@@ -150,6 +150,14 @@ function PartArt({ skin, part }: { skin: SkinDef; part: SkinPart }) {
     );
   }
   if (part === 'frame') return <span className="wcsv-art wcsv-art-frame" data-skin={skin.id} data-theme={theme} aria-hidden><i /></span>;
+  if (skin.shopBg) {
+    // Ảnh nhỏ của trang khi mặc nền này: cảnh nền và một bảng màu giao diện của skin, theo Ngày/Đêm đang chọn.
+    return (
+      <span className="wcsv-art wcsv-art-bg wcsv-art-bg-img" data-skin={skin.id} data-theme={theme} aria-hidden>
+        <img src={`${import.meta.env.BASE_URL}art/skins/${skin.id}/shop-bg-${theme}.webp`} alt="" width={192} height={192} loading="lazy" decoding="async" />
+      </span>
+    );
+  }
   return <span className="wcsv-art wcsv-art-bg" data-skin={skin.id} data-theme={theme} aria-hidden />;
 }
 
