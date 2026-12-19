@@ -392,7 +392,6 @@ function upkeep(board: (Piece | null)[], state: WeirdState, moved: number | null
   });
 }
 
-/** Shield chặn nước ăn: quân ăn đứng yên, lượt sang bên bị ăn (quân mang Shield đứng yên lượt đó); bộ đếm vẫn chạy (R7). */
 /**
  * Con Bạc còn ẩn đi từ from tới to mà loại quân thường không tới được (ô đích ngoài tầm đi/ăn của nó) thì lộ ngay.
  */
@@ -400,21 +399,26 @@ function exposesGambler(state: WeirdState, from: number, to: number): boolean {
   const piece = state.board[from];
   const env = envOf(state);
   if (!piece || from === to || piece.labQuiet || !gambles(piece, env) || piece.shown.includes('gambler')) return false;
-  const board = [...state.board];
-  board[from] = { ...piece, abilities: piece.abilities.filter((code) => code !== 'gambler') };
-  const plain = { ...state, board };
-  return !pseudoMoves(plain, envOf(plain)).some((move) => move.from === from && move.to === to);
+  // Compare the landing against the piece's intrinsic move/capture, not other
+  // abilities or temporary buffs. The caller has already resolved the actual path.
+  if (piece.type === 'p') {
+    const dir = forward(piece.color);
+    if (state.board[to]) return to !== step(from, -1, dir) && to !== step(from, 1, dir);
+    const one = step(from, 0, dir);
+    return to !== one && !(rankOf(from) === (piece.color === 'w' ? 1 : 6)
+      && !piece.moved && !state.board[one] && to === step(from, 0, 2 * dir));
+  }
+  // NO_ENV uses the ordinary non-ability reach and pre-move occupancy.
+  return !reachOf(state.board, from, { ...piece, fear: 0 }, 7, NO_ENV).includes(to);
 }
 
+/** Shield chặn nước ăn: quân ăn đứng yên; bộ đếm và hàng xúc xắc vẫn chạy. */
 function blocked(state: WeirdState, move: WeirdMove, capturer: Piece, square: number, labWard?: Piece['labWard']): Applied {
   const draft: Draft = { board: [...state.board], castling: { ...state.castling }, events: [], mover: state.turn, removed: [], walls: envOf(state).walls, ...(state.ruleset === 4 && { ruleset: 4 as const }) };
   // Nước ăn bằng ability (quick, jump...) bị chặn vẫn là kích hoạt: tiêu và lộ ability, rồi mới tới Shield.
   // Con Bạc: nước ăn bị chặn vẫn là nước đã đi bằng kết quả đầu hàng.
   if (gambles(capturer, envOf(state))) draft.board[move.from] = useRoll(capturer);
-  if (exposesGambler(state, move.from, move.to)) {
-    draft.board[move.from] = reveal(draft.board[move.from]!, ['gambler']);
-    draft.events.push({ type: 'ability', ability: 'gambler', piece: capturer.id, square: nameOf(move.from) });
-  }
+  // No landing: a blocked attempt never reveals Con Bạc, even when it consumed a roll.
   const used = KIND_ABILITY[move.kind];
   if (used) {
     draft.board[move.from] = spend(draft.board[move.from]!, used);

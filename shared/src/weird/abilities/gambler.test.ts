@@ -72,6 +72,28 @@ describe.each([false, true])('Con Bạc (ruleset 4) • đảo màu %s', (flip) 
     expect(weirdInCheck(build('8/3k4/8/8/3N4/8/8/K7 b - - 0 1', { d4: ['gambler'] }, { d4: { gamble: [2] } }))).toBe(false);
   });
 
+  it.each(['shield', 'rebound'] as const)('đòn bị %s chặn: tiêu kết quả chờ nhưng không lộ Con Bạc', (ward) => {
+    const s = build('7k/8/5p2/8/3R4/8/8/K7 w - - 0 1', { d4: ['gambler'], f6: [ward] }, { d4: { gamble: [3, 2] } });
+    const r = move(s, 'd4', 'f6');
+    expect(at(r.state, 'd4')).toMatchObject({ id: c('d4'), gamble: [2], shown: [] });
+    expect(at(r.state, 'f6').spent).toContain(ward);
+    expect(r.events.filter((e) => e.type === 'ability' && e.ability === 'gambler')).toHaveLength(0);
+    const seen = at(weirdView(r.state, r.state.turn), 'd4');
+    expect(seen.abilities).not.toContain('gambler');
+    expect(seen.gamble).toBeUndefined();
+  });
+
+  it('được Tự Tin: Tốt Con Bạc thực sự ăn chéo hai ô thì lộ dù buff cũng có tầm này', () => {
+    const s = build('7k/8/5p2/8/2pP4/8/8/K1R5 w - - 0 1', { c1: ['confident'], d4: ['gambler'] }, { d4: { moved: true, gamble: [2, 5] } });
+    const primed = move(move(s, 'c1', 'c4').state, 'h8', 'g8').state;
+    expect(at(primed, 'd4').boost).toBeGreaterThan(0);
+    const r = move(primed, 'd4', 'f6');
+    expect(at(r.state, 'f6')).toMatchObject({ id: c('d4'), gamble: [5] });
+    expect(r.events).toContainEqual(expect.objectContaining({ type: 'capture', square: c('f6') }));
+    expect(r.events.filter((e) => e.type === 'ability' && e.ability === 'gambler')).toHaveLength(1);
+    expect(at(weirdView(r.state, r.state.turn), 'f6').abilities).toContain('gambler');
+  });
+
   it('hàng 3 rồi 2: nước kế tối đa 3, nước sau tối đa 2', () => {
     let s = build('7k/8/8/8/3R4/8/8/K7 w - - 0 1', { d4: ['gambler'] }, { d4: { gamble: [3, 2] } });
     expect(targets(s, 'd4')).toContain(c('d7'));

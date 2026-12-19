@@ -158,7 +158,7 @@ Người điều phối chốt sau lần duyệt cả nhánh. Cần Vũ/QA xem.
 ## Vũ đã chốt (19/12, sau lần kiểm tra của Dot ở `1188eba`)
 
 - **Mọi kỹ năng tiêu được trên quân dùng 1 lần mỗi ván**, gồm Dịch Chuyển. Trinh Thám và Con Bạc là kỹ năng thụ động, không tiêu. Mã không đổi.
-- **Con Bạc ẩn với đối thủ từ đầu ván.** Lộ ngay khi quân đi (hoặc ăn) tới ô mà loại quân thường của nó không tới được (`exposesGambler` trong `moves.ts`); đi trong tầm thường thì vẫn ẩn dù tiêu kết quả chờ. Khi còn ẩn: không phát sự kiện tung xúc xắc, đối thủ không thấy bộ đếm / hàng chờ.
+- **Con Bạc ẩn với đối thủ từ đầu ván.** Lộ ngay khi quân đi (hoặc ăn) tới ô mà loại quân thường của nó không tới được (`exposesGambler` trong `moves.ts`); so theo cách đi/ăn của loại quân gốc trước phong cấp, không tính buff như Tự Tin. Nếu Khiên hoặc Phản Chấn đỡ và quân đứng yên, kết quả đầu hàng vẫn tiêu nhưng Con Bạc không lộ. Đi trong tầm thường cũng vẫn ẩn dù tiêu kết quả chờ. Khi còn ẩn: không phát sự kiện tung xúc xắc, đối thủ không thấy bộ đếm / hàng chờ.
 - **Quân ẩn chặn nước Tự phá Khiên:** nước bị bác ('forbidden'), không mất Khiên, không mất lượt. Cái giá: người chơi biết có quân ẩn trên đường.
 
 Hệ quả của việc ẩn Con Bạc, cần QA xem:
