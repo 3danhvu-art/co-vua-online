@@ -1,12 +1,20 @@
 # WeirdChess · Bàn giao Gate 01
 
-**18/12/2026 · 70/100 · B3 đạt trên các bản thử · W04 còn mở · Gate 01 BLOCKED**
+**19/12/2026 · QA Q · 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
+
+## Việc đang giao
+
+Đọc [phân công QA Q trên nền fc43ee2](r32/coordinator/qa-q-main-handoff.md) và [danh sách tệp vá](r32/coordinator/qa-q-inputs.tsv). Ưu tiên F1/F1a, sau đó kiểm riêng lỗi xoay bàn sớm và lỗi trượt quân Weird hai lần. Web và App/CLI làm song song trên bản sao cô lập. Chưa duyệt thêm thay đổi sản phẩm. [Theo dõi tiến độ](public-progress.md).
+
+## Bàn giao DB34 trước đây
+
+**18/12/2026 · Mốc lịch sử 70/100 · B3 đạt trên các bản thử · W04 còn mở · Gate 01 BLOCKED**
 
 Đọc trang này trên đầu nhánh `reports/gate01` mỗi lần bắt đầu hoặc tiếp tục công việc. Sau đó xem các báo cáo mới trong [r32](r32/) và lịch sử commit của nhánh. Các dòng “WAITING FOR R3.2 CANDIDATE” và “không push” trong biên bản cũ mô tả thời điểm lập biên bản. Nay được đẩy **báo cáo đã lọc và bản vá dưới dạng tệp** vào đúng nhánh này. Bản vá chưa được tích hợp.
 
 [Theo dõi tiến độ mở công khai và mốc 90% / 95%](public-progress.md)
 
-## Việc đang giao
+### Phân công cũ trên DB34
 
 **Đọc [quyết định B3 và phân công W04 trên DB34](r32/coordinator/db34-handoff-review.md).** Ghi nhận B3 +1 cho 8 ca chặn mua cũ và khả năng đối soát khi cập nhật. Giữ FAIL mua Horrorfic ở R3.2, lỗi `40P01` lịch sử và hai test chờ câu cũ trên bản đề xuất. W05, PR2 và P04 tạm dừng.
 

@@ -1,6 +1,22 @@
 # WeirdChess · Tiến độ tới khi mở công khai
 
-**Ước lượng toàn lộ trình 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành**
+**Ước lượng toàn lộ trình 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
+
+## QA Q ngày 19/12/2026
+
+[Phân công AI Web và AI App/CLI](r32/coordinator/qa-q-main-handoff.md) · [8 tệp vá và mã cây từng bước](r32/coordinator/qa-q-inputs.tsv) · [Kết luận QA P](r32/coordinator/qa-p-release-decision.md) · [Xác nhận D2](r32/coordinator/qa-p-d2-target-review.md)
+
+**Nền kiểm mới** là [fc43ee2](https://github.com/3danhvu-art/co-vua-online/commit/fc43ee2e955e5f53f9833c9bbf2b18e75b444c4d). [D2 #121](r32/coordinator/20261219-d2-cloudflare-release/report.md) đã phát hành riêng trên Cloudflare. [#122](https://github.com/3danhvu-art/co-vua-online/pull/122) đã hoàn tác hình hồ sơ #114 và giữ D2, ảnh thu nhỏ cùng thay đổi bố cục và chuyển động #123–125. Chưa kiểm Shop, Tủ đồ và Lịch sử bằng tài khoản production trong lượt đối chiếu.
+
+| Ưu tiên | Bằng chứng điều phối trên nền mới | Cần hai nhóm xác minh |
+| --- | --- | --- |
+| 1 · F1/F1a | Bản thử đạt 1.108/1.108 Vitest Web. Kho dùng chung của bản gốc vẫn tạo ý định ghi lẫn trong mock. | Đổi chủ với tab cũ và mới, lệnh lưu trễ, tiến độ ngoại tuyến và quay lui an toàn |
+| 2 · Xoay bàn sớm | Ca bấm ở 60 ms thất bại trên bản gốc và đạt trên FLIP | Trình duyệt giữ hướng người chơi chọn đến khi đổi lượt |
+| 2 · Weird trượt hai lần | SLIDE build đạt và nhóm bàn cờ 137/137 | Đếm hoạt ảnh theo từng nước khi xoay, ăn quân, dùng skin và giảm chuyển động |
+
+Chờ hai báo cáo QA Q. Không cộng lại điểm D2. Giữ D1 0/2, REC-09 FAIL, APP-N2 thật BLOCKED, W04-W01 còn mở. W05/W06, PR2 #107, P04 và thử Cloud vẫn tạm dừng.
+
+### Mốc tham chiếu trước QA Q
 
 Cập nhật ngày 18/12/2026 theo [mốc báo cáo 61838ca](https://github.com/3danhvu-art/co-vua-online/commit/61838ca3525f282d7fbd75324db350013e7b7c14). [Bàn giao điều phối sau QA N](#bàn-giao-điều-phối-sau-qa-n) · [Đối chiếu QA N](#đối-chiếu-qa-n) · [Phân công QA N](#qa-18-12-2026-n) · [Đối chiếu QA M](#đối-chiếu-qa-m) · [Phương án Google Cloud](#phương-án-google-cloud) · [Quyết định SEC-020](#sec-020) · [Lịch sử bàn giao](README.md).
 
@@ -697,3 +713,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 18/12/2026 | 72/100 | [Phương án Google Cloud](#phương-án-google-cloud). Ghi nhận rủi ro cấu hình web và nối lại ván. Chưa chọn hạ tầng. [WEB-N1 bàn giao sớm](#qa-18-12-2026-n) chỉ có kết quả giả lập. Thay đổi 0 điểm. Gate 01 BLOCKED. |
 | 18/12/2026 | 72/100 | [Đối chiếu QA N](#đối-chiếu-qa-n) và [hồ sơ dự toán Singapore](#phương-án-google-cloud). APP-N1 đạt ở đường gốc, APP-N2 thật BLOCKED. REC-09 FAIL. Chỉ duyệt hướng đánh giá. Chưa cấp ngân sách, chưa đo VM. Thay đổi 0 điểm. Gate 01 BLOCKED. |
 | 18/12/2026 | 72/100 | [Bàn giao điều phối sau QA N](#bàn-giao-điều-phối-sau-qa-n) cho đầu mối kế hoạch Cloudflare. Giữ REC-09 FAIL, APP-N2 BLOCKED, Gate 01 BLOCKED. Chưa có lượt kiểm thử mới. Thay đổi 0 điểm. |
+| 19/12/2026 | 72/100 | [Bàn giao QA Q](r32/coordinator/qa-q-main-handoff.md) sau phát hành riêng D2 và #122. Ưu tiên tách tiến độ học, xoay bàn và trượt quân. Thay đổi 0 điểm. Gate 01 BLOCKED. |
