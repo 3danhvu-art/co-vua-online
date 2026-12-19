@@ -1,0 +1,45 @@
+.wcw-lava-warning {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+}
+.wcw-lava-warning[hidden] { display: none; }
+.wcw-lava-warning canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.wcw-lava-plaque {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--lava-icon-size) * .28);
+  transform: translate(-50%, -50%);
+  color: #fff4de;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  line-height: 1;
+  pointer-events: none;
+}
+.wcw-lava-plaque b { overflow: hidden; text-overflow: ellipsis; }
+.wcw-lava-plaque img {
+  width: var(--lava-icon-size);
+  height: var(--lava-icon-size);
+  image-rendering: pixelated;
+  flex: none;
+}
+:root[data-move-effects='off'] .wcw-lava-warning { display: none; }
+
+/* Keep the warning plaque and lower rim off the turn banner, hand, and tabs.
+   Reserve the space for the Dung Nham game, not when a cue starts mid-move. */
+.wcw-board .wcb-frame:has(> .wcw-lava-warning) {
+  margin-block-start: calc(var(--sq) + 5px);
+  margin-block-end: calc(.55 * var(--sq) + 5px);
+}
+:root[data-move-effects='off'] .wcw-board .wcb-frame:has(> .wcw-lava-warning) {
+  margin-block: 0;
+}
