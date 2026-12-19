@@ -57,3 +57,5 @@ SPRITE chết của Trợ Quân lộ loại quân khi cải trang nằm ngoài s
 [PR #130, bản ghép 9e94129](checkpoints/pr130-p1-cleanup/README.md): giữ draft, hòa bí sai khi Ban Phước mở nước tự phá Khiên duy nhất; test hai màu.
 
 [Kiểm lại bản sửa C4 của #130, head `cb922e3` trên `main@2a7cff7`](checkpoints/pr130-fix-c4-continuation/README.md): ca báo hòa sai đã đạt hai màu và CI bản ghép xanh; chỉ xét merge mã v4 còn tắt.
+
+[Sau merge #130 trên main `24af0b7`](checkpoints/postmerge-24af0b7/README.md): đối chiếu deploy thật, Chrome khách/chung máy và chạy lại ca luật, replay độc lập.
