@@ -1,0 +1,864 @@
+{
+  "count": 36,
+  "passed": 34,
+  "rows": [
+    {
+      "color": "w",
+      "test": "rook ordinary capture",
+      "expected": [
+        true,
+        false,
+        false,
+        null,
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        null,
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "rook extraordinary capture",
+      "expected": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "bishop ordinary quiet",
+      "expected": [
+        true,
+        false,
+        false,
+        null,
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        null,
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "knight extraordinary quiet",
+      "expected": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "pawn ordinary capture promoting",
+      "expected": [
+        true,
+        false,
+        false,
+        null,
+        [
+          3
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        null,
+        [
+          3
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "pawn extraordinary quiet promoting",
+      "expected": [
+        true,
+        true,
+        true,
+        [
+          3
+        ],
+        [
+          3
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        [
+          3
+        ],
+        [
+          3
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "pawn extraordinary straight capture",
+      "expected": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "pawn ordinary start double",
+      "expected": [
+        true,
+        false,
+        false,
+        null,
+        [
+          4
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        null,
+        [
+          4
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "roll 7 shown=false",
+      "expected": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "roll 42 shown=false",
+      "expected": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "roll 7 shown=true",
+      "expected": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "roll 42 shown=true",
+      "expected": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "hidden abnormal check truthful warning, no attacker ability, legal escape",
+      "expected": [
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "only true king continuation no cards",
+      "expected": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "only true king continuation cards, activation gate",
+      "expected": [
+        false,
+        [
+          "a8a7"
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        [
+          "a8a7"
+        ],
+        false,
+        true
+      ],
+      "pass": false
+    },
+    {
+      "color": "w",
+      "test": "swap 1 accepted; second genuinely after reply rejected",
+      "expected": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "scout as passive moves twice after reply",
+      "expected": [
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "normal castle carries hidden rook without exposing / consuming its queue",
+      "expected": [
+        true,
+        false,
+        [
+          3,
+          2
+        ]
+      ],
+      "actual": [
+        true,
+        false,
+        [
+          3,
+          2
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "test": "observation: nonstandard capture attempt absorbed by Shield",
+      "position": "d4xf6",
+      "reached": false,
+      "accepted": true,
+      "revealed": false,
+      "shieldRemains": false,
+      "events": [
+        "ability",
+        "shield",
+        "labWard"
+      ],
+      "classification": "edge needing interpretation, not counted"
+    },
+    {
+      "color": "b",
+      "test": "rook ordinary capture",
+      "expected": [
+        true,
+        false,
+        false,
+        null,
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        null,
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "rook extraordinary capture",
+      "expected": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "bishop ordinary quiet",
+      "expected": [
+        true,
+        false,
+        false,
+        null,
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        null,
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "knight extraordinary quiet",
+      "expected": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "pawn ordinary capture promoting",
+      "expected": [
+        true,
+        false,
+        false,
+        null,
+        [
+          3
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        null,
+        [
+          3
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "pawn extraordinary quiet promoting",
+      "expected": [
+        true,
+        true,
+        true,
+        [
+          3
+        ],
+        [
+          3
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        [
+          3
+        ],
+        [
+          3
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "pawn extraordinary straight capture",
+      "expected": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        [
+          2
+        ],
+        [
+          2
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "pawn ordinary start double",
+      "expected": [
+        true,
+        false,
+        false,
+        null,
+        [
+          4
+        ],
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        null,
+        [
+          4
+        ],
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "roll 7 shown=false",
+      "expected": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "roll 42 shown=false",
+      "expected": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "roll 7 shown=true",
+      "expected": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "roll 42 shown=true",
+      "expected": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "hidden abnormal check truthful warning, no attacker ability, legal escape",
+      "expected": [
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        false,
+        false,
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "only true king continuation no cards",
+      "expected": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "only true king continuation cards, activation gate",
+      "expected": [
+        false,
+        [
+          "a1a2"
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        false,
+        [
+          "a1a2"
+        ],
+        false,
+        true
+      ],
+      "pass": false
+    },
+    {
+      "color": "b",
+      "test": "swap 1 accepted; second genuinely after reply rejected",
+      "expected": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "scout as passive moves twice after reply",
+      "expected": [
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        true,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "normal castle carries hidden rook without exposing / consuming its queue",
+      "expected": [
+        true,
+        false,
+        [
+          3,
+          2
+        ]
+      ],
+      "actual": [
+        true,
+        false,
+        [
+          3,
+          2
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "test": "observation: nonstandard capture attempt absorbed by Shield",
+      "position": "d5xf3",
+      "reached": false,
+      "accepted": true,
+      "revealed": false,
+      "shieldRemains": false,
+      "events": [
+        "ability",
+        "shield",
+        "labWard"
+      ],
+      "classification": "edge needing interpretation, not counted"
+    }
+  ]
+}

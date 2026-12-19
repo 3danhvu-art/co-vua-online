@@ -1,0 +1,1110 @@
+{
+  "tests": 48,
+  "pass": 44,
+  "rows": [
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "shield",
+      "open": false,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        false,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": false
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "shield",
+      "open": false,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "shield",
+      "open": false,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "shield",
+      "open": false,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "shield",
+      "open": true,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "shield",
+      "open": true,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "shield",
+      "open": true,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "shield",
+      "open": true,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "rebound",
+      "open": false,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        false,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": false
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "rebound",
+      "open": false,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "rebound",
+      "open": false,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "rebound",
+      "open": false,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "rebound",
+      "open": true,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "rebound",
+      "open": true,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "rebound",
+      "open": true,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "rebound",
+      "open": true,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "none",
+      "open": false,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "none",
+      "open": false,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "none",
+      "open": false,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "none",
+      "open": false,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "none",
+      "open": true,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "none",
+      "open": true,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/5p2/8/3R4/8/8/K7 w - - 97 25",
+      "protection": "none",
+      "open": true,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "w",
+      "fen": "7k/8/8/8/3R1p2/8/8/K7 w - - 97 25",
+      "protection": "none",
+      "open": true,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "shield",
+      "open": false,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        false,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": false
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "shield",
+      "open": false,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "shield",
+      "open": false,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "shield",
+      "open": false,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "shield",
+      "open": true,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "shield",
+      "open": true,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "shield",
+      "open": true,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "shield",
+      "open": true,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "rebound",
+      "open": false,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        false,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": false
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "rebound",
+      "open": false,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "rebound",
+      "open": false,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "rebound",
+      "open": false,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "rebound",
+      "open": true,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "rebound",
+      "open": true,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        false,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "rebound",
+      "open": true,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "rebound",
+      "open": true,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "none",
+      "open": false,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "none",
+      "open": false,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "none",
+      "open": false,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        1,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "none",
+      "open": false,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        false,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "none",
+      "open": true,
+      "breaking": false,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "none",
+      "open": true,
+      "breaking": false,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r4/8/5P2/8/7K b - - 97 25",
+      "protection": "none",
+      "open": true,
+      "breaking": true,
+      "kind": "abnormal",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    },
+    {
+      "color": "b",
+      "fen": "k7/8/8/3r1P2/8/8/8/7K b - - 97 25",
+      "protection": "none",
+      "open": true,
+      "breaking": true,
+      "kind": "ordinary",
+      "actual": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "expected": [
+        true,
+        true,
+        0,
+        1,
+        false
+      ],
+      "pass": true
+    }
+  ]
+}
