@@ -1,5 +1,5 @@
 import type { Color, Promotion } from '../rules';
-import { advanceWeird, weirdStatus } from './game';
+import { advanceWeird, isGhostActive, weirdStatus } from './game';
 import { breakIgnores, type Draft, MODULES, shieldAbsorbs, wardOf } from './abilities';
 import { isV4 } from './ruleset';
 import { applyBless, blessGuard, blessOnDeath } from './abilities/bless';
@@ -926,13 +926,23 @@ export function legalMoves(state: WeirdState): WeirdMove[] {
   return moves;
 }
 
-/** Exact existence check for search leaves, without generating every legal move. */
+/**
+ * Ruleset 4: điều kiện chung cho mọi hành động không tốn lượt (Ban Phước, đặt quân Nghỉ Cái Đã về), dùng cho cả
+ * playBless / playReturn lẫn blessCanAct / returnCanAct để hai phía bác đúng cùng các trường hợp: ván đã thua vì thời
+ * tiết, đang chờ chọn ô phục sinh, đang Lượt Ma, dở nước phụ Force Castle, cổng đang giữ.
+ * Các kết cục khác (chiếu hết, hoà) do weirdStatus xét; weirdStatus gọi *CanAct nên ở đây không gọi lại nó.
+ */
+export function freeActionAllowed(state: WeirdState): boolean {
+  return isV4(state) && state.extra === null && !state.labPortal?.hold && !state.weather?.lost
+    && !state.cards?.pendingRevive && !isGhostActive(state);
+}
+
 /**
  * Ruleset 4 (như C4 với lá không tốn lượt): bên đi còn Ban Phước chưa dùng mà ban xong có ít nhất một nước hợp lệ
  * thì chưa hết nước (không chiếu hết, không hết nước). Chỉ gọi khi không còn nước thường.
  */
 export function blessCanAct(state: WeirdState): boolean {
-  if (!isV4(state) || state.extra !== null || state.labPortal?.hold) return false;
+  if (!freeActionAllowed(state)) return false;
   return state.board.some((p, square) => {
     if (!p || p.color !== state.turn || !live(p, 'bless')) return false;
     const board = [...state.board];
@@ -947,7 +957,7 @@ export function blessCanAct(state: WeirdState): boolean {
  * (ví dụ quân về chắn chiếu) thì chưa hết nước. Chỉ gọi khi không còn nước thường.
  */
 export function returnCanAct(state: WeirdState): boolean {
-  if (!isV4(state) || !state.resting?.length || state.extra !== null || state.labPortal?.hold) return false;
+  if (!state.resting?.length || !freeActionAllowed(state)) return false;
   return state.resting.some((r) => r.piece.color === state.turn && r.left === 0 && returnSquares(state, r.piece.id).some((square) => {
     const board = [...state.board];
     board[square] = returned(r.piece, square);
@@ -955,6 +965,7 @@ export function returnCanAct(state: WeirdState): boolean {
   }));
 }
 
+/** Exact existence check for search leaves, without generating every legal move. */
 export function hasLegalMove(state: WeirdState): boolean {
   if (state.extra !== null) {
     const rook = state.board[state.extra];

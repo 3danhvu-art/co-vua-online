@@ -20,7 +20,7 @@ import type { CardBlock, CardCode, CardInput, CardRulesVersion, Cards, Deck, Gho
 import { decoyAt, dropDecoy, ghostPieces, hiddenFrom, resolveMove, type Resolved } from './cards/hidden';
 import { endGhost, ghostMoves, pauseGhost } from './cards/effects/ghost';
 import { REVIVE_WINDOW_TURNS, reviveSquares } from './cards/effects/revive';
-import { ABILITY_KINDS, type Applied, attacks, applyBump, applyMove, applyPass, blessCanAct, hasLegalMove, returnCanAct, inCheck, shieldForecast, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
+import { ABILITY_KINDS, type Applied, attacks, applyBump, applyMove, applyPass, blessCanAct, freeActionAllowed, hasLegalMove, returnCanAct, inCheck, shieldForecast, legalMoves as generate, type MoveKind, type WeirdEvent, type WeirdMove } from './moves';
 
 // Trạng thái là bất biến nên nước hợp lệ của mỗi trạng thái chỉ cần tính một lần.
 const cache = new WeakMap<WeirdState, WeirdMove[]>();
@@ -587,29 +587,32 @@ function stepTurn(raw: Omit<WeirdState, 'seen'>, projectWeather: boolean, before
   return { state: started.state, events: [...ticked.events, ...started.events] };
 }
 
-/** Phần sau nước (hoặc lá "tính nước"): phục sinh (nếu ăn lại), nhịp thời tiết, skipTurn, Struggle Round. */
+/** Ô xuất phát của Xe → quyền nhập thành cánh đó. */
 const HOME_RIGHT = { a1: 'wq', h1: 'wk', a8: 'bq', h8: 'bk' } as const;
 
 /**
  * Ruleset 4 (C8–C10): một quân rời bàn không do nước ăn thường.
  * halfmove về 0; bỏ ep nếu Tốt vừa đi 2 ô không còn; Xe góc xuất phát mất quyền nhập thành cánh đó.
  */
-export function onPieceRemoved(state: Omit<WeirdState, 'seen'>, _square: number, piece: Piece): Omit<WeirdState, 'seen'> {
+export function onPieceRemoved(state: Omit<WeirdState, 'seen'>, piece: Piece): Omit<WeirdState, 'seen'> {
   const right = piece.type === 'r' ? HOME_RIGHT[piece.id as keyof typeof HOME_RIGHT] : undefined;
   const ep = state.ep !== null && !enPassantVictim(state) ? null : state.ep;
   return { ...state, halfmove: 0, ep, ...(right && state.castling[right] ? { castling: { ...state.castling, [right]: false } } : {}) };
 }
 
-/** Phần còn lại của lượt; ruleset 4 áp thêm onPieceRemoved cho mọi quân biến khỏi bàn trong lượt (thời tiết, độc, Struggle...). */
+/**
+ * Phần sau nước (hoặc lá "tính nước"): phục sinh (nếu ăn lại), nhịp thời tiết, skipTurn, Struggle Round.
+ * Ruleset 4 áp thêm onPieceRemoved cho mọi quân biến khỏi bàn trong lượt (thời tiết, độc, Struggle...).
+ */
 function finishTurn(state: WeirdState, rawApplied: Applied, projectWeather: boolean, checkRevive = true) {
   const result = finishTurnCore(state, rawApplied, projectWeather, checkRevive);
   if (!isV4(state)) return result;
   const after = new Set(result.state.board.flatMap((p) => (p ? [p.id] : [])));
   let { seen, ...next } = result.state;
   let changed = false;
-  state.board.forEach((p, square) => {
+  state.board.forEach((p) => {
     if (!p || after.has(p.id)) return;
-    next = onPieceRemoved(next, square, p);
+    next = onPieceRemoved(next, p);
     changed = true;
   });
   if (!changed) return result;
@@ -934,7 +937,7 @@ export function playAction(state: WeirdState, action: WeirdAction): Played | 'fo
  * Bị bác (null) khi ván đã hết, đang chờ phục sinh, đang Lượt Ma, đang dở nước phụ Force Castle hay cổng đang giữ.
  */
 function playBless(state: WeirdState, input: BlessInput): Played | null {
-  if (!isV4(state) || state.labPortal?.hold || weirdStatus(state).over || state.cards?.pendingRevive || isGhostActive(state) || state.extra !== null) return null;
+  if (!freeActionAllowed(state) || weirdStatus(state).over) return null;
   const square = parseSquare(input.bless);
   const piece = square === null ? null : state.board[square];
   if (square === null || !piece || piece.color !== state.turn || !live(piece, 'bless')) return null;
@@ -951,7 +954,7 @@ function playBless(state: WeirdState, input: BlessInput): Played | null {
  * Bị bác (null) như Ban Phước: ván đã hết, chờ phục sinh, Lượt Ma, dở nước phụ Force Castle, cổng đang giữ.
  */
 function playReturn(state: WeirdState, input: ReturnInput): Played | null {
-  if (!isV4(state) || state.labPortal?.hold || weirdStatus(state).over || state.cards?.pendingRevive || isGhostActive(state) || state.extra !== null) return null;
+  if (!freeActionAllowed(state) || weirdStatus(state).over) return null;
   const entry = state.resting?.find((r) => r.piece.id === input.returnId);
   const square = parseSquare(input.to);
   if (!entry || entry.piece.color !== state.turn || entry.left !== 0 || square === null || !returnSquares(state, entry.piece.id).includes(square)) return null;

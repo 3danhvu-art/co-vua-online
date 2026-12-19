@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { type AbilityCode, nameOf, parseSquare, type Piece, type WeirdState } from '../board';
 import { playAction, playWeird, weirdFromFen, weirdStatus, withSeen } from '../game';
-import type { WeirdEvent } from '../moves';
+import { blessCanAct, returnCanAct, type WeirdEvent } from '../moves';
 import { withWeather } from '../test-utils';
 import { tickLabDisease } from '../weather/diseaseLab';
 import { playWeatherTrial } from '../weather/thirdTrial';
-import { withHand } from '../cards/test-utils';
+import { withCards, withHand } from '../cards/test-utils';
 import { initWeather } from '../weather';
 import { applyFirePillar } from '../weather/labFirePillar';
 import { fireSkill, kill, type Tick } from '../weather/skills';
@@ -261,5 +261,57 @@ describe.each([false, true])('Ban Phước (ruleset 4) • đảo màu %s', (fli
     const r = ok(playWeird(s, { from: c('d1'), to: c('d5') }));
     expect(r.events).toContainEqual({ type: 'fear', piece: at(s, 'd5')!.id, affected: [] });
     expect(at(r.state, 'd5')?.blessed).toBeUndefined();
+  });
+});
+
+describe('hành động không tốn lượt: blessCanAct / returnCanAct bác đúng như playBless / playReturn (freeActionAllowed)', () => {
+  // Trắng: Vua a1, Mã d4 mang Ban Phước; Mã g1 đang nghỉ tới hạn. Đen: Vua h8.
+  const base = (): WeirdState => {
+    const { seen: _seen, ...raw } = weirdFromFen('7k/8/8/8/3N4/8/8/K7 w - - 0 1');
+    const board = raw.board.map((p, i) => (i === idx('d4') ? { ...p!, abilities: ['bless'] as AbilityCode[] } : p));
+    const { board: rest } = weirdFromFen('7k/8/8/8/8/8/8/K5N1 w - - 0 1');
+    const knight = { ...rest[idx('g1')]!, abilities: ['rest'] as AbilityCode[], spent: ['rest'] as AbilityCode[], shown: ['rest'] as AbilityCode[] };
+    return withSeen({ ...raw, board, ruleset: 4, resting: [{ piece: knight, left: 0 }] });
+  };
+  const agree = (s: WeirdState) => {
+    const bless = playAction(s, { bless: 'd4' });
+    const ret = playAction(s, { returnId: 'g1', to: 'g1' });
+    expect(blessCanAct(s)).toBe(!!bless && bless !== 'forbidden');
+    expect(returnCanAct(s)).toBe(!!ret && ret !== 'forbidden');
+  };
+
+  it('bình thường: cả hai làm được', () => {
+    expect(blessCanAct(base())).toBe(true);
+    expect(returnCanAct(base())).toBe(true);
+    agree(base());
+  });
+
+  it('đang chờ chọn ô phục sinh: cả hai bị bác', () => {
+    const s = withCards(base(), (c) => ({ ...c, pendingRevive: { color: 'w', type: 'n', victimId: 'b1', origin: idx('d4'), squares: [] } }));
+    expect(blessCanAct(s)).toBe(false);
+    expect(returnCanAct(s)).toBe(false);
+    agree(s);
+  });
+
+  it('đang Lượt Ma (đi giả): cả hai bị bác', () => {
+    const s = withCards(base(), (c) => ({ ...c, ghost: { color: 'w', turns: 2, at: {}, pieceId: 'd4' } }));
+    expect(blessCanAct(s)).toBe(false);
+    expect(returnCanAct(s)).toBe(false);
+    agree(s);
+  });
+
+  it('ván đã thua vì thời tiết: cả hai bị bác', () => {
+    const s = withWeather(base(), { kind: 'disaster', next: 999, lost: { color: 'w', reason: 'burned' } });
+    expect(blessCanAct(s)).toBe(false);
+    expect(returnCanAct(s)).toBe(false);
+    agree(s);
+  });
+
+  it('dở nước phụ / cổng đang giữ: cả hai bị bác', () => {
+    for (const s of [{ ...base(), extra: idx('d4') }, { ...base(), labPortal: { hold: 'x' } as unknown as WeirdState['labPortal'] }]) {
+      expect(blessCanAct(s)).toBe(false);
+      expect(returnCanAct(s)).toBe(false);
+      agree(s);
+    }
   });
 });
