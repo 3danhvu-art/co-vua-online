@@ -1,0 +1,55 @@
+checkout = f34b017eda8ad651703d5a5a2c2df3ad43c02df0
+Filtered shared/src and shared/training ran separately, as did the prototype suite. The web component run used fresh locked workspace dependencies and is not production browser testing.
+
+--- native-vitest ---
+
+ RUN  v5.1.2 <checkout>
+
+
+ Test Files  58 passed (58)
+      Tests  923 passed (923)
+   Start at  17:22:45
+   Duration  125.12s (tests 98%, import 1%, transform 1%)
+
+
+--- training-vitest ---
+
+ RUN  v5.1.2 <checkout>
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:25:28
+   Duration  284ms (transform 59%, import 22%, tests 12%, worker 7%)
+
+
+--- prototype-vitest ---
+
+ RUN  v5.1.2 <checkout>
+
+
+ Test Files  6 passed (6)
+      Tests  128 passed (128)
+   Start at  17:23:51
+   Duration  2.16s (tests 44%, transform 28%, import 26%, worker 2%)
+
+    Isolate  6 workers spawned · ~258ms startup each (spawn + environment, per file)
+             at least ~515ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+--- web-focused ---
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./vite.config" without a file extension (vitest.config.ts:2:24). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 <checkout>/web
+
+
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+   Start at  17:26:04
+   Duration  5.44s (transform 39%, environment 35%, import 14%, tests 13%)
+
+    Isolate  2 workers spawned · ~1.04s startup each (spawn + environment, per file)
+             at least ~1.04s faster with isolate: false — reuses workers across files instead of one per file
+

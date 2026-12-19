@@ -29,3 +29,15 @@ Không đăng nhập production nên **không** kết luận đã test trực ti
 - [8/8 ca dựng](active-combos.json) trên cùng thế thoát chiếu: hai màu × bốn cấu hình (không hiệu ứng, Sương Mù, mồi nhử, đồng thời cả hai). Ở mỗi ca, chỉ có một nước đi bàn hợp lệ; danh sách đích cho phép chọn nước đó, API đi được và đổi lượt, Con Bạc không lộ cho đối phương. Các effect được dựng trực tiếp, không phải tám ván ngẫu nhiên. [Runner](active-combos.ts): đặt ở gốc checkout `f34b017` rồi chạy bằng `node_modules/.bin/tsx active-combos.ts` sau khi cài dependency.
 
 Các suite trên có fixture trùng nhau, không cộng thành số ván độc lập và không suy ra cân bằng. Chưa kiểm trong đợt này: chơi v4 qua tài khoản trên web, thao tác cảm ứng thực, lưu/phát lại đầy đủ ván v4, hay toàn bộ thẻ/năng lượng/thời tiết giai đoạn sau. Không thay thế các cửa kiểm trước khi bật v4.
+
+## Phụ lục: chạy lại các bộ tự động sau merge
+
+Trên checkout `f34b017eda8ad651703d5a5a2c2df3ad43c02df0`:
+
+| Bộ | Kết quả |
+|---|---:|
+| `shared/src` (58 tệp) + `shared/training` (1 tệp), chạy riêng | **925/925** (923 + 2) |
+| `prototypes/weird-skills` (6 tệp) | **128/128** |
+| Web cục bộ: `useWeirdBot.test.tsx` và `hiddenLeaks.test.tsx`, cài lại dependency theo lockfile | **52/52** |
+
+[Log Vitest](postmerge-vitest.log). Các lượt chạy lại này không cộng vào CI trước merge. Hai bài Web là kiểm thử component trên máy, không phải xác nhận Weird đăng nhập, thao tác chạm thật hay v4 đã bật trên web chính.
