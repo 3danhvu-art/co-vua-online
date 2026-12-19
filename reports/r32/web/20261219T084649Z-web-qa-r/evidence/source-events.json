@@ -1,0 +1,986 @@
+[
+  {
+    "candidate": "F",
+    "scenario": "old-empty",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 744,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "offline-edit",
+        "clock": 3067,
+        "action": "offline"
+      },
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 3539,
+        "action": "local-read"
+      },
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "POST",
+        "stage": "mount-readonly",
+        "clock": 3559,
+        "action": "blocked-not-forwarded"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "return-and-reconnect",
+        "clock": 4095,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "POST",
+        "stage": "return-and-reconnect",
+        "clock": 4112,
+        "action": "blocked-not-forwarded"
+      }
+    ],
+    "per_document_ms": {
+      "edit-F": [
+        [
+          "GET",
+          160
+        ],
+        [
+          "debounce-schedule",
+          920
+        ],
+        [
+          "debounce-fire",
+          2440
+        ],
+        [
+          "GET",
+          2459
+        ],
+        [
+          "GET",
+          3521
+        ],
+        [
+          "POST",
+          3537
+        ]
+      ],
+      "read-base": [
+        [
+          "GET",
+          188
+        ],
+        [
+          "POST",
+          218
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "F",
+    "scenario": "old-existing",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 673,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "offline-edit",
+        "clock": 2735,
+        "action": "offline"
+      },
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 3448,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 3748,
+        "action": "offline"
+      }
+    ],
+    "per_document_ms": {
+      "edit-F": [
+        [
+          "GET",
+          208
+        ],
+        [
+          "debounce-schedule",
+          778
+        ],
+        [
+          "debounce-fire",
+          2278
+        ],
+        [
+          "GET",
+          2279
+        ],
+        [
+          "GET",
+          3292
+        ]
+      ],
+      "read-base": [
+        [
+          "GET",
+          341
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "F",
+    "scenario": "none-empty",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 505,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "offline-edit",
+        "clock": 2505,
+        "action": "offline"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "return-and-reconnect",
+        "clock": 3521,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "POST",
+        "stage": "return-and-reconnect",
+        "clock": 3540,
+        "action": "blocked-not-forwarded"
+      }
+    ],
+    "per_document_ms": {
+      "edit-F": [
+        [
+          "GET",
+          160
+        ],
+        [
+          "debounce-schedule",
+          664
+        ],
+        [
+          "debounce-fire",
+          2164
+        ],
+        [
+          "GET",
+          2165
+        ],
+        [
+          "GET",
+          3176
+        ],
+        [
+          "POST",
+          3198
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "F",
+    "scenario": "none-existing",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 676,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "offline-edit",
+        "clock": 2731,
+        "action": "offline"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "return-and-reconnect",
+        "clock": 3763,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "POST",
+        "stage": "return-and-reconnect",
+        "clock": 3798,
+        "action": "blocked-not-forwarded"
+      }
+    ],
+    "per_document_ms": {
+      "edit-F": [
+        [
+          "GET",
+          190
+        ],
+        [
+          "debounce-schedule",
+          762
+        ],
+        [
+          "debounce-fire",
+          2262
+        ],
+        [
+          "GET",
+          2262
+        ],
+        [
+          "GET",
+          3291
+        ],
+        [
+          "POST",
+          3334
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "F",
+    "scenario": "twoF-empty",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 833,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "offline-edit",
+        "clock": 2989,
+        "action": "offline"
+      },
+      {
+        "tab": "read-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 3657,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "return-and-reconnect",
+        "clock": 4015,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "POST",
+        "stage": "return-and-reconnect",
+        "clock": 4031,
+        "action": "blocked-not-forwarded"
+      }
+    ],
+    "per_document_ms": {
+      "edit-F": [
+        [
+          "GET",
+          180
+        ],
+        [
+          "debounce-schedule",
+          843
+        ],
+        [
+          "debounce-fire",
+          2347
+        ],
+        [
+          "GET",
+          2347
+        ],
+        [
+          "GET",
+          3378
+        ],
+        [
+          "POST",
+          3398
+        ]
+      ],
+      "read-F": [
+        [
+          "GET",
+          279
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "F",
+    "scenario": "twoF-existing",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 753,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "offline-edit",
+        "clock": 2972,
+        "action": "offline"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 4003,
+        "action": "offline"
+      },
+      {
+        "tab": "read-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 4304,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "return-and-reconnect",
+        "clock": 6211,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "POST",
+        "stage": "return-and-reconnect",
+        "clock": 6235,
+        "action": "blocked-not-forwarded"
+      }
+    ],
+    "per_document_ms": {
+      "edit-F": [
+        [
+          "GET",
+          180
+        ],
+        [
+          "debounce-schedule",
+          903
+        ],
+        [
+          "debounce-fire",
+          2403
+        ],
+        [
+          "GET",
+          2404
+        ],
+        [
+          "GET",
+          3430
+        ],
+        [
+          "GET",
+          5575
+        ],
+        [
+          "POST",
+          5674
+        ]
+      ],
+      "read-F": [
+        [
+          "GET",
+          885
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "F",
+    "scenario": "reverse-empty",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 1602,
+        "action": "local-read"
+      },
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "POST",
+        "stage": "mount-readonly",
+        "clock": 1682,
+        "action": "blocked-not-forwarded"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 1448,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 2532,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "offline-edit",
+        "clock": 5004,
+        "action": "offline"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "return-and-reconnect",
+        "clock": 6120,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "POST",
+        "stage": "return-and-reconnect",
+        "clock": 6366,
+        "action": "blocked-not-forwarded"
+      }
+    ],
+    "per_document_ms": {
+      "edit-F": [
+        [
+          "GET",
+          445
+        ],
+        [
+          "debounce-schedule",
+          1495
+        ],
+        [
+          "debounce-fire",
+          2996
+        ],
+        [
+          "GET",
+          2996
+        ],
+        [
+          "GET",
+          4034
+        ],
+        [
+          "POST",
+          4330
+        ]
+      ],
+      "read-base": [
+        [
+          "GET",
+          487
+        ],
+        [
+          "POST",
+          578
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "F",
+    "scenario": "reverse-existing",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 1079,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 1018,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 1807,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "offline-edit",
+        "clock": 3966,
+        "action": "offline"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "GET",
+        "stage": "return-and-reconnect",
+        "clock": 4987,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-F",
+        "bundle": "/assets/app-BhkvtFZA.js",
+        "method": "POST",
+        "stage": "return-and-reconnect",
+        "clock": 5009,
+        "action": "blocked-not-forwarded"
+      }
+    ],
+    "per_document_ms": {
+      "edit-F": [
+        [
+          "GET",
+          293
+        ],
+        [
+          "debounce-schedule",
+          1018
+        ],
+        [
+          "debounce-fire",
+          2519
+        ],
+        [
+          "GET",
+          2520
+        ],
+        [
+          "GET",
+          3543
+        ],
+        [
+          "POST",
+          3567
+        ]
+      ],
+      "read-base": [
+        [
+          "GET",
+          248
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "RP",
+    "scenario": "old-empty",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 1960,
+        "action": "local-read"
+      },
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 5153,
+        "action": "local-read"
+      },
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "POST",
+        "stage": "mount-readonly",
+        "clock": 5193,
+        "action": "blocked-not-forwarded"
+      }
+    ],
+    "per_document_ms": {
+      "edit-RP": [
+        [
+          "GET",
+          711
+        ]
+      ],
+      "read-base": [
+        [
+          "GET",
+          506
+        ],
+        [
+          "POST",
+          580
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "RP",
+    "scenario": "old-existing",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 1643,
+        "action": "local-read"
+      },
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 4574,
+        "action": "local-read"
+      }
+    ],
+    "per_document_ms": {
+      "edit-RP": [
+        [
+          "GET",
+          201
+        ]
+      ],
+      "read-base": [
+        [
+          "GET",
+          273
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "RP",
+    "scenario": "none-empty",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 1881,
+        "action": "local-read"
+      }
+    ],
+    "per_document_ms": {
+      "edit-RP": [
+        [
+          "GET",
+          864
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "RP",
+    "scenario": "none-existing",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 899,
+        "action": "local-read"
+      }
+    ],
+    "per_document_ms": {
+      "edit-RP": [
+        [
+          "GET",
+          201
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "RP",
+    "scenario": "twoF-empty",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 1017,
+        "action": "local-read"
+      },
+      {
+        "tab": "read-F",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 4189,
+        "action": "local-read"
+      }
+    ],
+    "per_document_ms": {
+      "edit-RP": [
+        [
+          "GET",
+          337
+        ]
+      ],
+      "read-F": [
+        [
+          "GET",
+          450
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "RP",
+    "scenario": "twoF-existing",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 1167,
+        "action": "local-read"
+      },
+      {
+        "tab": "read-F",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 4085,
+        "action": "local-read"
+      }
+    ],
+    "per_document_ms": {
+      "edit-RP": [
+        [
+          "GET",
+          292
+        ]
+      ],
+      "read-F": [
+        [
+          "GET",
+          367
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "RP",
+    "scenario": "reverse-empty",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 1496,
+        "action": "local-read"
+      },
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "POST",
+        "stage": "mount-readonly",
+        "clock": 1632,
+        "action": "blocked-not-forwarded"
+      },
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 1435,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 2312,
+        "action": "local-read"
+      }
+    ],
+    "per_document_ms": {
+      "edit-RP": [
+        [
+          "GET",
+          367
+        ]
+      ],
+      "read-base": [
+        [
+          "GET",
+          425
+        ],
+        [
+          "POST",
+          564
+        ]
+      ]
+    },
+    "forwarded": 0
+  },
+  {
+    "candidate": "RP",
+    "scenario": "reverse-existing",
+    "owner": "single synthetic",
+    "events": [
+      {
+        "tab": "read-base",
+        "bundle": "/assets/app-CJiKIKnz.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 907,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "mount-readonly",
+        "clock": 896,
+        "action": "local-read"
+      },
+      {
+        "tab": "edit-RP",
+        "bundle": "/assets/app-COBNGXpB.js",
+        "method": "GET",
+        "stage": "open-owned-courses",
+        "clock": 1907,
+        "action": "local-read"
+      }
+    ],
+    "per_document_ms": {
+      "edit-RP": [
+        [
+          "GET",
+          518
+        ]
+      ],
+      "read-base": [
+        [
+          "GET",
+          265
+        ]
+      ]
+    },
+    "forwarded": 0
+  }
+]

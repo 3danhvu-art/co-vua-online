@@ -1,0 +1,374 @@
+diff --git a/web/src/courses/CoursePage.tsx b/web/src/courses/CoursePage.tsx
+index d0db239d5bea1417cbd8ba00e18f02c5e5fb643a..92dc49a744034004b326b36c81d1d0897904317d 100644
+--- a/web/src/courses/CoursePage.tsx
++++ b/web/src/courses/CoursePage.tsx
+@@ -71,13 +71,15 @@ export default function CoursePage({
+   }
+ 
+   const syncBadge = scope.userId ? (
+-    <span className="wccr-sync" role="status" data-status={scope.hasVolatileSnapshot() ? 'memory-only' : writer.canSync ? writer.status : 'offline'}>
+-      {scope.hasVolatileSnapshot() ? t('puzzleGame.onlyInTab') : !writer.canSync || writer.status === 'error'
+-        ? t('puzzleGame.savedLocallyOffline')
+-        : writer.status === 'saving'
+-          ? t('puzzleGame.saving')
+-          : t('puzzleGame.synced')}
+-    </span>
++    <span className="wccr-sync" role="status" data-status={scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? 'memory-only' : writer.phase}>
++              {scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? t('puzzleGame.onlyInTab')
++                : scope.hasVolatileSnapshot() ? t('puzzleGame.cloudOnly')
++                : writer.phase === 'saved' || writer.phase === 'cloud-read' ? t('puzzleGame.synced')
++                : writer.phase === 'sending' ? t('puzzleGame.saving')
++                : writer.phase === 'pending' ? t('puzzleGame.pending')
++                : writer.phase === 'unknown' ? t('puzzleGame.unknown')
++                : t('puzzleGame.unverified')}
++            </span>
+   ) : null;
+ 
+   if (activeDrill) {
+@@ -93,6 +95,7 @@ export default function CoursePage({
+     const nextLesson = LESSONS[idx + 1] ?? null;
+     return (
+       <div className="wccr-study">
++        {syncBadge}
+         <LessonRunner
+           key={activeLesson.id}
+           lesson={activeLesson}
+diff --git a/web/src/i18n/messages/learning/de.ts b/web/src/i18n/messages/learning/de.ts
+index 4147bc6ebc33a4656cb34243fccb08df7504fdd2..b5da69c9010548d9ebb57254f4584cbb736bb1f6 100644
+--- a/web/src/i18n/messages/learning/de.ts
++++ b/web/src/i18n/messages/learning/de.ts
+@@ -1,6 +1,10 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.cloudOnly": "Vom Dienst bestätigt. Die lokale Kopie wurde nicht gespeichert.",
++  "puzzleGame.pending": "Auf diesem Gerät gespeichert; Synchronisierung steht aus.",
++  "puzzleGame.unknown": "Der Dienst hat diesen Speichervorgang nicht bestätigt.",
++  "puzzleGame.unverified": "Cloud-Speicherstand nicht bestätigt.",
+   "puzzleGame.onlyInTab": "Die lokale Kopie liegt nur in diesem Tab. Bis zur Synchronisierung nicht schließen.",
+   "puzzleGame.streakEndedFeedback": "Falsch. Deine Serie endet nach {0} Aufgaben. {1}",
+   "puzzleGame.alternativeSolved": "Richtig! Eine alternative Lösung. {0}",
+diff --git a/web/src/i18n/messages/learning/en-GB.ts b/web/src/i18n/messages/learning/en-GB.ts
+index 73f5153c0a7c97630055a8ddc15eb6180fb14a15..c875b9500be60de1069acfcf289453b6ba757e70 100644
+--- a/web/src/i18n/messages/learning/en-GB.ts
++++ b/web/src/i18n/messages/learning/en-GB.ts
+@@ -1,6 +1,10 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.cloudOnly": "Confirmed by the service. The local copy is not stored.",
++  "puzzleGame.pending": "Saved on this device; pending sync.",
++  "puzzleGame.unknown": "The service has not confirmed this save.",
++  "puzzleGame.unverified": "Cloud save not verified.",
+   "puzzleGame.onlyInTab": "The local copy is only in this tab. Keep it open until synced.",
+   "puzzle.pz-21.hint": "Two white rooks on the d-file can break through the black rook’s defence.",
+   "coursePage.fiveInteractiveStagesPlusEndgame": "Work through five interactive stages, then practise endgames against Stockfish.",
+diff --git a/web/src/i18n/messages/learning/en-US.ts b/web/src/i18n/messages/learning/en-US.ts
+index dd7c13fb4bbde42df96df246f17245ba92e81fa4..5e1353d42fa535e76a1b00cd14223771e44d8274 100644
+--- a/web/src/i18n/messages/learning/en-US.ts
++++ b/web/src/i18n/messages/learning/en-US.ts
+@@ -1,6 +1,10 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.cloudOnly": "Confirmed by the service. The local copy is not stored.",
++  "puzzleGame.pending": "Saved on this device; pending sync.",
++  "puzzleGame.unknown": "The service has not confirmed this save.",
++  "puzzleGame.unverified": "Cloud save not verified.",
+   "puzzleGame.onlyInTab": "The local copy is only in this tab. Keep it open until synced.",
+   "puzzleGame.streakEndedFeedback": "Incorrect. Your streak ended after {0} puzzles. {1}",
+   "puzzleGame.alternativeSolved": "Correct! You found another solution. {0}",
+diff --git a/web/src/i18n/messages/learning/vi.ts b/web/src/i18n/messages/learning/vi.ts
+index 47f2c1f0dfe341debf12c77f07e5e6cda95cc1b9..9f2c05a77e38977d7ce3325bf45840f1cbfd1109 100644
+--- a/web/src/i18n/messages/learning/vi.ts
++++ b/web/src/i18n/messages/learning/vi.ts
+@@ -1,4 +1,8 @@
+ export default {
++  "puzzleGame.cloudOnly": "Máy chủ đã xác nhận. Bản trên máy chưa được lưu.",
++  "puzzleGame.pending": "Đã lưu trên máy, đang chờ đồng bộ.",
++  "puzzleGame.unknown": "Chưa rõ máy chủ đã nhận bản lưu hay chưa.",
++  "puzzleGame.unverified": "Chưa kiểm chứng bản lưu trên máy chủ.",
+   "puzzleGame.onlyInTab": "Bản cục bộ chỉ ở trong tab này. Đừng đóng tab trước khi đồng bộ.",
+   "puzzleGame.streakEndedFeedback": "Sai mất rồi! Chuỗi của bạn dừng ở {0} bài. {1}",
+   "puzzleGame.alternativeSolved": "Chính xác! (Lời giải thay thế) {0}",
+diff --git a/web/src/i18n/messages/learning/zh-CN.ts b/web/src/i18n/messages/learning/zh-CN.ts
+index 866779b508f1ff422cfdb625b27e4e17d9617899..a4ec9997bdedda42681e2cd4289e9bf9c60886a6 100644
+--- a/web/src/i18n/messages/learning/zh-CN.ts
++++ b/web/src/i18n/messages/learning/zh-CN.ts
+@@ -1,6 +1,10 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.cloudOnly": "服务已确认。本机副本未保存。",
++  "puzzleGame.pending": "已保存在本机，尚待同步。",
++  "puzzleGame.unknown": "尚未确定服务是否收到此次保存。",
++  "puzzleGame.unverified": "尚未验证云端存档。",
+   "puzzleGame.onlyInTab": "本地副本仅保存在此标签页。同步前请勿关闭。",
+   "puzzleGame.streakEndedFeedback": "走错了。你的连胜止于 {0} 题。{1}",
+   "puzzleGame.alternativeSolved": "正确！这是另一种解法。{0}",
+diff --git a/web/src/i18n/messages/learning/zh-TW.ts b/web/src/i18n/messages/learning/zh-TW.ts
+index bfd2739ed9f56a293f98e8ffcca9e9a6ebed4344..df17bd18820c66efced2fb50d1a3a68a113687ee 100644
+--- a/web/src/i18n/messages/learning/zh-TW.ts
++++ b/web/src/i18n/messages/learning/zh-TW.ts
+@@ -1,6 +1,10 @@
+ import type vi from './vi';
+ 
+ export default {
++  "puzzleGame.cloudOnly": "服務已確認。本機副本未儲存。",
++  "puzzleGame.pending": "已儲存在本機，尚待同步。",
++  "puzzleGame.unknown": "尚未確定服務是否收到此次儲存。",
++  "puzzleGame.unverified": "尚未驗證雲端存檔。",
+   "puzzleGame.onlyInTab": "本機副本只保存在此分頁。同步前請勿關閉。",
+   "puzzleGame.streakEndedFeedback": "走錯了。你的連勝止於 {0} 題。{1}",
+   "puzzleGame.alternativeSolved": "正確！這是另一種解法。{0}",
+diff --git a/web/src/lib/learningR.qa.test.tsx b/web/src/lib/learningR.qa.test.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0cff97ac1994371a27c60c01ac4749ddaad6de3
+--- /dev/null
++++ b/web/src/lib/learningR.qa.test.tsx
+@@ -0,0 +1,30 @@
++// @vitest-environment jsdom
++import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
++import {afterEach,expect,it,vi} from 'vitest';
++import {LearningProgressProvider,useLearningScope,useLearningWriter,useProgressSnapshot} from './learningScope';
++import type {SyncClient} from './progressSync';
++const current=()=>true;
++afterEach(()=>{cleanup();localStorage.clear();vi.restoreAllMocks()});
++function View({sync}:{sync:SyncClient}){const s=useLearningScope();useProgressSnapshot(s);const w=useLearningWriter(s,sync,10);return <><output>{w.phase}</output><button onClick={()=>{s.store.setItem('co-vua:courses',JSON.stringify({completedIds:['fixture']}));s.changed();w.save()}}>edit</button></>}
++const mount=(sync:SyncClient,owner:string|null='fixture-A')=>render(<LearningProgressProvider generation={1} userId={owner} client={null} isCurrent={current}><View sync={sync}/></LearningProgressProvider>);
++const badge=()=>document.querySelector('output')!.textContent;
++it('offline edit remains pending on reload and reconnect; untouched guest and second owner have no dirty state',async()=>{
++ const sync={fetchProgress:vi.fn(),upsertProgress:vi.fn(async()=>{})};const online=vi.spyOn(navigator,'onLine','get').mockReturnValue(false);
++ const a=mount(sync);expect(badge()).not.toBe('saved');fireEvent.click(screen.getByText('edit'));await act(async()=>{await new Promise(r=>setTimeout(r,40))});expect(sync.upsertProgress).not.toHaveBeenCalled();expect(badge()).toBe('pending');a.unmount();
++ online.mockReturnValue(true);const guest=mount(sync,null);expect(badge()).not.toBe('pending');guest.unmount();const b=mount(sync,'fixture-B');expect(badge()).not.toBe('pending');b.unmount();mount(sync);expect(badge()).toBe('pending');expect(sync.upsertProgress).not.toHaveBeenCalled();
++});
++it('dispatch differs from pending; rejection is unknown across remount; no implicit retry',async()=>{
++ let reject!:()=>void;const sync={fetchProgress:vi.fn(),upsertProgress:vi.fn(()=>new Promise<void>((_,r)=>{reject=()=>r(new Error('no acknowledgement'))}))};
++ const v=mount(sync);fireEvent.click(screen.getByText('edit'));expect(badge()).toBe('pending');await waitFor(()=>expect(badge()).toBe('sending'));act(reject);await waitFor(()=>expect(badge()).toBe('unknown'));v.unmount();mount(sync);expect(badge()).toBe('unknown');expect(sync.upsertProgress).toHaveBeenCalledTimes(1);
++});
++it('a positive acknowledgement only marks this edit synced for this scope',async()=>{
++ let done!:()=>void;const sync={fetchProgress:vi.fn(),upsertProgress:vi.fn(()=>new Promise<void>(r=>{done=r}))};const v=mount(sync);fireEvent.click(screen.getByText('edit'));await waitFor(()=>expect(badge()).toBe('sending'));act(done);await waitFor(()=>expect(badge()).toBe('saved'));v.unmount();mount(sync,'fixture-B');expect(badge()).not.toBe('saved');
++});
++it('a network interruption before the debounce expires does not implicitly send when online again',async()=>{
++ const sync={fetchProgress:vi.fn(),upsertProgress:vi.fn(async()=>{})};mount(sync);fireEvent.click(screen.getByText('edit'));act(()=>window.dispatchEvent(new Event('offline')));act(()=>window.dispatchEvent(new Event('online')));await act(async()=>{await new Promise(r=>setTimeout(r,40))});expect(sync.upsertProgress).not.toHaveBeenCalled();expect(badge()).toBe('pending');
++});
++it('a response delayed past changing the visible owner never marks the new owner saved',async()=>{
++ let done!:()=>void;const sync={fetchProgress:vi.fn(),upsertProgress:vi.fn(()=>new Promise<void>(r=>{done=r}))};
++ const a=mount(sync);fireEvent.click(screen.getByText('edit'));await waitFor(()=>expect(badge()).toBe('sending'));
++ a.unmount();mount(sync,'fixture-B');act(done);await act(async()=>{await Promise.resolve()});expect(badge()).toBe('idle');expect(sync.upsertProgress).toHaveBeenCalledTimes(1);
++});
+diff --git a/web/src/lib/learningScope.tsx b/web/src/lib/learningScope.tsx
+index 146cf62aba567479a937f68c8c192777b6fde66f..e4a375d67f08a61eb185f580a988bf90b407ad3b 100644
+--- a/web/src/lib/learningScope.tsx
++++ b/web/src/lib/learningScope.tsx
+@@ -1,8 +1,8 @@
+ import type { SupabaseClient } from '@supabase/supabase-js';
+ import {
+-  createContext, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore,
++  createContext, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore,
+ } from 'react';
+-import { createDebouncedSync, type SyncClient } from './progressSync';
++import { type SyncClient } from './progressSync';
+ import { buildLocalSnapshot, createSupabaseSyncClient, type ProgressStore, syncLearningProgressOnLogin } from './supabaseProgress';
+ 
+ const PREFIX = 'co-vua:learning-v2:';
+@@ -62,17 +62,71 @@ function createScope(environment: string | null, { client, userId, isCurrent }:
+   const remote = namespace !== null && userId && client
+     ? createSupabaseSyncClient(client, { userId, current, signal: () => lifetime.signal })
+     : null;
++  // Only metadata is journalled. Never infer a cloud ACK from the presence of local data.
++  // The mark travels with the exact same project/owner fence as the snapshot itself.
++  const markerKey = 'co-vua:local-learning-intent-v1';
++  type Phase = 'pending' | 'unknown' | 'saved';
++  const marker = (): { id: string; phase: Phase } | null => {
++    try {
++      const m = JSON.parse(store.getItem(markerKey) ?? 'null');
++      return m && typeof m.id === 'string' && ['pending','unknown','saved'].includes(m.phase) ? m : null;
++    } catch { return null; }
++  };
++  let sending: string | null = null;
++  let cloudCache = false;
++  let verifiedSnapshot: string | null = null;
++  const snapshotKey = () => JSON.stringify(buildLocalSnapshot(store));
++  const intent = (id: string, phase: Phase) => {
++    store.setItem(markerKey, JSON.stringify({id, phase}));
++    cloudCache = false;
++    changed();
++  };
++  // An in-flight request is unknown after a tab closes. No mount/reconnect hook drains the journal.
++  const phase = () => {
++    const m = marker();
++    if (m && m.id === sending) return 'sending' as const;
++    if (m?.phase === 'saved') {
++      return (verifiedSnapshot === snapshotKey()) ? 'saved' as const : 'idle' as const;
++    }
++    return m?.phase ?? (cloudCache && verifiedSnapshot === snapshotKey() ? 'cloud-read' as const : 'idle' as const);
++  };
++  const begin = () => { const id = crypto.randomUUID(); intent(id, 'pending'); return id; };
++  const dispatch = (id: string) => {
++    if (marker()?.id !== id || !current()) return false;
++    sending = id; intent(id, 'unknown'); return true;
++  };
++  const finish = (id: string, ok: boolean, expected?: string) => {
++    if (sending === id) sending = null;
++    if (current() && marker()?.id === id) {
++      if (ok && expected !== undefined && expected !== snapshotKey()) ok = false;
++      if (ok) verifiedSnapshot = snapshotKey();
++      intent(id, ok ? 'saved' : 'unknown');
++    }
++  };
+   // An ordinary edit rechecks its own cloud before sending so a previously offline cache cannot replace unseen history.
++  const confirmations = new WeakMap<object, string>();
+   const saveRemote: SyncClient | null = remote && userId ? {
+     fetchProgress: remote.fetchProgress,
+-    async upsertProgress(target) {
++    async upsertProgress(target, intended) {
+       if (target !== userId || !current()) return;
+-      const signal = lifetime.signal;
+-      await syncLearningProgressOnLogin(userId, { syncClient: remote, store, signal, current, notify: changed });
++      const link = new AbortController();
++      const signal = AbortSignal.any([lifetime.signal, link.signal]);
++      const alive = () => current() && !signal.aborted;
++      const lost = () => link.abort();
++      window.addEventListener('offline', lost);
++      try {
++        if (!navigator.onLine) throw new Error('Offline');
++        const once = createSupabaseSyncClient(client, { userId, current: alive, signal: () => signal });
++        if (!once) throw new Error('No learning service');
++        const merged = await syncLearningProgressOnLogin(userId, { syncClient: once, store, signal, current: alive, notify: changed, expectedLocal: intended });
++        if (!alive()) throw new Error('Learning save not acknowledged');
++        confirmations.set(intended, JSON.stringify(merged));
++      } finally { window.removeEventListener('offline', lost); }
+     },
+   } : null;
+   return {
+-    userId, store, changed, current, remote, saveRemote, hasVolatileSnapshot: () => memory.size > 0,
++    userId, store, changed, current, remote, saveRemote, phase, begin, dispatch, finish, confirmations,
++    observedCloud: (same: boolean) => { cloudCache = same; verifiedSnapshot = same ? snapshotKey() : null; }, hasVolatileSnapshot: () => memory.size > 0,
+     activate: () => { if (lifetime.signal.aborted) lifetime = new AbortController(); },
+     dispose: () => lifetime.abort(),
+     subscribe(listener: () => void) {
+@@ -106,7 +160,7 @@ export function LearningProgressProvider({
+     // Login only hydrates its own scope. Normal authenticated learning actions are the only cloud write trigger.
+     void syncLearningProgressOnLogin(scope.userId, {
+       syncClient: scope.remote, store: scope.store, signal: pending.signal, current: scope.current,
+-      notify: scope.changed, readOnly: true,
++      notify: scope.changed, readOnly: true, observedCloud: scope.observedCloud,
+     }).catch(() => { /* Existing same-owner cached or empty scope stays available while offline. */ });
+     return () => pending.abort();
+   }, [scope]);
+@@ -130,18 +184,32 @@ export function useProgressSnapshot(scope: LearningScope) {
+ /** Call only after committing a normal learning action to the current local scope. */
+ export function useLearningWriter(scope: LearningScope, explicitSync: SyncClient | null | undefined, delay: number) {
+   const sync = explicitSync === undefined ? scope.saveRemote : explicitSync;
+-  const [saveStatus, setSaveStatus] = useState<{ scope: LearningScope; value: 'saving' | 'saved' | 'error' }>();
+-  const status = saveStatus?.scope === scope ? saveStatus.value : 'idle';
+-  const writer = useMemo(
+-    () => sync ? createDebouncedSync(sync, delay, scope.current) : null,
+-    [sync, delay, scope],
+-  );
+-  useLayoutEffect(() => () => writer?.cancel(), [writer]);
++  useSyncExternalStore(scope.subscribe, scope.getRevision, scope.getRevision);
++  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
++  useLayoutEffect(() => {
++    const cancel = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
++    window.addEventListener('offline', cancel);
++    return () => { cancel(); window.removeEventListener('offline', cancel); };
++  }, [scope, sync, delay]);
++  const phase = scope.phase();
++  const status = phase === 'unknown' ? 'error' : phase === 'sending' || phase === 'pending' ? 'saving' : phase === 'saved' || phase === 'cloud-read' ? 'saved' : 'idle';
+   return {
+-    status, canSync: writer !== null,
++    phase, status, canSync: !!sync,
+     save() {
+-      if (!scope.current() || !scope.userId || !writer) return;
+-      writer.schedule(scope.userId, buildLocalSnapshot(scope.store), (value) => setSaveStatus({ scope, value }));
++      if (!scope.current() || !scope.userId) return;
++      const owner = scope.userId;
++      const id = scope.begin();
++      if (timer.current !== null) clearTimeout(timer.current);
++      if (!sync || !navigator.onLine) return;
++      timer.current = setTimeout(async () => {
++        timer.current = null;
++        if (!scope.current() || !navigator.onLine || !scope.dispatch(id)) return;
++        try {
++          const attempt = buildLocalSnapshot(scope.store);
++          await sync.upsertProgress(owner, attempt);
++          scope.finish(id, true, scope.confirmations.get(attempt) ?? JSON.stringify(attempt));
++        } catch { scope.finish(id, false); }
++      }, delay);
+     },
+   };
+ }
+diff --git a/web/src/lib/supabaseProgress.ts b/web/src/lib/supabaseProgress.ts
+index 472edc60eeb9ab61e63f1990f42e06f7d06f7866..5d7506b67445389f3614ba817449ef61510372d2 100644
+--- a/web/src/lib/supabaseProgress.ts
++++ b/web/src/lib/supabaseProgress.ts
+@@ -100,6 +100,7 @@ export function createSupabaseSyncClient(client: SupabaseClient | null = supabas
+         .from('learning_progress')
+         .select('user_id,puzzle_rating,puzzle_streak,puzzle_best_streak,solved_puzzle_ids,failed_puzzle_ids,completed_lesson_ids,updated_at')
+         .eq('user_id', userId);
++      if (owner) query.retry?.(false);
+       if (owner) query.setHeader('Authorization', `Bearer ${owner.token}`).abortSignal(owner.signal);
+       const { data, error } = await query.maybeSingle();
+       assertCurrent(userId, owner?.signal);
+@@ -112,9 +113,10 @@ export function createSupabaseSyncClient(client: SupabaseClient | null = supabas
+       const owner = await ownerRequest(userId);
+       assertCurrent(userId, owner?.signal);
+       const table = sdk.from('learning_progress');
+-      if (typeof table.upsert !== 'function') return;
++      if (typeof table.upsert !== 'function') throw new Error('Progress writer unavailable');
+       const query = table.upsert(snapshotToRow(userId, snap), { onConflict: 'user_id' });
+       // Explicit owner bearer prevents a shared SDK from substituting a newer account's token at dispatch.
++      if (owner) query.retry?.(false);
+       if (owner) query.setHeader('Authorization', `Bearer ${owner.token}`).abortSignal(owner.signal);
+       const { error } = await query;
+       assertCurrent(userId, owner?.signal);
+@@ -134,6 +136,8 @@ export async function syncLearningProgressOnLogin(
+     current?: () => boolean;
+     notify?: () => void;
+     readOnly?: boolean;
++    expectedLocal?: LearningProgressSnapshot;
++    observedCloud?: (matches: boolean) => void;
+   },
+ ): Promise<LearningProgressSnapshot> {
+   const { store } = opts;
+@@ -144,8 +148,11 @@ export async function syncLearningProgressOnLogin(
+   const cloud = await syncClient.fetchProgress(userId);
+   const local = buildLocalSnapshot(store);
+   if (!current()) return local;
++  if (opts.readOnly && !cloud) return local;
++  if (opts.expectedLocal && !progressMatches(local, opts.expectedLocal)) throw new Error('Pending progress changed');
+   const merged = mergeLearningProgress(local, cloud);
+   applySnapshotToLocal(merged, store);
++  opts.observedCloud?.(cloud !== null && progressMatches(merged, cloud));
+   opts.notify?.();
+   if (!opts.readOnly && current() && (!cloud || !progressMatches(merged, cloud))) {
+     await syncClient.upsertProgress(userId, merged);
+diff --git a/web/src/puzzles/PuzzleGame.tsx b/web/src/puzzles/PuzzleGame.tsx
+index 9c3c1015023e5bb95e716ec8a44ff78299b703d2..f3970bce3218542796f1ed84c3628b8ecb85167c 100644
+--- a/web/src/puzzles/PuzzleGame.tsx
++++ b/web/src/puzzles/PuzzleGame.tsx
+@@ -427,13 +427,15 @@ export default function PuzzleGame({
+             </div>
+ 
+             {scope.userId && (
+-              <div className="wcpz-sync" role="status" data-status={scope.hasVolatileSnapshot() ? 'memory-only' : writer.canSync ? writer.status : 'offline'}>
+-                {scope.hasVolatileSnapshot() ? t('puzzleGame.onlyInTab') : !writer.canSync || writer.status === 'error'
+-                  ? t('puzzleGame.savedLocallyOffline')
+-                  : writer.status === 'saving'
+-                    ? t('puzzleGame.saving')
+-                    : t('puzzleGame.synced')}
+-              </div>
++              <div className="wcpz-sync" role="status" data-status={scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? 'memory-only' : writer.phase}>
++              {scope.hasVolatileSnapshot() && !['cloud-read','saved'].includes(writer.phase) ? t('puzzleGame.onlyInTab')
++                : scope.hasVolatileSnapshot() ? t('puzzleGame.cloudOnly')
++                : writer.phase === 'saved' || writer.phase === 'cloud-read' ? t('puzzleGame.synced')
++                : writer.phase === 'sending' ? t('puzzleGame.saving')
++                : writer.phase === 'pending' ? t('puzzleGame.pending')
++                : writer.phase === 'unknown' ? t('puzzleGame.unknown')
++                : t('puzzleGame.unverified')}
++            </div>
+             )}
+ 
+             {mode === 'practice' && (

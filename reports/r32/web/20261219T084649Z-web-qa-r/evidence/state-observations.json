@@ -1,0 +1,824 @@
+[
+  {
+    "mode": "empty",
+    "tree": "F",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "puzzle",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 2,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "cloud-quota",
+    "tree": "F",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "puzzle",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 2,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "offline",
+    "tree": "F",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "offline-settled",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "reload-service-offline",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 3,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "offline-quota",
+    "tree": "F",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "offline-settled",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "reload-service-offline",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 3,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "ack",
+    "tree": "F",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "saved",
+        "text": "Synced ✓",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 1
+  },
+  {
+    "mode": "lost",
+    "tree": "F",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "error",
+        "text": "Saved locally (offline)",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 0
+  },
+  {
+    "mode": "guest",
+    "tree": "F",
+    "obs": [
+      {
+        "when": "guest",
+        "status": null,
+        "text": null,
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 0,
+    "posts": 0,
+    "ack": 0,
+    "route": "/login"
+  },
+  {
+    "mode": "drop-ack",
+    "tree": "F",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "error",
+        "text": "Saved locally (offline)",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 0,
+    "simulatedCommit": 1
+  },
+  {
+    "mode": "empty",
+    "tree": "FW",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "puzzle",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 2,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "cloud-quota",
+    "tree": "FW",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "memory-only",
+        "text": "The local copy is only in this tab. Keep it open until synced.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "puzzle",
+        "status": "memory-only",
+        "text": "The local copy is only in this tab. Keep it open until synced.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 2,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "offline",
+    "tree": "FW",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "offline-settled",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "reload-service-offline",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 3,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "offline-quota",
+    "tree": "FW",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "memory-only",
+        "text": "The local copy is only in this tab. Keep it open until synced.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "memory-only",
+        "text": "The local copy is only in this tab. Keep it open until synced.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "offline-settled",
+        "status": "memory-only",
+        "text": "The local copy is only in this tab. Keep it open until synced.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "reload-service-offline",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 3,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "ack",
+    "tree": "FW",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "saved",
+        "text": "Synced ✓",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 1
+  },
+  {
+    "mode": "lost",
+    "tree": "FW",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "error",
+        "text": "Saved locally (offline)",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 0
+  },
+  {
+    "mode": "guest",
+    "tree": "FW",
+    "obs": [
+      {
+        "when": "guest",
+        "status": null,
+        "text": null,
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 0,
+    "posts": 0,
+    "ack": 0,
+    "route": "/login"
+  },
+  {
+    "mode": "drop-ack",
+    "tree": "FW",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Synced ✓",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "saving",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "error",
+        "text": "Saved locally (offline)",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 0,
+    "simulatedCommit": 1
+  },
+  {
+    "mode": "empty",
+    "tree": "RP",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Cloud save not verified.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "puzzle",
+        "status": "idle",
+        "text": "Cloud save not verified.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 2,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "cloud-quota",
+    "tree": "RP",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "cloud-read",
+        "text": "Confirmed by the service. The local copy is not stored.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "puzzle",
+        "status": "cloud-read",
+        "text": "Confirmed by the service. The local copy is not stored.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 2,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "offline",
+    "tree": "RP",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Cloud save not verified.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "pending",
+        "text": "Saved on this device; pending sync.",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "offline-settled",
+        "status": "pending",
+        "text": "Saved on this device; pending sync.",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "reload-service-offline",
+        "status": "pending",
+        "text": "Saved on this device; pending sync.",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "offline-quota",
+    "tree": "RP",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Cloud save not verified.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "memory-only",
+        "text": "The local copy is only in this tab. Keep it open until synced.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "offline-settled",
+        "status": "memory-only",
+        "text": "The local copy is only in this tab. Keep it open until synced.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "reload-service-offline",
+        "status": "idle",
+        "text": "Cloud save not verified.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 2,
+    "posts": 0,
+    "ack": 0
+  },
+  {
+    "mode": "ack",
+    "tree": "RP",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Cloud save not verified.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "pending",
+        "text": "Saved on this device; pending sync.",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "sending",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "saved",
+        "text": "Synced ✓",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 1
+  },
+  {
+    "mode": "lost",
+    "tree": "RP",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Cloud save not verified.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "pending",
+        "text": "Saved on this device; pending sync.",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "sending",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "unknown",
+        "text": "The service has not confirmed this save.",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 0
+  },
+  {
+    "mode": "guest",
+    "tree": "RP",
+    "obs": [
+      {
+        "when": "guest",
+        "status": null,
+        "text": null,
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      }
+    ],
+    "gets": 0,
+    "posts": 0,
+    "ack": 0,
+    "route": "/login"
+  },
+  {
+    "mode": "drop-ack",
+    "tree": "RP",
+    "obs": [
+      {
+        "when": "initial-course",
+        "status": "idle",
+        "text": "Cloud save not verified.",
+        "lessonOnDisk": false,
+        "serverLessonOnDisk": false,
+        "done": 0
+      },
+      {
+        "when": "after-user-edit",
+        "status": "pending",
+        "text": "Saved on this device; pending sync.",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "in-flight-before-reply",
+        "status": "sending",
+        "text": "Saving…",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      },
+      {
+        "when": "after-result",
+        "status": "unknown",
+        "text": "The service has not confirmed this save.",
+        "lessonOnDisk": true,
+        "serverLessonOnDisk": false,
+        "done": 1
+      }
+    ],
+    "gets": 2,
+    "posts": 1,
+    "ack": 0,
+    "simulatedCommit": 1
+  }
+]

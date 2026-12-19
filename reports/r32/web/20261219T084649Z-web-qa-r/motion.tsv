@@ -1,0 +1,74 @@
+tree	viewport_width	case	status	click_minus_start_ms	observation
+b	1280	unchanged spec	FAIL		initial animation mismatch
+b	1280	r-motion-b-1280:interrupt	FAIL	15.8	6 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=True
+b	1280	r-motion-b-1280:pre-rotate	FAIL	-275.3	6 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=False
+b	1280	r-motion-b-1280:reduce	PASS		0 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=0; verified interval=False
+b	1280	r-motion-b-1280:undo	FAIL		6 starts/3 plies; undo leaves 2 plies; reload starts=0, next=0; verified interval=False
+b	1280	r-motion-b-1280:rapid-flip	FAIL	16.4	7 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=True
+b	1280	q-rapid-separated	FAIL		DOM scheduled second move; gap 33ms; 4 starts/3 plies; no stale restored move
+b	1280	q-horrorfic-parts	FAIL		full Horrorfic loadout: 6 starts/3; [{'fxDetail': ['move', 'capture']}]; QAM2; read stable after reload
+b	1280	q-explicit-skin	PASS		explicit Minimalist background/pieces/board/frame; cancelled drag 0 move/trail, quiet mouse drop 1 wake; same packaged Width
+b	375	unchanged spec	FAIL		initial animation mismatch
+b	375	r-motion-b-375:interrupt	NOT RUN		6 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=False
+b	375	r-motion-b-375:pre-rotate	FAIL	-313.5	5 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=False
+b	375	r-motion-b-375:reduce	PASS		0 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=0; verified interval=False
+b	375	r-motion-b-375:rapid-flip	NOT RUN		6 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=False
+b	375	r-motion-b-375:undo	NOT RUN		No completed probe: control not exposed at time of action / runner timeout; retained.
+b	375	narrow-b:interrupt	NOT RUN		6 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=False
+b	375	narrow-b:rapid-flip	NOT RUN		6 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=False
+b	375	narrow-b:undo	NOT RUN		No completed probe: control not exposed at time of action / runner timeout; retained.
+b	375	narrow-final-b:interrupt	FAIL	46	6 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=2; verified interval=True
+b	375	narrow-final-b:undo	FAIL		6 starts/3 plies; undo leaves 2 plies; reload starts=0, next=0; verified interval=False
+b	375	narrow-final-b:rapid-flip	FAIL	130.2	8 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+b	375	q-rapid-separated	FAIL		DOM scheduled second move; gap 20ms; 4 starts/3 plies; no stale restored move
+b	375	q-horrorfic-parts	FAIL		full Horrorfic loadout: 6 starts/3; [{'fxDetail': ['move', 'capture']}]; QAM2; read stable after reload
+b	375	q-explicit-skin	PASS		explicit Minimalist background/pieces/board/frame; cancelled drag 0 move/trail, quiet mouse drop 1 wake; same packaged Width
+SLIDE	1280	unchanged spec	PASS		original unmodified spec complete
+SLIDE	1280	r-motion-SLIDE-1280:interrupt	FAIL	18.8	4 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+SLIDE	1280	r-motion-SLIDE-1280:pre-rotate	PASS	-200.7	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SLIDE	1280	r-motion-SLIDE-1280:reduce	PASS		0 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=0; verified interval=False
+SLIDE	1280	r-motion-SLIDE-1280:undo	PASS		3 starts/3 plies; undo leaves 2 plies; reload starts=0, next=0; verified interval=False
+SLIDE	1280	r-motion-SLIDE-1280:rapid-flip	FAIL	16.4	4 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+SLIDE	1280	q-rapid-separated	PASS		DOM scheduled second move; gap 24ms; 3 starts/3 plies; no stale restored move
+SLIDE	1280	q-horrorfic-parts	PASS		full Horrorfic loadout: 3 starts/3; [{'fxDetail': ['move', 'capture']}]; QAM2; read stable after reload
+SLIDE	1280	q-explicit-skin	PASS		explicit Minimalist background/pieces/board/frame; cancelled drag 0 move/trail, quiet mouse drop 1 wake; same packaged Width
+SLIDE	375	unchanged spec	FAIL		original undo control not open; timeout
+SLIDE	375	r-motion-SLIDE-375:interrupt	NOT RUN		3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SLIDE	375	r-motion-SLIDE-375:pre-rotate	PASS	-281.3	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SLIDE	375	r-motion-SLIDE-375:reduce	PASS		0 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=0; verified interval=False
+SLIDE	375	r-motion-SLIDE-375:rapid-flip	NOT RUN		3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SLIDE	375	r-motion-SLIDE-375:undo	NOT RUN		No completed probe: control not exposed at time of action / runner timeout; retained.
+SLIDE	375	narrow-SLIDE:interrupt	NOT RUN		3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SLIDE	375	narrow-SLIDE:rapid-flip	NOT RUN		3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SLIDE	375	narrow-SLIDE:undo	NOT RUN		No completed probe: control not exposed at time of action / runner timeout; retained.
+SLIDE	375	narrow-final-SLIDE:interrupt	FAIL	56.1	4 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+SLIDE	375	narrow-final-SLIDE:undo	PASS		3 starts/3 plies; undo leaves 2 plies; reload starts=0, next=0; verified interval=False
+SLIDE	375	narrow-final-SLIDE:rapid-flip	FAIL	88.9	4 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+SLIDE	375	q-rapid-separated	PASS		DOM scheduled second move; gap 29ms; 3 starts/3 plies; no stale restored move
+SLIDE	375	q-horrorfic-parts	PASS		full Horrorfic loadout: 3 starts/3; [{'fxDetail': ['move', 'capture']}]; QAM2; read stable after reload
+SLIDE	375	q-explicit-skin	PASS		explicit Minimalist background/pieces/board/frame; cancelled drag 0 move/trail, quiet mouse drop 1 wake; same packaged Width
+SS	1280	unchanged spec	PASS		original unmodified spec complete
+SS	1280	r-motion-SS-1280:interrupt	PASS	9.7	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+SS	1280	r-motion-SS-1280:pre-rotate	PASS	-541.2	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SS	1280	r-motion-SS-1280:reduce	PASS		0 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=0; verified interval=False
+SS	1280	r-motion-SS-1280:undo	PASS		3 starts/3 plies; undo leaves 2 plies; reload starts=0, next=0; verified interval=False
+SS	1280	r-motion-SS-1280:rapid-flip	PASS	11.6	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+SS	1280	q-rapid-separated	PASS		DOM scheduled second move; gap 27ms; 3 starts/3 plies; no stale restored move
+SS	1280	q-horrorfic-parts	PASS		full Horrorfic loadout: 3 starts/3; [{'fxDetail': ['move', 'capture']}]; QAM2; read stable after reload
+SS	1280	q-explicit-skin	PASS		explicit Minimalist background/pieces/board/frame; cancelled drag 0 move/trail, quiet mouse drop 1 wake; same packaged Width
+SS	375	unchanged spec	FAIL		original undo control not open; timeout
+SS	375	r-motion-SS-375:interrupt	NOT RUN		3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SS	375	r-motion-SS-375:pre-rotate	PASS	-312.3	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SS	375	r-motion-SS-375:reduce	PASS		0 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=0; verified interval=False
+SS	375	r-motion-SS-375:rapid-flip	NOT RUN		3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SS	375	r-motion-SS-375:undo	NOT RUN		No completed probe: control not exposed at time of action / runner timeout; retained.
+SS	375	narrow-SS:interrupt	NOT RUN		3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SS	375	narrow-SS:rapid-flip	NOT RUN		3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SS	375	narrow-SS:undo	NOT RUN		No completed probe: control not exposed at time of action / runner timeout; retained.
+SS	375	narrow-final-SS:interrupt	NOT RUN	359.4	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=False
+SS	375	narrow-final-SS:undo	PASS		3 starts/3 plies; undo leaves 2 plies; reload starts=0, next=0; verified interval=False
+SS	375	narrow-final-SS:rapid-flip	PASS	76.9	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+SS	375	narrow-confirm-SS:interrupt	PASS	61.9	3 starts/3 plies; reload-next leaves 4 plies; reload starts=0, next=1; verified interval=True
+SS	375	q-rapid-separated	PASS		DOM scheduled second move; gap 21ms; 3 starts/3 plies; no stale restored move
+SS	375	q-horrorfic-parts	PASS		full Horrorfic loadout: 3 starts/3; [{'fxDetail': ['move', 'capture']}]; QAM2; read stable after reload
+SS	375	q-explicit-skin	PASS		explicit Minimalist background/pieces/board/frame; cancelled drag 0 move/trail, quiet mouse drop 1 wake; same packaged Width

@@ -1,0 +1,32 @@
+run	tree	method	outcome	notes
+package-build	b	tsc + vite build, mock URL only	PASS	Exit 0; artifact digest in bundles.tsv
+package-build	F	tsc + vite build, mock URL only	PASS	Exit 0; artifact digest in bundles.tsv
+package-build	FW	tsc + vite build, mock URL only	PASS	Exit 0; artifact digest in bundles.tsv
+package-build	SLIDE	tsc + vite build, mock URL only	PASS	Exit 0; artifact digest in bundles.tsv
+package-build	SS	tsc + vite build, mock URL only	PASS	Exit 0; artifact digest in bundles.tsv
+package-build	RP	tsc + vite build, mock URL only	PASS	Exit 0; artifact digest in bundles.tsv
+unit-motion	b	Vitest	28 passed (28)	actually discovered tests; VFX includes authored ≥24 fps, not device performance
+vfx	b	Vitest	70 passed (70)	actually discovered tests; VFX includes authored ≥24 fps, not device performance
+unit-motion	SLIDE	Vitest	28 passed (28)	actually discovered tests; VFX includes authored ≥24 fps, not device performance
+vfx	SLIDE	Vitest	70 passed (70)	actually discovered tests; VFX includes authored ≥24 fps, not device performance
+unit-motion	SS	Vitest	29 passed (29)	actually discovered tests; VFX includes authored ≥24 fps, not device performance
+vfx	SS	Vitest	71 passed (71)	actually discovered tests; VFX includes authored ≥24 fps, not device performance
+unchanged scoped fixtures	F	Vitest/JSDOM	28 passed (28)	SDK/JSDOM; no real permissions
+scoped + quota fixtures	FW	Vitest/JSDOM	29 passed (29)	SDK/JSDOM
+first red regressions	FW	Vitest/JSDOM	3 failed (3)	first three regression expectations failed; not final 5-test fixture
+initial proposal	RP developmental	Vitest/JSDOM	3 failed | 29 passed (32)	2 obsolete mount contracts + one failed legacy error/saved status contract, retained
+intermediate full suite	RP developmental	Vitest/JSDOM	3 failed | 1111 passed (1114)	3 failures during development; not a sealed-tree result
+final red	FW+new test only	Vitest/JSDOM	5 failed (5)	five identical final tests; original API has no explicit phase. Browser red corroborates baseline
+final green	RP	Vitest/JSDOM	5 passed (5)	same five tests on exact sealed runtime
+final regression focus	RP	Vitest/JSDOM	2 failed | 15 passed (17)	2 unchanged old mounts demand Synced before ACK
+final full Web	RP	Vitest/JSDOM	2 failed | 1112 passed (1114)	117 files; both misses initial Synced without evidence; no skip/timeout edits
+source	F	Chromium + synthetic API	7 failed/1 passed	8 same-owner strict zero-write assertion
+seal-r-source-proposal	RP	Chromium + synthetic API	2 failed/6 passed	8 cases; two residual FAIL = old tab writes
+states-F	F	Chromium + synthetic API	5 failed/2 passed	initial label check in VI, browser used EN; corrected below
+states-FW	FW	Chromium + synthetic API	4 failed/3 passed	same initial mismatch
+labels-F	F	Chromium + synthetic API	1 failed	strict visible EN/VI label, empty/idle mislabel confirmed
+labels-FW	FW	Chromium + synthetic API	1 failed	strict visible EN/VI label, empty/idle mislabel confirmed
+seal-r-states	RP	Chromium + synthetic API	7 passed	HTTP 400, separate from real response drop
+drop-F	F	Chromium + synthetic API	1 failed	one simulated commit then abort; 8.5 s
+drop-FW	FW	Chromium + synthetic API	1 failed	one simulated commit then abort; 8.5 s
+drop-RP	RP	Chromium + synthetic API	1 passed	one simulated commit then abort; 8.5 s

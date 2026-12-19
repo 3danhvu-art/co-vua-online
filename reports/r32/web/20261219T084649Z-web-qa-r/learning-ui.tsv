@@ -1,0 +1,47 @@
+candidate	case	method	status	observation
+F	source:old-empty	Chromium/CDP+local interceptions	FAIL	same owner; 2 POST; 0 forwarded; targets read-base@mount-readonly, edit-F@return-and-reconnect
+F	source:old-existing	Chromium/CDP+local interceptions	PASS	same owner; 0 POST; 0 forwarded; targets none
+F	source:none-empty	Chromium/CDP+local interceptions	FAIL	same owner; 1 POST; 0 forwarded; targets edit-F@return-and-reconnect
+F	source:none-existing	Chromium/CDP+local interceptions	FAIL	same owner; 1 POST; 0 forwarded; targets edit-F@return-and-reconnect
+F	source:twoF-empty	Chromium/CDP+local interceptions	FAIL	same owner; 1 POST; 0 forwarded; targets edit-F@return-and-reconnect
+F	source:twoF-existing	Chromium/CDP+local interceptions	FAIL	same owner; 1 POST; 0 forwarded; targets edit-F@return-and-reconnect
+F	source:reverse-empty	Chromium/CDP+local interceptions	FAIL	same owner; 2 POST; 0 forwarded; targets read-base@mount-readonly, edit-F@return-and-reconnect
+F	source:reverse-existing	Chromium/CDP+local interceptions	FAIL	same owner; 1 POST; 0 forwarded; targets edit-F@return-and-reconnect
+RP	source:old-empty	Chromium/CDP+local interceptions	FAIL	same owner; 1 POST; 0 forwarded; targets read-base@mount-readonly
+RP	source:old-existing	Chromium/CDP+local interceptions	PASS	same owner; 0 POST; 0 forwarded; targets none
+RP	source:none-empty	Chromium/CDP+local interceptions	PASS	same owner; 0 POST; 0 forwarded; targets none
+RP	source:none-existing	Chromium/CDP+local interceptions	PASS	same owner; 0 POST; 0 forwarded; targets none
+RP	source:twoF-empty	Chromium/CDP+local interceptions	PASS	same owner; 0 POST; 0 forwarded; targets none
+RP	source:twoF-existing	Chromium/CDP+local interceptions	PASS	same owner; 0 POST; 0 forwarded; targets none
+RP	source:reverse-empty	Chromium/CDP+local interceptions	FAIL	same owner; 1 POST; 0 forwarded; targets read-base@mount-readonly
+RP	source:reverse-existing	Chromium/CDP+local interceptions	PASS	same owner; 0 POST; 0 forwarded; targets none
+F	status:empty	Chromium+local fixture	FAIL	idle > idle; course + puzzle, no positive server proof; attempted POST=0
+F	status:cloud-quota	Chromium+local fixture	FAIL	idle > idle; own known mock row rehydratable; cloud data not cached; attempted POST=0
+F	status:offline	Chromium+local fixture	FAIL	idle > saving > saving > idle; lesson remains after reload; mock service still unavailable; attempted POST=0
+F	status:offline-quota	Chromium+local fixture	FAIL	idle > saving > saving > idle; 1 progress in RAM -> 0 on reload; warning is not recovery; attempted POST=0
+F	status:ack	Chromium+local fixture	FAIL	idle > saving > saving > saved; authorized same-owner mocked ACK; attempted POST=1
+F	status:lost	Chromium+local fixture	FAIL	idle > saving > saving > error; explicit mock HTTP 400, not a lost response; attempted POST=1
+F	status:guest	Chromium+local fixture	PASS	no badge; guest protected route redirects /login; no remote read/write; attempted POST=0
+F	status:drop-ack	Chromium+local fixture	FAIL	idle > saving > saving > error; one authorized simulated commit; response dropped; no forwarded traffic; observed repeatedly for 8.5s; attempted POST=1
+FW	status:empty	Chromium+local fixture	FAIL	idle > idle; course + puzzle, no positive server proof; attempted POST=0
+FW	status:cloud-quota	Chromium+local fixture	FAIL	memory-only > memory-only; own known mock row rehydratable; cloud data not cached; attempted POST=0
+FW	status:offline	Chromium+local fixture	FAIL	idle > saving > saving > idle; lesson remains after reload; mock service still unavailable; attempted POST=0
+FW	status:offline-quota	Chromium+local fixture	PASS	memory-only > memory-only > memory-only > idle; 1 progress in RAM -> 0 on reload; warning is not recovery; attempted POST=0
+FW	status:ack	Chromium+local fixture	FAIL	idle > saving > saving > saved; authorized same-owner mocked ACK; attempted POST=1
+FW	status:lost	Chromium+local fixture	FAIL	idle > saving > saving > error; explicit mock HTTP 400, not a lost response; attempted POST=1
+FW	status:guest	Chromium+local fixture	PASS	no badge; guest protected route redirects /login; no remote read/write; attempted POST=0
+FW	status:drop-ack	Chromium+local fixture	FAIL	idle > saving > saving > error; one authorized simulated commit; response dropped; no forwarded traffic; observed repeatedly for 8.5s; attempted POST=1
+RP	status:empty	Chromium+local fixture	PASS	idle > idle; course + puzzle, no positive server proof; attempted POST=0
+RP	status:cloud-quota	Chromium+local fixture	PASS	cloud-read > cloud-read; own known mock row rehydratable; cloud data not cached; attempted POST=0
+RP	status:offline	Chromium+local fixture	PASS	idle > pending > pending > pending; lesson remains after reload; mock service still unavailable; attempted POST=0
+RP	status:offline-quota	Chromium+local fixture	PASS	idle > memory-only > memory-only > idle; 1 progress in RAM -> 0 on reload; warning is not recovery; attempted POST=0
+RP	status:ack	Chromium+local fixture	PASS	idle > pending > sending > saved; authorized same-owner mocked ACK; attempted POST=1
+RP	status:lost	Chromium+local fixture	PASS	idle > pending > sending > unknown; explicit mock HTTP 400, not a lost response; attempted POST=1
+RP	status:guest	Chromium+local fixture	PASS	no badge; guest protected route redirects /login; no remote read/write; attempted POST=0
+RP	status:drop-ack	Chromium+local fixture	PASS	idle > pending > sending > unknown; one authorized simulated commit; response dropped; no forwarded traffic; observed repeatedly for 8.5s; attempted POST=1
+F/FW/RP	project + owner identity isolation	JSDOM/mock	PASS	Scoped fixtures: A→guest→B→A, distinct projects, read surfaces, cancel delayed jobs, stale read; an ordinary own edit can save; not a service ACL proof.
+RP	late own authorized ACK after switching view	JSDOM/mock	PASS	Scope A dismissed, B not marked saved; mock client was called once for original accepted edit.
+RP	unowned legacy progress	static + owned fixture tests	PASS	No migration/import/reassign/delete; own v2 namespace only.
+RP	actual remote rejection/rollback reader	real service / cross-version deployment	BLOCKED	Not executed or established by Web mocks.
+RP	manual dedicated resend/conflict UI	proposal design	NOT RUN	No dedicated send/reconciliation action in this proposal; do not replay unknown operations.
+RP	>1000 IDs per list	static serializer review / boundary fixture	NOT RUN	MAX_SYNC_IDS=1000; ACK of projected row is not proof of full long local history. No oversized fixture in this run.

@@ -1,0 +1,4223 @@
+[
+  {
+    "attempt": "r-motion-b-1280",
+    "tree": "b",
+    "mode": "interrupt",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1036.3,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1052.1,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1077.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1090.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1253.3,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1837,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2002.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2302.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2469.3,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2636.2,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2802.9,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3091.9,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3252.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 15.8,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        843,
+        "h6"
+      ],
+      [
+        1278,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-b-1280",
+    "tree": "b",
+    "mode": "pre-rotate",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "flip-click",
+        "ms": 770.6,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 0,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1045.9,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1209,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1475.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1642.3,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1809.6,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1982.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2258.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2425.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2625.8,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2792.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3075.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3242.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": -275.3,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        914,
+        "h6"
+      ],
+      [
+        1349,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-b-1280",
+    "tree": "b",
+    "mode": "reduce",
+    "width": "1280",
+    "events": [],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-b-1280",
+    "tree": "b",
+    "mode": "undo",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 743.9,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 906.9,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1207.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1373.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1643.3,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1826.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2141.6,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2312.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2623.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2793,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3024.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3190.8,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "undo",
+    "num": 2,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-b-1280",
+    "tree": "b",
+    "mode": "rapid-flip",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1374.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1391.2,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1401,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1416.7,
+        "square": null,
+        "piece": null,
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1457,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1623.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1827.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1990.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2240.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2410.6,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2755.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2891.6,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3942.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 4107.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 4373.7,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 4539.9,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 16.4,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        967,
+        "h6"
+      ],
+      [
+        1452,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "q-rapid-separated",
+    "tree": "b",
+    "width": "1280",
+    "obs": [
+      {
+        "events": [
+          {
+            "tag": "wcb-slide",
+            "ms": 837,
+            "destination": "e4",
+            "piece": "e4, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 1
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 924,
+            "destination": "d5",
+            "piece": "d5, Tốt đen",
+            "firstSquare": "a8",
+            "plies": 2
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 1871,
+            "destination": "d5",
+            "piece": "d5, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 3
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 2339,
+            "destination": "d5",
+            "piece": "d5, Tốt trắng",
+            "firstSquare": "h1",
+            "plies": 3
+          }
+        ],
+        "requested": 837.2000000001863,
+        "gap": 33
+      }
+    ]
+  },
+  {
+    "attempt": "q-horrorfic-parts",
+    "tree": "b",
+    "width": "1280",
+    "obs": [
+      {
+        "variant": "horrorfic-chess",
+        "slides": 6,
+        "plies": 3,
+        "reload": "no stale move"
+      }
+    ]
+  },
+  {
+    "attempt": "q-explicit-skin",
+    "tree": "b",
+    "width": "1280",
+    "obs": [
+      {
+        "pageSkin": "minimalist",
+        "parts": {
+          "background": "minimalist",
+          "pieces": "minimalist",
+          "board": "minimalist",
+          "frame": "minimalist"
+        },
+        "piece": "wcb-piece",
+        "art": "/art/skins/minimalist/pieces/wp.png",
+        "visibleIdle": 32
+      }
+    ]
+  },
+  {
+    "attempt": "r-motion-b-375",
+    "tree": "b",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1288,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1453.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1720,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1886.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2053.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2220.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2503.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2670.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2820.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2987.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3270.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3437.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        787,
+        "h6"
+      ],
+      [
+        1202,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-b-375",
+    "tree": "b",
+    "mode": "pre-rotate",
+    "width": "375",
+    "events": [
+      {
+        "tag": "flip-click",
+        "ms": 1112.7,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 0,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1426.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1592.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2175.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2364.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2641.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2808.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2976.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3141.9,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3425.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3591.9,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": -313.5,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        685,
+        "h6"
+      ],
+      [
+        1135,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-b-375",
+    "tree": "b",
+    "mode": "reduce",
+    "width": "375",
+    "events": [],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-b-375",
+    "tree": "b",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 731.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 898.1,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1426.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1601.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1731.5,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1898,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2181.5,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2348.3,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2498.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2665.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2949.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3115,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        867,
+        "h6"
+      ],
+      [
+        1300,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-b",
+    "tree": "b",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 963.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1127.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1410.9,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1577.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1711.5,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1877.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2180.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2344.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2495,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2661.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3013.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        776,
+        "h6"
+      ],
+      [
+        1228,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-b",
+    "tree": "b",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1343.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1510.1,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1775.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1941.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2158.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2324.3,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2625.3,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2798.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2974.7,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3141.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3424.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3590.9,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        694,
+        "h6"
+      ],
+      [
+        1177,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-final-b",
+    "tree": "b",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1027.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1073.8,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1084.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1110.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1277.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1777.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1944,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2227.1,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2393.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2527.2,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2696.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3096,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 46,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        600,
+        "h6"
+      ],
+      [
+        1033,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-final-b",
+    "tree": "b",
+    "mode": "undo",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 507.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 673.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 940,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1106.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1240,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1406.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1689.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1858,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2156.7,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2323.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2606.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2773.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "undo",
+    "num": 2,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "narrow-final-b",
+    "tree": "b",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1579.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1709.9,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1749.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1786.1,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1800.2,
+        "square": null,
+        "piece": null,
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1882,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1913.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1998.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2047,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2213.3,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2531.1,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2696.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2984.3,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3147.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "a8",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3517.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3679.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3965.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 4129.7,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "h1",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 130.2,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        805,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "q-rapid-separated",
+    "tree": "b",
+    "width": "375",
+    "obs": [
+      {
+        "events": [
+          {
+            "tag": "wcb-slide",
+            "ms": 538,
+            "destination": "e4",
+            "piece": "e4, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 1
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 587,
+            "destination": "d5",
+            "piece": "d5, Tốt đen",
+            "firstSquare": "a8",
+            "plies": 2
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 1537,
+            "destination": "d5",
+            "piece": "d5, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 3
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 2165,
+            "destination": "d5",
+            "piece": "d5, Tốt trắng",
+            "firstSquare": "h1",
+            "plies": 3
+          }
+        ],
+        "requested": 537.8999999994412,
+        "gap": 20
+      }
+    ]
+  },
+  {
+    "attempt": "q-horrorfic-parts",
+    "tree": "b",
+    "width": "375",
+    "obs": [
+      {
+        "variant": "horrorfic-chess",
+        "slides": 6,
+        "plies": 3,
+        "reload": "no stale move"
+      }
+    ]
+  },
+  {
+    "attempt": "q-explicit-skin",
+    "tree": "b",
+    "width": "375",
+    "obs": [
+      {
+        "pageSkin": "minimalist",
+        "parts": {
+          "background": "minimalist",
+          "pieces": "minimalist",
+          "board": "minimalist",
+          "frame": "minimalist"
+        },
+        "piece": "wcb-piece",
+        "art": "/art/skins/minimalist/pieces/wp.png",
+        "visibleIdle": 32
+      }
+    ]
+  },
+  {
+    "attempt": "r-motion-SLIDE-1280",
+    "tree": "SLIDE",
+    "mode": "interrupt",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1177.3,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1196.1,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1210,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1244.1,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1413.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1959.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2127.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2746.8,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2909.7,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 18.8,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        840,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-SLIDE-1280",
+    "tree": "SLIDE",
+    "mode": "pre-rotate",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "flip-click",
+        "ms": 809.7,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 0,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1010.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1177,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1760,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1926.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2545.9,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2712,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": -200.7,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        874,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-SLIDE-1280",
+    "tree": "SLIDE",
+    "mode": "reduce",
+    "width": "1280",
+    "events": [],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-SLIDE-1280",
+    "tree": "SLIDE",
+    "mode": "undo",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1498.3,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1666.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2277.6,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2445.1,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3160,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3347,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "undo",
+    "num": 2,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-SLIDE-1280",
+    "tree": "SLIDE",
+    "mode": "rapid-flip",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 707.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 724.1,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 742.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 770.5,
+        "square": null,
+        "piece": null,
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1193.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1194.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1594.5,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1760.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2624.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2777,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 16.4,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        1160,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "q-rapid-separated",
+    "tree": "SLIDE",
+    "width": "1280",
+    "obs": [
+      {
+        "events": [
+          {
+            "tag": "wcb-slide",
+            "ms": 914,
+            "destination": "e4",
+            "piece": "e4, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 1
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 980,
+            "destination": "d5",
+            "piece": "d5, Tốt đen",
+            "firstSquare": "a8",
+            "plies": 2
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 2064,
+            "destination": "d5",
+            "piece": "d5, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 3
+          }
+        ],
+        "requested": 914.0999999996275,
+        "gap": 24
+      }
+    ]
+  },
+  {
+    "attempt": "q-horrorfic-parts",
+    "tree": "SLIDE",
+    "width": "1280",
+    "obs": [
+      {
+        "variant": "horrorfic-chess",
+        "slides": 3,
+        "plies": 3,
+        "reload": "no stale move"
+      }
+    ]
+  },
+  {
+    "attempt": "q-explicit-skin",
+    "tree": "SLIDE",
+    "width": "1280",
+    "obs": [
+      {
+        "pageSkin": "minimalist",
+        "parts": {
+          "background": "minimalist",
+          "pieces": "minimalist",
+          "board": "minimalist",
+          "frame": "minimalist"
+        },
+        "piece": "wcb-piece",
+        "art": "/art/skins/minimalist/pieces/wp.png",
+        "visibleIdle": 32
+      }
+    ]
+  },
+  {
+    "attempt": "r-motion-SLIDE-375",
+    "tree": "SLIDE",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1115.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1284.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1920.6,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2424.6,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2783.7,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2951.9,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        1436,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-SLIDE-375",
+    "tree": "SLIDE",
+    "mode": "pre-rotate",
+    "width": "375",
+    "events": [
+      {
+        "tag": "flip-click",
+        "ms": 1640.2,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 0,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1921.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2087.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2771.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2937,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3605.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3770.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": -281.3,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        722,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-SLIDE-375",
+    "tree": "SLIDE",
+    "mode": "reduce",
+    "width": "375",
+    "events": [],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-SLIDE-375",
+    "tree": "SLIDE",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1645.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1813.1,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2493.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2659.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3275.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3442.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        574,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-SLIDE",
+    "tree": "SLIDE",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 967,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1090,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1635,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1801.6,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2401.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2568.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        881,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-SLIDE",
+    "tree": "SLIDE",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1328.3,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1492.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2242.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2408.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3091.8,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3259.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        737,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-final-SLIDE",
+    "tree": "SLIDE",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 707.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 763.7,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 804.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1073.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1095,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1456.3,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1623.1,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2206.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2373.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 56.1,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        761,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-final-SLIDE",
+    "tree": "SLIDE",
+    "mode": "undo",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1038.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1206,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1737.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1904.5,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2504.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2671.2,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "undo",
+    "num": 2,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "narrow-final-SLIDE",
+    "tree": "SLIDE",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 544,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 632.9,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 650.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 672.3,
+        "square": null,
+        "piece": null,
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 710.1,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 876.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1908.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2075,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2876,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3047.2,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 88.9,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        1542,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "q-rapid-separated",
+    "tree": "SLIDE",
+    "width": "375",
+    "obs": [
+      {
+        "events": [
+          {
+            "tag": "wcb-slide",
+            "ms": 1556,
+            "destination": "e4",
+            "piece": "e4, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 1
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 1621,
+            "destination": "d5",
+            "piece": "d5, Tốt đen",
+            "firstSquare": "a8",
+            "plies": 2
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 2588,
+            "destination": "d5",
+            "piece": "d5, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 3
+          }
+        ],
+        "requested": 1555.5999999996275,
+        "gap": 29
+      }
+    ]
+  },
+  {
+    "attempt": "q-horrorfic-parts",
+    "tree": "SLIDE",
+    "width": "375",
+    "obs": [
+      {
+        "variant": "horrorfic-chess",
+        "slides": 3,
+        "plies": 3,
+        "reload": "no stale move"
+      }
+    ]
+  },
+  {
+    "attempt": "q-explicit-skin",
+    "tree": "SLIDE",
+    "width": "375",
+    "obs": [
+      {
+        "pageSkin": "minimalist",
+        "parts": {
+          "background": "minimalist",
+          "pieces": "minimalist",
+          "board": "minimalist",
+          "frame": "minimalist"
+        },
+        "piece": "wcb-piece",
+        "art": "/art/skins/minimalist/pieces/wp.png",
+        "visibleIdle": 32
+      }
+    ]
+  },
+  {
+    "attempt": "r-motion-SS-1280",
+    "tree": "SS",
+    "mode": "interrupt",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1101.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1110.9,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1120.6,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1883.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2050.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2717.2,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2883.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 9.7,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        765,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-SS-1280",
+    "tree": "SS",
+    "mode": "pre-rotate",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "flip-click",
+        "ms": 648.5,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 0,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1189.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1349.9,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1992.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2145.3,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2778.2,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2946.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": -541.2,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        638,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-SS-1280",
+    "tree": "SS",
+    "mode": "reduce",
+    "width": "1280",
+    "events": [],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-SS-1280",
+    "tree": "SS",
+    "mode": "undo",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 665.8,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 830.9,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1531.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1697.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2703.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2865.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "undo",
+    "num": 2,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-SS-1280",
+    "tree": "SS",
+    "mode": "rapid-flip",
+    "width": "1280",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1260.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1272.3,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1286.9,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1298.6,
+        "square": null,
+        "piece": null,
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2082,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2247.5,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3071.2,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3228.8,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 11.6,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        1596,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "q-rapid-separated",
+    "tree": "SS",
+    "width": "1280",
+    "obs": [
+      {
+        "events": [
+          {
+            "tag": "wcb-slide",
+            "ms": 859,
+            "destination": "e4",
+            "piece": "e4, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 1
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 943,
+            "destination": "d5",
+            "piece": "d5, Tốt đen",
+            "firstSquare": "a8",
+            "plies": 2
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 1959,
+            "destination": "d5",
+            "piece": "d5, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 3
+          }
+        ],
+        "requested": 859.4000000003725,
+        "gap": 27
+      }
+    ]
+  },
+  {
+    "attempt": "q-horrorfic-parts",
+    "tree": "SS",
+    "width": "1280",
+    "obs": [
+      {
+        "variant": "horrorfic-chess",
+        "slides": 3,
+        "plies": 3,
+        "reload": "no stale move"
+      }
+    ]
+  },
+  {
+    "attempt": "q-explicit-skin",
+    "tree": "SS",
+    "width": "1280",
+    "obs": [
+      {
+        "pageSkin": "minimalist",
+        "parts": {
+          "background": "minimalist",
+          "pieces": "minimalist",
+          "board": "minimalist",
+          "frame": "minimalist"
+        },
+        "piece": "wcb-piece",
+        "art": "/art/skins/minimalist/pieces/wp.png",
+        "visibleIdle": 32
+      }
+    ]
+  },
+  {
+    "attempt": "r-motion-SS-375",
+    "tree": "SS",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1153,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1321,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2374.5,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2538.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3249.4,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3418.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        1247,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-SS-375",
+    "tree": "SS",
+    "mode": "pre-rotate",
+    "width": "375",
+    "events": [
+      {
+        "tag": "flip-click",
+        "ms": 829.7,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 0,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1142,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1306.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2005.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2174.8,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2806.2,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2975.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": -312.3,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        941,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "r-motion-SS-375",
+    "tree": "SS",
+    "mode": "reduce",
+    "width": "375",
+    "events": [],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "r-motion-SS-375",
+    "tree": "SS",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1257,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1425.4,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2122.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2289.1,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2872.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3039.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        764,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-SS",
+    "tree": "SS",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1016.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1183.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1732.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1899.1,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2516.5,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2682.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        782,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-SS",
+    "tree": "SS",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1391.2,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1556.9,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2174.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2340.9,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3006.7,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3173.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        640,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-final-SS",
+    "tree": "SS",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 679.1,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 991.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1038.5,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1445.5,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1612.2,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2179.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2345.7,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 359.4,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        826,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-final-SS",
+    "tree": "SS",
+    "mode": "undo",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 837.5,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1003.3,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1553,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1719.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2519.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2686.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": null,
+    "qualified": false,
+    "expected": "d5, Tốt trắng",
+    "restore": "undo",
+    "num": 2,
+    "post": [],
+    "next": []
+  },
+  {
+    "attempt": "narrow-final-SS",
+    "tree": "SS",
+    "mode": "rapid-flip",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1098.1,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1175,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1183.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1201.5,
+        "square": null,
+        "piece": null,
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2025.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2190.7,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 3107,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 3274.1,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 76.9,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        881,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "narrow-confirm-SS",
+    "tree": "SS",
+    "mode": "interrupt",
+    "width": "375",
+    "events": [
+      {
+        "tag": "animationstart",
+        "ms": 1014.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "flip-click",
+        "ms": 1076.6,
+        "square": null,
+        "piece": null,
+        "first": "a8",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationcancel",
+        "ms": 1092.7,
+        "square": "e4",
+        "piece": "e4, Tốt trắng",
+        "first": "h1",
+        "plies": 1,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 1797.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 1969.4,
+        "square": "d5",
+        "piece": "d5, Tốt đen",
+        "first": "h1",
+        "plies": 2,
+        "trusted": true
+      },
+      {
+        "tag": "animationstart",
+        "ms": 2580.6,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      },
+      {
+        "tag": "animationend",
+        "ms": 2748.3,
+        "square": "d5",
+        "piece": "d5, Tốt trắng",
+        "first": "a8",
+        "plies": 3,
+        "trusted": true
+      }
+    ],
+    "delta": 61.9,
+    "qualified": true,
+    "expected": "d5, Tốt trắng",
+    "restore": "reload-next",
+    "num": 4,
+    "post": [],
+    "next": [
+      [
+        648,
+        "h6"
+      ]
+    ]
+  },
+  {
+    "attempt": "q-rapid-separated",
+    "tree": "SS",
+    "width": "375",
+    "obs": [
+      {
+        "events": [
+          {
+            "tag": "wcb-slide",
+            "ms": 916,
+            "destination": "e4",
+            "piece": "e4, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 1
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 965,
+            "destination": "d5",
+            "piece": "d5, Tốt đen",
+            "firstSquare": "a8",
+            "plies": 2
+          },
+          {
+            "tag": "wcb-slide",
+            "ms": 1932,
+            "destination": "d5",
+            "piece": "d5, Tốt trắng",
+            "firstSquare": "a8",
+            "plies": 3
+          }
+        ],
+        "requested": 915.7999999998137,
+        "gap": 21
+      }
+    ]
+  },
+  {
+    "attempt": "q-horrorfic-parts",
+    "tree": "SS",
+    "width": "375",
+    "obs": [
+      {
+        "variant": "horrorfic-chess",
+        "slides": 3,
+        "plies": 3,
+        "reload": "no stale move"
+      }
+    ]
+  },
+  {
+    "attempt": "q-explicit-skin",
+    "tree": "SS",
+    "width": "375",
+    "obs": [
+      {
+        "pageSkin": "minimalist",
+        "parts": {
+          "background": "minimalist",
+          "pieces": "minimalist",
+          "board": "minimalist",
+          "frame": "minimalist"
+        },
+        "piece": "wcb-piece",
+        "art": "/art/skins/minimalist/pieces/wp.png",
+        "visibleIdle": 32
+      }
+    ]
+  }
+]
