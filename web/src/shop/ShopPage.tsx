@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { asAvatar, asFrame, isShopAvatar, isShopFrame, saveLook, SHOP_AVATAR_SKIN, SHOP_FRAME_SKIN, shopFrameAvatar, type AvatarId, type FrameId } from '../app/profileLook';
+import { avatarSrc, type AvatarId, type FrameId, saveLook, SHOP_AVATAR_SKIN, SHOP_FRAME_SKIN } from '../app/profileLook';
 import type { MessageKey } from '../i18n/messages/vi';
 import { useLocale } from '../i18n/LocaleProvider';
 import { PixelDialog, ProfileAvatar } from '../ui/components';
@@ -169,23 +169,17 @@ function PartArt({ skin, part }: { skin: SkinDef; part: SkinPart }) {
   return <span className="wcsv-art wcsv-art-bg" data-skin={skin.id} data-theme={theme} aria-hidden />;
 }
 
-function ItemArt({ item, size = 48 }: { item: Pick<Single, 'kind' | 'skinId' | 'part' | 'value'>; size?: number }) {
+function ItemArt({ item }: { item: Pick<Single, 'kind' | 'skinId' | 'part' | 'value'> }) {
   if (item.kind === 'skin_part' && item.skinId && item.part) return <PartArt skin={getSkin(item.skinId)} part={item.part} />;
-  if (item.kind === 'avatar' || item.kind === 'avatar_frame') {
-    const frame = item.kind === 'avatar_frame' ? asFrame(item.value) : 'none';
-    const avatar = item.kind === 'avatar' ? asAvatar(item.value) : shopFrameAvatar(frame);
-    return (
-      <span className="wcsv-art wcsv-art-avatar" aria-hidden>
-        <ProfileAvatar name="?" avatar={avatar} frame={frame} size={size} animatedArtwork />
-      </span>
-    );
+  if (item.kind === 'avatar') {
+    const src = avatarSrc(item.value as AvatarId);
+    return <span className="wcsv-art wcsv-art-avatar" aria-hidden>{src && <img src={src} alt="" width={48} height={48} />}</span>;
+  }
+  if (item.kind === 'avatar_frame') {
+    return <span className="wcsv-art wcsv-art-avatar" aria-hidden><ProfileAvatar name="?" avatar="king" frame={item.value as FrameId} size={44} /></span>;
   }
   if (item.kind === 'wallpaper') return <span className="wcsv-art wcsv-art-wallpaper" data-tile={item.value} aria-hidden />;
   return <span className="wcsv-art wcsv-art-chest" data-chest={item.value} aria-hidden />;
-}
-
-function hasDedicatedCosmeticArt({ kind, value }: Pick<Single, 'kind' | 'value'>) {
-  return (kind === 'avatar' && isShopAvatar(value)) || (kind === 'avatar_frame' && isShopFrame(value));
 }
 
 /** Giờ hiện tại, đổi mỗi giây cho đồng hồ đếm ngược. */
@@ -268,7 +262,7 @@ function BundleCard({ bundle, discount, balance, busy, onBuy, onTry }: {
               <ul aria-label={t('shopv2.extras')}>
                 {bundle.extras.map((extra) => (
                   <li key={extra.id} data-owned={extra.owned || undefined}>
-                    <ItemArt item={{ kind: extra.kind, skinId: bundle.skinId, part: null, value: extra.value }} size={24} />
+                    <ItemArt item={{ kind: extra.kind, skinId: bundle.skinId, part: null, value: extra.value }} />
                     <span>{t(KIND_NAMES[extra.kind])}</span>
                   </li>
                 ))}
@@ -299,7 +293,7 @@ function SingleCard({ item, balance, busy, onBuy }: { item: Single; balance: num
       <article className="wcsv-item" aria-label={name} data-rarity={item.rarity} data-owned={item.owned || undefined}>
         <div className="wcsv-item-art">
           <ItemArt item={item} />
-          {item.placeholder && !hasDedicatedCosmeticArt(item) && <span className="wcsv-placeholder">{t('shopv2.placeholderArt')}</span>}
+          {item.placeholder && <span className="wcsv-placeholder">{t('shopv2.placeholderArt')}</span>}
         </div>
         <div className="wcsv-item-copy">
           <div className="wcsv-item-meta">

@@ -1,9 +1,8 @@
 import { LanguagePicker, useLocale } from '../i18n/LocaleProvider';
 /** Shared WeirdChess chrome: icons, avatar, top bar, theme toggle. */
-import { type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router';
-import { avatarSrc, type AvatarId, type FrameId, isShopAvatar, isShopFrame, shopAvatarSources, shopFrameSources } from '../app/profileLook';
-import { MotionPreferenceContext } from '../app/settings';
+import { avatarSrc, type AvatarId, type FrameId, isShopFrame } from '../app/profileLook';
 import type { Theme } from './theme';
 import { useSkin } from './SkinProvider';
 
@@ -59,53 +58,20 @@ export function PixelAvatar({ name, size = 56, tone = 'var(--accent)' }: { name:
   );
 }
 
-/** Keep cosmetics layered; broken animation falls back to still art and then the old look. */
-export function ProfileAvatar({ name, avatar = 'auto', frame = 'none', size = 56, animatedArtwork = false }: {
-  name: string; avatar?: AvatarId; frame?: FrameId; size?: number; animatedArtwork?: boolean;
+/**
+ * Avatar người chơi đã chọn trong Cài đặt, kèm khung. 'auto' giữ hoạ tiết sinh từ tên.
+ * Khung vẽ bằng CSS (`.wc-frame[data-frame]`), màu lấy từ token --frame-*.
+ */
+export function ProfileAvatar({ name, avatar = 'auto', frame = 'none', size = 56 }: {
+  name: string; avatar?: AvatarId; frame?: FrameId; size?: number;
 }) {
   const { t } = useLocale();
-  const motion = useContext(MotionPreferenceContext);
-  const animate = animatedArtwork && motion === 'full';
-  const [failures, setFailures] = useState<ReadonlySet<string>>(() => new Set());
-  const fail = (src: string) => setFailures((previous) => previous.has(src) ? previous : new Set([...previous, src]));
-  const shopAvatar = isShopAvatar(avatar);
-  const shopFrame = isShopFrame(frame);
-  const baseAvatar = avatarSrc(avatar);
-  const preferredAvatar = shopAvatar
-    ? shopAvatarSources(avatar, animate).find((src) => !failures.has(src))
-    : (baseAvatar && !failures.has(baseAvatar) ? baseAvatar : undefined);
-  const frameArt = shopFrame ? shopFrameSources(frame, animate).find((src) => !failures.has(src)) : undefined;
-
   return (
-    <span
-      className="wc-frame"
-      data-frame={frame}
-      data-shop-frame={shopFrame || undefined}
-      data-art-frame={frameArt ? true : undefined}
-    >
-      {preferredAvatar ? (
-        <img
-          key={preferredAvatar}
-          className="wc-avatar wc-avatar-piece"
-          data-art-avatar={preferredAvatar === baseAvatar ? undefined : avatar}
-          src={preferredAvatar}
-          onError={() => fail(preferredAvatar)}
-          width={size}
-          height={size}
-          alt={t('avatarFor0', name)}
-        />
-      ) : <PixelAvatar name={name} size={size} />}
-      {frameArt && (
-        <img
-          key={frameArt}
-          className="wc-avatar-art-frame"
-          src={frameArt}
-          width={size}
-          height={size}
-          onError={() => fail(frameArt)}
-          alt=""
-          aria-hidden
-        />
+    <span className="wc-frame" data-frame={frame} data-shop-frame={isShopFrame(frame) || undefined}>
+      {avatar === 'auto' ? (
+        <PixelAvatar name={name} size={size} />
+      ) : (
+        <img className="wc-avatar wc-avatar-piece" src={avatarSrc(avatar) ?? ''} width={size} height={size} alt={t('avatarFor0', name)} />
       )}
     </span>
   );

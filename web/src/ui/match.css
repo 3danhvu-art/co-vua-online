@@ -264,36 +264,16 @@
   .wc-frame[data-frame='neon']::after { animation: wc-frame-pulse 2.4s ease-in-out infinite; }
 }
 @keyframes wc-frame-pulse { 50% { opacity: 0.95; } }
-/* Khung bàn cờ thu nhỏ vẫn là dự phòng nếu file khung avatar không tải được. */
+/* Khung avatar bán trong shop: khung bàn cờ của skin thu nhỏ (hình tạm, chờ AI art vẽ khung avatar riêng). */
 .wc-frame[data-frame='pet'] { --frame-img: url('/art/skins/pet-board/frame.png'); }
 .wc-frame[data-frame='sakura'] { --frame-img: url('/art/skins/sakura-blossom/frame.png'); }
 .wc-frame[data-frame='crimson'] { --frame-img: url('/art/skins/royal-crimson/frame.png'); }
 .wc-frame[data-frame='horrorfic'] { --frame-img: url('/art/skins/horrorfic-chess/frame.png'); }
 .wc-frame[data-frame='sunmoon'] { --frame-img: url('/art/skins/sun-moon-goddess/frame.png'); }
 .wc-frame[data-frame='minimal'] { --frame-img: url('/art/skins/minimalist/frame.png'); }
-.wc-frame[data-shop-frame]:not([data-art-frame]) .wc-avatar {
+.wc-frame[data-shop-frame] .wc-avatar {
   border: 7px solid transparent;
   border-image: var(--frame-img) 20 / 7px / 0 stretch;
   box-shadow: none;
   image-rendering: pixelated;
 }
-
-/* Lớp khung trong suốt giữ thông số avatar; ảnh chính nằm bên dưới lỗ khung. */
-.wc-frame .wc-avatar[data-art-avatar] { object-fit: cover; image-rendering: auto; }
-.wc-frame[data-art-frame] .wc-avatar-art-frame,
-.wc-frame[data-art-frame] .wc-avatar { grid-area: 1 / 1; }
-.wc-frame[data-art-frame] .wc-avatar-art-frame {
-  display: block;
-  z-index: 1;
-  object-fit: contain;
-  image-rendering: auto;
-  pointer-events: none;
-}
-.wc-frame[data-art-frame] .wc-avatar {
-  place-self: center;
-  width: 80%;
-  height: 80%;
-  border: 0;
-  box-shadow: none;
-}
-.wc-frame[data-art-frame][data-frame='sunmoon'] .wc-avatar { width: 78%; height: 78%; }
