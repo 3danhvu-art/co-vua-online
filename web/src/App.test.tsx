@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MemoryRouter } from 'react-router';
 import { useState } from 'react';
@@ -10,6 +10,10 @@ import { localeStorageKey } from './i18n/locale';
 import type { useOnline } from './online/useOnline';
 
 vi.mock('react-chessboard', () => ({ Chessboard: () => null }));
+
+// jsdom chưa có showModal/close cho <dialog>.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute('open'); };
 
 afterEach(cleanup);
 
@@ -59,7 +63,33 @@ describe('App routes (signed out)', () => {
     expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
   });
 
-  it.each(['/weird', '/coach', '/puzzles', '/courses', '/analysis', '/editor', '/shop'])('%s requires an account', async (path) => {
+  it('/local is the 2 Player hub: Classic plays as a guest, Weird asks for an account', async () => {
+    open('/local');
+    expect(await screen.findByRole('heading', { name: 'Chơi 2 người' })).toBeTruthy();
+    const cards = [...document.querySelectorAll('.wch-hub-card')].map((card) => card.getAttribute('href'));
+    expect(cards).toEqual(['/local/classic', '/login']);
+    expect(screen.getByText('Cần tài khoản')).toBeTruthy();
+    cleanup();
+    open('/local/classic');
+    expect((await screen.findByRole('link', { name: /Về/ })).getAttribute('href')).toBe('/local');
+  });
+
+  it('guest /bot shows the mode tabs; Weird and Coach lead to sign-in', async () => {
+    open('/bot');
+    const tabs = within(await screen.findByRole('navigation', { name: 'Chế độ' }));
+    expect(tabs.getByRole('link', { name: 'Cổ điển' }).getAttribute('aria-current')).toBe('page');
+    expect(tabs.getByRole('link', { name: 'Weird' }).getAttribute('href')).toBe('/login');
+    expect(tabs.getByRole('link', { name: 'Có HLV' }).getAttribute('href')).toBe('/login');
+    expect(screen.getByRole('heading', { name: 'Chơi với bot' })).toBeTruthy();
+  });
+
+  it('/guide renders without login', async () => {
+    open('/guide');
+    expect(await screen.findByRole('heading', { name: 'Hướng dẫn chơi WeirdChess' })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Đăng nhập' })).toBeNull();
+  });
+
+  it.each(['/weird', '/coach', '/local/weird', '/bot?mode=weird', '/bot?mode=coach', '/learn', '/puzzles', '/courses', '/analysis', '/editor', '/shop'])('%s requires an account', async (path) => {
     open(path);
     expect(await screen.findByRole('tab', { name: 'Đăng nhập' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Chơi với tư cách khách' }).getAttribute('href')).toBe('/guest');
@@ -169,16 +199,21 @@ function signedInClient(profile: () => unknown = () => PROFILE, signOutResult: {
       }),
     },
     from: () => query,
+    rpc: vi.fn(async (_fn: string, args: Record<string, unknown>) => ({ data: args.p_name ?? null, error: null })),
   } as unknown as SupabaseClient;
 }
 
 /** useOnline giả: test đổi state qua `set`. */
 function fakeOnline(initial: Partial<FakeState> = {}) {
   let push: (patch: Partial<FakeState>) => void = () => {};
-  const calls = { search: vi.fn(), cancel: vi.fn(), reconnect: vi.fn(), leaveGame: vi.fn() };
+  const calls = {
+    search: vi.fn(), cancel: vi.fn(), reconnect: vi.fn(), leaveGame: vi.fn(),
+    createRoom: vi.fn(), joinRoom: vi.fn(), cancelRoom: vi.fn(),
+  };
   const hook = (() => {
     const [state, setState] = useState<FakeState>({
-      connection: 'online', ready: true, searching: false, game: null, notice: null, rating: null, ...initial,
+      connection: 'online', ready: true, searching: false, searchMode: 'ranked', room: null, roomError: null,
+      game: null, notice: null, rating: null, ...initial,
     });
     push = (patch) => setState((old) => ({ ...old, ...patch }));
     return {
@@ -254,6 +289,38 @@ describe('App routes (signed in)', () => {
   it('an account can open Weird', async () => {
     openSignedIn('/weird');
     expect(await screen.findByRole('button', { name: 'Tiếp: chọn bộ bài' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: '← Về' }).getAttribute('href')).toBe('/local');
+  });
+
+  it('/bot?mode=weird opens the Weird bot setup under the same mode tabs', async () => {
+    openSignedIn('/bot?mode=weird');
+    const tabs = within(await screen.findByRole('navigation', { name: 'Chế độ' }));
+    expect(tabs.getByRole('link', { name: 'Weird' }).getAttribute('aria-current')).toBe('page');
+    expect(tabs.getByRole('link', { name: 'Có HLV' }).getAttribute('href')).toBe('/bot?mode=coach');
+    expect(tabs.getByRole('link', { name: 'Cổ điển' }).getAttribute('href')).toBe('/bot');
+    expect(screen.getByRole('button', { name: 'Tiếp: chọn bộ bài' })).toBeTruthy();
+  });
+
+  it.each([['/weird-bot', 'Weird'], ['/coach', 'Có HLV']])('old path %s opens /bot on that mode', async (path, tab) => {
+    openSignedIn(path);
+    const tabs = within(await screen.findByRole('navigation', { name: 'Chế độ' }));
+    expect(tabs.getByRole('link', { name: tab }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('/coach keeps a custom position', async () => {
+    openSignedIn('/coach?fen=8%2F8%2F8%2F8%2F8%2F8%2F4K3%2F4k3%20w%20-%20-%200%201');
+    const tabs = within(await screen.findByRole('navigation', { name: 'Chế độ' }));
+    expect(tabs.getByRole('link', { name: 'Cổ điển' }).getAttribute('href')).toContain('fen=');
+  });
+
+  it('/learn joins Puzzles and Courses, and both go back to /learn', async () => {
+    openSignedIn('/learn');
+    expect(await screen.findByRole('heading', { name: 'Học' })).toBeTruthy();
+    const cards = [...document.querySelectorAll('.wch-hub-card')].map((card) => card.getAttribute('href'));
+    expect(cards).toEqual(['/puzzles', '/courses']);
+    cleanup();
+    openSignedIn('/puzzles');
+    expect((await screen.findByRole('link', { name: '← Về' })).getAttribute('href')).toBe('/learn');
   });
 
   it('menu has no back link and Weird ranked is coming soon', async () => {
@@ -318,6 +385,17 @@ describe('App routes (signed in)', () => {
   it('shows the replaced message on signed-in pages', async () => {
     openSignedIn('/menu', fakeOnline({ connection: 'replaced' }));
     expect(await screen.findByText(/Bạn đã mở game ở tab hoặc thiết bị khác/)).toBeTruthy();
+  });
+
+  it('sảnh nối tìm trận Casual, mở phòng và link mời vào useOnline', async () => {
+    const online = openSignedIn('/menu?room=K7P2QX');
+    await menuShown();
+    expect(online.calls.joinRoom).toHaveBeenCalledWith('K7P2QX');
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm trận Casual' }));
+    expect(online.calls.search).toHaveBeenCalledWith('casual');
+    online.set({ room: { code: 'AB3K9Q', mode: 'casual', timeControl: { baseMinutes: 10, incrementSeconds: 0 }, color: 'random', style: 'classic' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ phòng' }));
+    expect(online.calls.cancelRoom).toHaveBeenCalled();
   });
 
   it('failed connection offers a retry', async () => {
@@ -422,6 +500,21 @@ describe('App routes (signed in)', () => {
     expect(await screen.findByRole('link', { name: 'Chơi thử, không cần tài khoản' })).toBeTruthy();
   });
 
+  it('settings edits avatar, frame and display name; the lobby card follows', async () => {
+    const client = signedInClient(() => ({ data: { display_name: 'An', rating: 1234, avatar: 'rook', frame: 'silver', name_changed_at: null }, error: null }));
+    openSignedIn('/settings', fakeOnline(), client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Chỉnh hồ sơ' }));
+    expect((screen.getByRole('radio', { name: 'Xe' }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('radio', { name: 'Bạc' }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Hậu' }));
+    fireEvent.change(screen.getByLabelText('Tên hiển thị'), { target: { value: 'An Mới' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Lưu' })); });
+    const rpc = (client as unknown as { rpc: ReturnType<typeof vi.fn> }).rpc;
+    expect(rpc).toHaveBeenCalledWith('set_profile_look', { p_avatar: 'queen', p_frame: 'silver' });
+    expect(rpc).toHaveBeenCalledWith('set_display_name', { p_name: 'An Mới' });
+    expect(await screen.findByText('An Mới')).toBeTruthy();
+  });
+
   it('hides sign-out while a game is unfinished', async () => {
     openSignedIn('/settings', fakeOnline({ game: fakeGame }));
     await screen.findByRole('heading', { name: 'Cài đặt' });
@@ -456,8 +549,9 @@ it('switches language without remounting an active online game', async () => {
     await screen.findByRole('heading', { name: 'Ranked match' });
     online.set({ game: { ...fakeGame, snapshot: { ...fakeGame.snapshot, moves: ['e4'] } } });
     await screen.findByRole('heading', { name: 'Classic online' });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'zh-TW' } });
-    expect(screen.getByRole('heading', { name: '在線經典對弈' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Language' }));
+    fireEvent.click(screen.getByRole('option', { name: /繁體中文/ }));
+    expect(screen.getByRole('heading', { name: '線上經典西洋棋' })).toBeTruthy();
     expect(screen.getByText('e4')).toBeTruthy();
   } finally {
     localStorage.removeItem(localeStorageKey);

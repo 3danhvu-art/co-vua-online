@@ -75,8 +75,9 @@ describe('§2.4: Lộ Diện không nhắm quân trên Tường Băng', () => {
 
 describe('Jump qua bóng giả', () => {
   it('đích trống cả trong góc nhìn lẫn thật: đi thật, không bị cấm, bóng giả còn nguyên', () => {
-    const s = withHand(withHand(setup('k7/7p/8/8/8/r7/7P/1N2K3 w - - 0 1', { a3: ['jump'] }), 'w', ['ghost']), 'b', []);
-    const ghosted = ok(ok(s, { card: 'ghost', hand: 0 }).state, { ghost: { from: 'b1', to: 'c3' } });
+    const s = withHand(withHand(setup('k7/7p/8/8/8/r7/7P/1N2K3 w - - 0 1', { a3: ['jump'] }), 'w', ['reinforce']), 'b', []);
+    const placed = ok(s, { card: 'reinforce', hand: 0, targets: ['a1'], piece: 'n' });
+    const ghosted = ok(placed.state, { ghost: { from: 'b1', to: 'c3' } });
     // Đen thấy Mã ở c3: Xe a3 nhảy qua c3 tới d3 (trống thật).
     const r = playAction(ghosted.state, { from: 'a3', to: 'd3', via: 'jump' });
     if (!r || r === 'forbidden') throw new Error(`jump: ${r}`);

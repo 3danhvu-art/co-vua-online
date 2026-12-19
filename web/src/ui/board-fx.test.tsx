@@ -32,19 +32,25 @@ it('ăn quân và phong cấp dùng capture và promote thay cho move', () => {
   expect(square('d5').dataset.fx).toBe('capture promote');
 });
 
-it('uses both Horrorfic layers on promotion and the winning side on the ground', () => {
-  const fx: MoveFx = { id: 2, from: 'f2', to: 'e1', capture: true, check: null, promote: true };
+const pieceEvent = (sq: string) => square(sq).querySelector<HTMLElement>('.wc-horror-piece-event');
+const endEffect = () => document.querySelector<HTMLElement>('.wc-horror-outcome');
+
+it('uses the actual moving pawn face and the chosen target on a Horrorfic promotion capture', async () => {
+  const fx: MoveFx = { id: 2, from: 'f2', to: 'e1', capture: true, check: null, promote: true, sourceSprite: 'bp' };
   const view = render(
-    <PixelBoard pieces={{ ...pieces, e1: 'bn' }} pieceSrc={src} fx={fx} showcaseSkin={HORRORFIC} result="lose" orientation="w" />,
+    <PixelBoard pieces={{ ...pieces, e1: 'bn', e2: 'wk' }} pieceSrc={src} fx={fx} showcaseSkin={HORRORFIC} result="lose" orientation="w" />,
   );
-  const vfx = Array.from(square('e1').querySelectorAll<HTMLElement>("[data-fx='promote']"));
-  expect(vfx.map((effect) => [effect.dataset.layer, effect.dataset.side])).toEqual([['under', 'b'], ['over', 'b']]);
+  await act(async () => {});
+  const effect = pieceEvent('e1');
+  expect(effect?.dataset).toMatchObject({ event: 'promote', sprite: 'bp', target: 'bn' });
+  expect(effect?.querySelector('.wc-horror-reveal-1')?.getAttribute('style')).toContain('promote-bn-body-p.png');
   expect(square('e1').dataset.fx).toBe('promote');
-  expect(view.container.querySelector('.wc-horror-engraving')?.getAttribute('data-winner')).toBe('b');
+  expect(view.container.querySelector('.wc-horror-engraving')?.hasAttribute('data-winner')).toBe(false);
+  expect(endEffect()?.dataset).toMatchObject({ winner: 'b', phase: 'hold' });
   expect(square('e4').querySelector('img')?.getAttribute('src')).toContain('/pieces/wz.png');
   act(() => void vi.advanceTimersByTime(1300));
-  expect(layer('e1', 'promote')).toBeNull();
-  expect(view.container.querySelector('.wc-horror-engraving')?.getAttribute('data-winner')).toBe('b');
+  expect(pieceEvent('e1')).toBeNull();
+  expect(endEffect()?.dataset.winner).toBe('b');
 });
 
 it('keeps the same Horrorfic capture effect for a rerender and restarts it for a new move on the same square', () => {
@@ -53,15 +59,60 @@ it('keeps the same Horrorfic capture effect for a rerender and restarts it for a
     <PixelBoard pieces={{ ...pieces, d4: piece }} pieceSrc={src} fx={{ ...fx, id }} showcaseSkin={HORRORFIC} />
   );
   const view = render(board(1, 'wn'));
-  const first = layer('d4', 'capture');
-  expect(first?.dataset.side).toBe('w');
-  expect(square('d4').querySelector('.wc-horror-idle-effect')?.getAttribute('data-sprite')).toBe('wn');
+  const first = pieceEvent('d4');
+  expect(first?.dataset).toMatchObject({ event: 'capture', sprite: 'wn' });
   view.rerender(board(1, 'wn'));
-  expect(layer('d4', 'capture')).toBe(first);
+  expect(pieceEvent('d4')).toBe(first);
   view.rerender(board(2, 'bb'));
-  expect(layer('d4', 'capture')).not.toBe(first);
-  expect(layer('d4', 'capture')?.dataset.side).toBe('b');
-  expect(square('d4').querySelector('.wc-horror-idle-effect')?.getAttribute('data-sprite')).toBe('bb');
+  expect(pieceEvent('d4')).not.toBe(first);
+  expect(pieceEvent('d4')?.dataset.sprite).toBe('bb');
+  act(() => void vi.advanceTimersByTime(1300));
+  expect(square('d4').querySelector('.wc-horror-idle-v2')?.getAttribute('data-sprite')).toBe('bb');
+});
+
+it('plays one match-keyed result and holds before and after review without changing the official winner', () => {
+  const board = (key: string, winner?: 'w' | 'b' | null, review = false, historical = false) =>
+    <PixelBoard pieces={pieces} pieceSrc={src} showcaseSkin={HORRORFIC} orientation="w" resultSide="b"
+      horrorficMatch={{ key, winner, review, historical }} />;
+  const view = render(board('first'));
+  expect(endEffect()).toBeNull();
+  view.rerender(board('first', 'w'));
+  expect(endEffect()?.dataset).toMatchObject({ winner: 'w', phase: 'opening', outcome: 'lose', squareAnchor: 'e8' });
+  act(() => void vi.advanceTimersByTime(1_000));
+  expect(endEffect()?.dataset.phase).toBe('hold');
+  expect(endEffect()?.querySelector('.wc-horror-result-idle')).not.toBeNull();
+  view.rerender(board('first', 'w', true, true));
+  expect(endEffect()).toBeNull();
+  expect(document.querySelector('.wc-horror-result-marker')?.getAttribute('data-winner')).toBe('w');
+  view.rerender(board('first', 'w', true));
+  expect(endEffect()?.dataset.phase).toBe('hold');
+  view.rerender(board('first', 'w'));
+  expect(endEffect()?.dataset.phase).toBe('hold');
+  act(() => void vi.advanceTimersByTime(10_000));
+  expect(endEffect()?.dataset.phase).toBe('hold');
+  view.rerender(board('second'));
+  expect(endEffect()).toBeNull();
+  view.rerender(board('second', null));
+  expect(endEffect()?.dataset).toMatchObject({ outcome: 'draw', winner: 'draw', phase: 'opening' });
+});
+
+it('preserves a frozen result under reduced motion, and removes it with effects off', () => {
+  try {
+    document.documentElement.dataset.motion = 'reduce';
+    render(<PixelBoard pieces={pieces} pieceSrc={src} showcaseSkin={HORRORFIC}
+      fx={{ id: 1, from: 'e2', to: 'e4', capture: false, check: null }} result="win" />);
+    expect(pieceEvent('e4')).toBeNull();
+    expect(square('e4').querySelector('.wc-horror-idle-v2')).toBeNull();
+    expect(endEffect()?.dataset.phase).toBe('hold');
+    expect(endEffect()?.querySelector('.wc-horror-result-idle')).toBeNull();
+    cleanup();
+    document.documentElement.dataset.moveEffects = 'off';
+    render(<PixelBoard pieces={pieces} pieceSrc={src} showcaseSkin={HORRORFIC} result="win" />);
+    expect(endEffect()).toBeNull();
+  } finally {
+    delete document.documentElement.dataset.motion;
+    delete document.documentElement.dataset.moveEffects;
+  }
 });
 
 it('đánh dấu ô vua bị chiếu chừng nào nước đó còn hiện', () => {

@@ -10,11 +10,15 @@
     "dev": "npm run dev -w web",
     "test": "npm test --workspaces",
     "build": "npm run build --workspaces",
-    "dev:server": "npm run dev -w server"
+    "dev:server": "npm run dev -w server",
+    "start": "node web/scripts/start-frontend.mjs"
   },
   "overrides": {
     "engine.io-client": {
       "ws": "^8.23.1"
     }
+  },
+  "dependencies": {
+    "serve-handler": "6.1.6"
   }
 }

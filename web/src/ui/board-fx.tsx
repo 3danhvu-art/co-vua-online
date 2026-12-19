@@ -3,9 +3,9 @@
  * `.wc-fx` layer per effect with `data-fx` and `data-skin` of the skin that should play it.
  * Skins style them in board-effects.css; with no rule for a skin the layers draw nothing.
  */
-import { type CSSProperties, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MoveKind } from '../analysis/judge';
-import { HORRORFIC } from './skin';
+import { HORRORFIC, NGUYET_NHAT } from './skin';
 
 export type FxSide = 'w' | 'b';
 export type Outcome = 'win' | 'lose' | 'draw';
@@ -34,7 +34,10 @@ export function useOneShot(token: number | null | undefined) {
 }
 
 type Board = {
+  /** Skin của phần bộ quân (hiệu ứng của quân). */
   own: string;
+  /** Skin của phần bàn cờ; thiếu = như own. Chiến thắng chạy cả hiệu ứng của quân và của bàn. */
+  board?: string;
   sideSkins?: SideSkins;
   /** The move that just landed, while its one-shot effect plays. */
   landed?: { to: string; side: FxSide; capture: boolean; promote: boolean } | null;
@@ -47,14 +50,14 @@ type Board = {
 };
 
 /** Effects per square, in a fixed order. */
-export function boardFx({ own, sideSkins, landed, check, mate, judgement, result }: Board): Record<string, Fx[]> {
+export function boardFx({ own, board = own, sideSkins, landed, check, mate, judgement, result }: Board): Record<string, Fx[]> {
   const skinOf = (side: FxSide) => sideSkins?.[side] ?? own;
   const out: Record<string, Fx[]> = {};
   const add = (square: string, name: string, skin: string) => (out[square] ??= []).push({ name, skin });
   if (landed) {
     const skin = skinOf(landed.side);
     const name = landed.capture ? 'capture' : 'move';
-    if (skin === HORRORFIC) {
+    if (skin === HORRORFIC || skin === NGUYET_NHAT) {
       // A promotion uses its own ritual, including when the pawn captures to promote.
       out[landed.to] = [{ name: landed.promote ? 'promote' : name, skin, side: landed.side }];
     } else {
@@ -65,7 +68,10 @@ export function boardFx({ own, sideSkins, landed, check, mate, judgement, result
   if (check) add(check.square, 'check', skinOf(check.by));
   if (mate) add(mate.square, 'mate', skinOf(mate.side));
   if (judgement) add(judgement.square, `eval-${judgement.kind}`, own);
-  if (result) add(result.square, `result-${result.outcome}`, own);
+  if (result) {
+    add(result.square, `result-${result.outcome}`, own);
+    if (board !== own) add(result.square, `result-${result.outcome}`, board);
+  }
   return out;
 }
 
@@ -73,31 +79,10 @@ export function fxAttr(effects: readonly Fx[] | undefined): string | undefined {
   return effects?.length ? effects.map((fx) => fx.name).join(' ') : undefined;
 }
 
-type PromotionSlide = { from: string; to: string; facing: FxSide };
-
-export function FxLayers({ effects, moveToken, slide }: {
-  effects?: readonly Fx[];
-  moveToken?: number | null;
-  slide?: PromotionSlide;
-}) {
-  return <>{effects?.map((fx) => fx.name === 'promote' && fx.side ? (
-    <HorrorficPromotion key={`${fx.name}-${moveToken}`} side={fx.side} slide={slide} />
-  ) : <span key={fx.side ? `${fx.name}-${moveToken}` : fx.name} className="wc-fx" data-fx={fx.name} data-skin={fx.skin} data-side={fx.side} aria-hidden />)}</>;
-}
-
-function HorrorficPromotion({ side, slide }: { side: FxSide; slide?: PromotionSlide }) {
-  const direction = slide?.facing === 'b' ? -1 : 1;
-  const style = slide ? {
-    '--pawn-dx': `${100 * direction * (slide.from.charCodeAt(0) - slide.to.charCodeAt(0))}%`,
-    '--pawn-dy': `${100 * direction * (Number(slide.to[1]) - Number(slide.from[1]))}%`,
-  } as CSSProperties : undefined;
-  return <>
-    {(['under', 'over'] as const).map((layer) => (
-      <span key={layer} className="wc-fx" data-fx="promote" data-skin={HORRORFIC} data-side={side} data-layer={layer} aria-hidden />
-    ))}
-    <img className="wc-horror-promotion-pawn" src={`${import.meta.env.BASE_URL}art/skins/${HORRORFIC}/pieces/${side === 'w' ? 'wp' : 'bz'}.png`}
-      style={style} alt="" draggable={false} aria-hidden />
-  </>;
+export function FxLayers({ effects, moveToken }: { effects?: readonly Fx[]; moveToken?: number | null }) {
+  return <>{effects?.filter((fx) => !(fx.skin === HORRORFIC && (fx.side || fx.name.startsWith('result-')) || fx.skin === NGUYET_NHAT && fx.side || fx.skin === 'minimalist' && fx.name === 'move')).map((fx) => (
+    <span key={fx.side ? `${fx.name}-${moveToken}` : `${fx.name}:${fx.skin}`} className="wc-fx" data-fx={fx.name} data-skin={fx.skin} data-side={fx.side} aria-hidden />
+  ))}</>;
 }
 
 export function IdleLayer({ skin }: { skin: string }) {

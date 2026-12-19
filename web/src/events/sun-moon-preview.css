@@ -1,0 +1,254 @@
+/* Keep the event shell, tab sprites, game controls and board chrome shared
+   with the other events. Only the two paths and their content differ. */
+.wcev-page--detail[data-event-style='sun-moon-launch'] .wcev-detail-stage {
+  --wcev-stripe: var(--ev-spark);
+}
+@media (min-width: 768px) {
+  .wcev-page--detail[data-event-style='sun-moon-launch'] .wcev-detail-stage {
+    min-height: clamp(235px, 21vw, 282px);
+    justify-content: center;
+  }
+  .wcev-page--detail[data-event-style='sun-moon-launch'] .wcev-stage-top {
+    align-items: center;
+  }
+  .wcev-page--detail[data-event-style='sun-moon-launch'] .wcev-guide-pill {
+    align-self: flex-start;
+  }
+}
+@media (max-width: 767px) {
+  .wcev-page--detail[data-event-style='sun-moon-launch'] .wcev-stage-top {
+    padding-bottom: 16px;
+  }
+}
+.wcsm {
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  --sm-rule: color-mix(in srgb, var(--ev-edge) 42%, transparent);
+}
+.wcsm p, .wcsm dl, .wcsm dd { margin: 0; }
+.wcsm p { color: var(--ev-muted); }
+.wcsm .wcex-main { scroll-margin-top: 12px; }
+.wcsm .wcsm-row, .wcsm-actions, .wcsm-wallet > div, .wcsm-odds > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+}
+.wcsm .wcex-mobile-phase { display: none; }
+.wcsm :is(.wcex-mobile-phase,.wcex-desktop-phase) { font-size: 13px; }
+.wcsm :is(.wcex-mobile-phase,.wcex-desktop-phase) strong { color: var(--ev-accent); }
+.wcsm .wcsm-objective { justify-content: flex-start; }
+.wcsm-objective strong {
+  background: var(--ev-sub);
+  padding: 3px 9px;
+  color: var(--ev-accent);
+}
+.wcsm img { image-rendering: pixelated; }
+.wcsm .wc-btn {
+  min-width: 0;
+  padding-inline: 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: normal;
+}
+.wcsm .wcsm-actions { justify-content: start; gap: 10px; }
+.wcsm-actions > button { flex: 1 1 145px; }
+.wcsm-actions > button:only-child { flex: 0 1 auto; }
+.wcsm :is(.wcsm-grid button, .wcsm-paths button, a):focus-visible {
+  outline: 2px solid var(--ev-accent);
+  outline-offset: 2px;
+}
+.wcsm .wcsm-paths {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+.wcsm-paths button, .wcsm-grid button {
+  min-width: 0;
+  border: 2px solid var(--sm-rule);
+  border-radius: 0;
+  background: var(--ev-sub);
+  color: var(--ev-muted);
+  font: 700 17px / 1.25 var(--font-pixel);
+  cursor: pointer;
+}
+.wcsm-paths button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  gap: 8px;
+  padding: 6px 4px;
+  background: var(--ev-panel);
+}
+.wcsm-paths button:hover, .wcsm-grid button:hover { border-color: var(--ev-edge); }
+.wcsm-paths [aria-pressed='true'] {
+  color: var(--sm-path-ink);
+  background: var(--sm-path-bg);
+  border-color: var(--sm-path-edge);
+  box-shadow: inset 0 -3px var(--sm-path-glow);
+}
+.wcsm-board { margin-bottom: 10px; }
+.wc .wcsm a { color: var(--ev-accent); text-decoration: underline; }
+.wcsm .wcsm-feedback:not(:empty), .wcsm .event-challenge-feedback[data-result='wrong'] {
+  background: var(--ev-sub);
+  border-inline-start: 3px solid var(--ev-line);
+  padding: 8px 10px;
+  color: var(--ev-ink);
+}
+.wcsm .wcsm-feedback:empty { display: none; }
+.wcsm-wallet { display: grid; gap: 5px; }
+.wcsm-wallet > div {
+  min-height: 41px;
+  padding: 7px 10px;
+  border: 1px solid var(--sm-rule);
+  background: var(--ev-sub);
+}
+.wcsm-wallet > div[aria-current='true'] {
+  border-color: var(--ev-edge);
+  box-shadow: inset 3px 0 var(--ev-line);
+}
+.wcsm-wallet strong, .wcsm-offers strong, .wcsm-calendar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wcsm :is(.wcsm-calendar,.wcsm-wallet) img { width: 18px; height: 18px; }
+.wcsm :is(.wcex-progress,.wcex-info) p { font-size: 13px; }
+.wcsm .wcsm-grid {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 7px;
+}
+.wcsm-grid button { position: relative; min-height: 44px; padding: 4px 0; }
+.wcsm-grid button[data-solved='true'] {
+  border-color: var(--ev-edge);
+  background: var(--ev-panel);
+  color: var(--ev-ink);
+}
+.wcsm-grid button span, .wcsm-days span {
+  position: absolute;
+  top: -1px;
+  right: 1px;
+  font: 700 11px / 1.2 var(--font-body);
+}
+.wcsm-grid button[aria-pressed='true'] {
+  background: var(--ev-accent);
+  border-color: var(--ev-accent);
+  color: var(--ev-panel);
+  box-shadow: inset 0 -3px var(--ev-spark);
+}
+.wcsm progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  accent-color: var(--ev-accent);
+  background: var(--ev-sub);
+}
+.wcsm progress::-webkit-progress-bar { background: var(--ev-sub); }
+.wcsm progress::-webkit-progress-value { background: var(--ev-accent); }
+.wcsm progress::-moz-progress-bar { background: var(--ev-accent); }
+.wcsm .wcsm-earn { font-size: 13px; }
+.wcsm :is(.wcsm-earn strong,.wcsm-rate,.wcsm-odds dd) { color: var(--ev-accent); }
+.wcsm-days {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.wcsm-days li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  border: 1px solid var(--sm-rule);
+  background: var(--ev-sub);
+  color: var(--ev-muted);
+}
+.wcsm-days li[data-claimed='true'] { color: var(--ev-panel); background: var(--ev-accent); }
+.wcsm-days li[aria-current] { border-color: var(--ev-edge); box-shadow: inset 0 -3px var(--ev-spark); }
+.wcsm-calendar, .wcsm-offers {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wcsm-calendar li, .wcsm-offers > div {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--sm-rule);
+  background: var(--ev-sub);
+}
+.wcsm-calendar li { grid-template-columns: minmax(65px, 23%) minmax(0, 1fr) auto; }
+.wcsm-calendar li > div { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.wcsm-calendar li[aria-current] {
+  border-color: var(--ev-edge);
+  box-shadow: inset 3px 0 var(--ev-line);
+}
+.wcsm-calendar li[data-claimed='true'] { background: var(--ev-panel); color: var(--ev-muted); }
+.wcsm-calendar li > b { font-size: 18px; }
+.wcsm-offers > div { grid-template-columns: 1fr minmax(0, 55%); padding: 12px; }
+.wcsm-odds > div {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--sm-rule);
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+.wcsm-odds dd { font-weight: 700; white-space: nowrap; }
+.wcsm-odds > div:last-child { font-weight: 700; color: var(--ev-accent); }
+.wcsm-stage { position: relative; border: 2px solid var(--ev-edge); }
+.wcsm-scene { width: 100%; height: auto; display: block; }
+.wcsm-pieces {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inset: auto 0 0;
+  padding: 0 5% 5%;
+  background: linear-gradient(transparent 40%, var(--shadow) 135%);
+}
+.wcsm-pieces img { width: 15%; }
+.wcsm-pieces img:nth-child(3), .wcsm-pieces img:nth-child(4) { width: 19%; }
+:root:not([data-motion='reduce'], [data-move-effects='off']) .wcsm-pieces {
+  animation: wcsm-arrival 300ms steps(8, end) both;
+}
+@keyframes wcsm-arrival {
+  from { transform: translateY(-6px); opacity: .65; }
+  to { transform: none; opacity: 1; }
+}
+@media (min-width: 861px) {
+  .wcsm .wcex-grid {
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  }
+  .wcsm .wcex-side { grid-template-rows: auto 1fr; }
+  .wcsm .wcex-info { align-content: space-between; }
+  .wcsm[data-section='puzzles'] .wcex-info { grid-template-rows: auto auto auto 1fr auto; }
+  .wcsm .wcsm-grid { grid-auto-rows: minmax(44px, 1fr); }
+  .wcsm[data-section='arena'] .wcex-main, .wcsm[data-section='shop'] .wcex-main {
+    grid-template-rows: auto auto auto 1fr auto;
+  }
+  .wcsm .wcsm-offers { grid-auto-rows: 1fr; }
+}
+@media (max-width: 860px) {
+  .wcsm .wcex-mobile-phase { display: flex; }
+  .wcsm .wcex-desktop-phase { display: none; }
+  .wcsm[data-section='puzzles'] .wcex-info { order: -1; }
+}
+@media (max-width: 540px) {
+  .wcsm-offers > div { grid-template-columns: minmax(0, 1fr); }
+  .wcsm .wcex-tab-label { hyphens: auto; }
+  .wcsm .wcsm-grid { gap: 5px; }
+  .wcsm .wcsm-calendar { font-size: 13px; }
+  .wcsm-calendar li { gap: 5px; padding: 8px; }
+}

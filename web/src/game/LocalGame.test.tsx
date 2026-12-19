@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Engine } from '../bot/engine';
 import { clearAnalysisCache } from '../analysis/useAnalysis';
+import { saveShowEval } from '../analysis/settings';
 import LocalGame from './LocalGame';
 
 let board: ChessboardOptions;
@@ -34,14 +35,16 @@ afterEach(cleanup);
 describe('LocalGame', () => {
   it('hiện hiệu ứng Thiên tài trên bàn chung máy khi thanh đánh giá đang tắt', async () => {
     localStorage.setItem('co-vua:van-chung-may', JSON.stringify(['e4', 'e5', 'Nf3', 'Nc6']));
+    localStorage.setItem('co-vua:basic-analysis-depth', '14');
     render(<LocalGame
       moveEffects
       loadBook={async () => new Map()}
       createEngine={() => ({
         ...engine(),
-        analyse: async (moves) => {
+        analyse: async (moves, depth) => {
+          expect(depth).toBe(18);
           const best = moves.length === 4 ? 'f3d4' : 'e5d4';
-          return { score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
+          return { depth, score: { cp: 0 }, best, lines: [{ score: { cp: 0 }, moves: [best] }] };
         },
       })}
     />);
@@ -102,7 +105,7 @@ describe('LocalGame', () => {
 
 const engine = (): Engine => ({
   bestMove: async () => ({ from: 'e7', to: 'e5' }),
-  analyse: async () => ({ score: { cp: 0 }, best: null, lines: [] }),
+  analyse: async (_moves, depth) => ({ depth, score: { cp: 0 }, best: null, lines: [] }),
   stop() {},
   close() {},
 });
@@ -110,15 +113,11 @@ const loadBook = async () => new Map();
 const openEval = () => render(<LocalGame createEngine={engine} loadBook={loadBook} />);
 
 describe('đánh giá khi chơi chung máy', () => {
-  it('mặc định tắt; bật lên có thanh đánh giá và nhớ qua lần mở sau', async () => {
-    const first = openEval();
-    expect(screen.queryByRole('meter')).toBeNull();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Hiện đánh giá' }));
-    await waitFor(() => expect(screen.getByRole('meter')).toBeTruthy());
-    first.unmount();
+  it('không hiện thanh đánh giá hoặc bật chấm đầy đủ dù đã lưu thiết lập đó', () => {
+    saveShowEval(localStorage, true);
     openEval();
-    expect((screen.getByRole('checkbox', { name: 'Hiện đánh giá' }) as HTMLInputElement).checked).toBe(true);
-    await waitFor(() => expect(screen.getByRole('meter')).toBeTruthy());
+    expect(screen.queryByRole('meter')).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Hiện đánh giá' })).toBeNull();
   });
   it('ván kết thúc có Phân tích ván, mở tóm tắt rồi quay lại', async () => {
     localStorage.setItem('co-vua:van-chung-may', JSON.stringify('f3 e5 g4 Qh4#'.split(' ')));
@@ -131,5 +130,17 @@ describe('đánh giá khi chơi chung máy', () => {
   it('ván đang chơi thì không có Phân tích ván', () => {
     openEval();
     expect(screen.queryByRole('button', { name: 'Phân tích ván' })).toBeNull();
+  });
+  it('chung máy: sang lượt Đen thì bàn quay về phía Đen, bật Ngồi đối diện thì bàn đứng yên', async () => {
+    render(<LocalGame />);
+    expect(board.boardOrientation).toBe('white');
+    drop('e2', 'e4');
+    await waitFor(() => expect(board.boardOrientation).toBe('black'));
+    drop('e7', 'e5');
+    await waitFor(() => expect(board.boardOrientation).toBe('white'));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Ngồi đối diện' }));
+    drop('g1', 'f3');
+    await new Promise((done) => setTimeout(done, 800));
+    expect(board.boardOrientation).toBe('white');
   });
 });

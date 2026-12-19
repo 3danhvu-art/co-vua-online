@@ -2,7 +2,8 @@
 import { CARD_CODES, type CardCode, type Color, DECK_PRESETS, DECK_SIZE, type Deck, deckErrors, MAX_COPIES } from 'shared';
 import { useLocale } from '../i18n/LocaleProvider';
 import type { MessageKey } from '../i18n/messages/vi';
-import { CARD } from '../ui/game-data';
+import { CARD, cardIcon } from '../ui/game-data';
+import { archiveBeforeReplacing, LegacyStorageNotice, readStored } from './legacyStorage';
 
 export const DECK_KEY = 'weird.deck.v1';
 const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'deck.preset.balanced', trick: 'deck.preset.trick' };
@@ -10,34 +11,52 @@ const PRESET_NAMES: Record<string, MessageKey> = { balanced: 'deck.preset.balanc
 /** Khoá lưu: hai người một máy lưu riêng từng bên (weird.deck.v1.w / .b), đấu máy dùng khoá chung. */
 const keyOf = (side?: Color) => (side ? `${DECK_KEY}.${side}` : DECK_KEY);
 
-/** Bộ đã lưu nếu hợp lệ, không thì bộ mẫu đầu tiên. */
-export function loadDeck(side?: Color): Deck {
+function parseDeck(raw: string | null): Deck | null {
   try {
-    const data = JSON.parse(localStorage.getItem(keyOf(side)) ?? 'null') as unknown;
-    if (Array.isArray(data) && deckErrors(data as Deck).length === 0) return data as Deck;
+    const data: unknown = JSON.parse(raw ?? 'null');
+    return Array.isArray(data) && deckErrors(data as Deck).length === 0 ? data as Deck : null;
   } catch {
-    // Bản lưu hỏng: dùng bộ mẫu.
+    return null;
   }
-  return DECK_PRESETS[0].deck;
 }
 
-function saveDeck(deck: Deck, side?: Color) {
+/** Bộ đã lưu nếu hợp lệ, không thì bộ mẫu đầu tiên. Việc đọc không ghi/xoá bộ cũ. */
+export function loadDeck(side?: Color): Deck {
+  return parseDeck(readStored(keyOf(side))) ?? DECK_PRESETS[0].deck;
+}
+
+export function saveDeck(deck: Deck, side?: Color): boolean {
+  if (deckErrors(deck).length > 0) return false;
   try {
-    localStorage.setItem(keyOf(side), JSON.stringify(deck));
+    const key = keyOf(side);
+    const previous = localStorage.getItem(key);
+    if (previous !== null && parseDeck(previous) === null) archiveBeforeReplacing(key, previous);
+    localStorage.setItem(key, JSON.stringify(deck));
+    return true;
   } catch {
-    // Trình duyệt chặn lưu: vẫn chơi được.
+    // Nếu không thể sao lưu thì không ghi đè bộ cũ.
+    return false;
   }
+}
+
+export function LegacyDeckNotice({ side }: { side?: Color }) {
+  const storageKey = keyOf(side);
+  const current = readStored(storageKey);
+  return <LegacyStorageNotice storageKey={storageKey} kind="deck" blocked={parseDeck(current) === null ? current : null} />;
 }
 
 /** Danh sách lá của một bộ kèm số bản (công khai cho đối thủ lúc chuẩn bị, spec 2.1). */
 export function DeckList({ deck }: { deck: Deck }) {
   const { t } = useLocale();
   return (
-    <section aria-label={t('deck.opponent')}>
+    <section className="wc-panel wcw-deck-list" aria-label={t('deck.opponent')}>
       <h4>{t('deck.opponent')}</h4>
       <ul>
         {CARD_CODES.filter((code) => deck.includes(code)).map((code) => (
-          <li key={code}>{t(CARD[code].name)} ×{deck.filter((c) => c === code).length}</li>
+          <li key={code}>
+            <img className="px wcw-inline-card-icon" src={cardIcon(code)} alt="" width={16} height={16} />
+            {t(CARD[code].name)} ×{deck.filter((c) => c === code).length}
+          </li>
         ))}
       </ul>
     </section>
@@ -69,7 +88,8 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
   }
 
   return (
-    <div className="wcw-deck">
+    <section className="wc-panel wcw-deck" aria-label={t('spellCards')}>
+      <LegacyDeckNotice side={side} />
       <div role="group" aria-label={t('deck.presets')} className="wcw-choice">
         {DECK_PRESETS.map((p) => (
           <button key={p.id} type="button" className="wc-btn" onClick={() => onChange(p.deck)}>
@@ -82,8 +102,8 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
           const name = t(CARD[code].name);
           const n = count(code);
           return (
-            <li key={code} className="wcw-deck-card" data-card={code}>
-              <span className="wcw-deck-glyph" aria-hidden>{CARD[code].glyph}</span>
+            <li key={code} className="wcw-deck-card" data-card={code} data-category={CARD[code].category}>
+              <img className="px wcw-deck-icon" src={cardIcon(code)} alt="" width={24} height={24} />
               <b>{name}</b>
               <small>{t(CARD[code].text)}</small>
               <span className="wcw-deck-count">
@@ -95,18 +115,20 @@ export default function DeckEditor({ deck, onChange, onDone, doneLabel, side }: 
           );
         })}
       </ul>
-      <p aria-live="polite">{t('deck.chosen', deck.length, DECK_SIZE)}</p>
-      <button
-        type="button"
-        className="wc-btn primary big"
-        disabled={invalid}
-        onClick={() => {
-          saveDeck(deck, side);
-          onDone();
-        }}
-      >
-        {doneLabel ?? t('deck.done')}
-      </button>
-    </div>
+      <div className="wcw-deck-foot">
+        <p className="wcw-deck-status" aria-live="polite">{t('deck.chosen', deck.length, DECK_SIZE)}</p>
+        <button
+          type="button"
+          className="wc-btn primary big"
+          disabled={invalid}
+          onClick={() => {
+            saveDeck(deck, side);
+            onDone();
+          }}
+        >
+          {doneLabel ?? t('deck.done')}
+        </button>
+      </div>
+    </section>
   );
 }

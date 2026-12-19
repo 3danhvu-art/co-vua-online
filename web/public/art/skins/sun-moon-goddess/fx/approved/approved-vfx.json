@@ -1,0 +1,565 @@
+{
+  "skin": "sun-moon-goddess",
+  "purpose": "Production visual assets from approved reviews. No gameplay changes.",
+  "faction": "White = Sun / Nhật and black = Moon / Nguyệt, determined by the rendered piece, not theme or camera orientation.",
+  "events": {
+    "move": {
+      "approvedArchive": "Nguyet-Nhat-Di-Quan-V1-Source.zip",
+      "archiveSha256": "b9e738b736ee59ff258690fceb71bdc3123de489ed318ae53995980ff09ca47a",
+      "manifest": "quiet-motion-v1.json",
+      "tilePx": [
+        40,
+        40
+      ],
+      "sheetColumns": 21,
+      "sheetRows": 1,
+      "frames": 21,
+      "frameMs": 40,
+      "loop": false,
+      "variants": {
+        "bb": {
+          "origin": {
+            "file": "quiet-bb-origin.png",
+            "sha256": "c2fbe82409b1b6deea9d4f6fae2dff1834af3c42f6c96576f844fc85ab0e8909"
+          },
+          "rider": {
+            "file": "quiet-bb-rider.png",
+            "sha256": "c510f41a3ab3f759100e156f26f243d060e6bc667b202a6acf815cc005427893"
+          },
+          "arrival": {
+            "file": "quiet-bb-arrival.png",
+            "sha256": "c42d3a0acf514310fc0fd7ae45bbdf300ec21f45f4deac54fd20aed322d060b2"
+          }
+        },
+        "bk": {
+          "origin": {
+            "file": "quiet-bk-origin.png",
+            "sha256": "b84107a0081be8c0e3df62972bc819185eb3da82425bb0f8d18096dd254dbcb3"
+          },
+          "rider": {
+            "file": "quiet-bk-rider.png",
+            "sha256": "2cc9443559f0edc30142b2e98a39e02a208856971287c2dcee12456fe35b501b"
+          },
+          "arrival": {
+            "file": "quiet-bk-arrival.png",
+            "sha256": "6497e826f8d00a6e9d49315f8cfe5f85bac7e966d81cd4fe7c5e2dad782965c8"
+          }
+        },
+        "bn": {
+          "origin": {
+            "file": "quiet-bn-origin.png",
+            "sha256": "8712894a18efc7a09f886e40a142a24afa3bedc44d7dae86719f9de8c8cf4dc1"
+          },
+          "rider": {
+            "file": "quiet-bn-rider.png",
+            "sha256": "deea93ad1692d4b8c5c4f4f4e4bd64b6545463d96ba6f08daaa9ee1ab67503b3"
+          },
+          "arrival": {
+            "file": "quiet-bn-arrival.png",
+            "sha256": "b20ffc557b6ac4e7cf2fd81d68157cd175f5874ac2d2d6315abe0d390e13487d"
+          }
+        },
+        "bp": {
+          "origin": {
+            "file": "quiet-bp-origin.png",
+            "sha256": "4476869f0b05d1a2e69c311f9e74f7dd632b32e95fed8753c19907c46d9a1984"
+          },
+          "rider": {
+            "file": "quiet-bp-rider.png",
+            "sha256": "925b0b0196e549edcda33d3725e44284ff40b5cc176f0187b657d16639b75ada"
+          },
+          "arrival": {
+            "file": "quiet-bp-arrival.png",
+            "sha256": "d8a8a464e91f0792d17abbaca0bc82f846b33d4ce0442c7cefd4f4f6f464fa60"
+          }
+        },
+        "bq": {
+          "origin": {
+            "file": "quiet-bq-origin.png",
+            "sha256": "31254328b40d7eb0e579f9efd62873c2e747f683426627a13cce5b2c5241e0fc"
+          },
+          "rider": {
+            "file": "quiet-bq-rider.png",
+            "sha256": "9d1457230ebd9b9a071755978ad79a96f4b3348542e7c377c347ea2f313f184b"
+          },
+          "arrival": {
+            "file": "quiet-bq-arrival.png",
+            "sha256": "14b14418544807a17e123bfb1d205503d2872c36038e1eb1848fa0cfdd234cc2"
+          }
+        },
+        "br": {
+          "origin": {
+            "file": "quiet-br-origin.png",
+            "sha256": "1e795b3245463ca5ac83b9a50da4a3ef871d53d44629b24c352e95670c9570a7"
+          },
+          "rider": {
+            "file": "quiet-br-rider.png",
+            "sha256": "9c6aac50d25e33da0077eaf3603a08fe84ef60af10661dd2f2b6f80a9ee4256c"
+          },
+          "arrival": {
+            "file": "quiet-br-arrival.png",
+            "sha256": "da5a9274a5c5fdc564e4cf7851fa011ce2bfd096e4a85771161a5539d32670e3"
+          }
+        },
+        "wb": {
+          "origin": {
+            "file": "quiet-wb-origin.png",
+            "sha256": "e837a326a0704f1fdeec16ef8e6074deec2c393a0c60497e019d0483d938396c"
+          },
+          "rider": {
+            "file": "quiet-wb-rider.png",
+            "sha256": "664595b4d98786e24f1a06deb99b72f8df4f92cc3997829955ba7b37d06bae6b"
+          },
+          "arrival": {
+            "file": "quiet-wb-arrival.png",
+            "sha256": "4f88a542564bee02ac7ef0475e2cd15ca96783e4538b50ecd74d1980eab668fc"
+          }
+        },
+        "wk": {
+          "origin": {
+            "file": "quiet-wk-origin.png",
+            "sha256": "7ab2e4173fd06119022cb4cc5e8bc6caeeca06c7018c34b134c14b45007a3bbe"
+          },
+          "rider": {
+            "file": "quiet-wk-rider.png",
+            "sha256": "54010b271f0c46aa11bb41a4cf98170bfb3450f074448da340ffd3b4c8a1c12a"
+          },
+          "arrival": {
+            "file": "quiet-wk-arrival.png",
+            "sha256": "cee53932dccd1ce3702535ae921a24413bcd1539a102d3ad6cd67ed8897ae225"
+          }
+        },
+        "wn": {
+          "origin": {
+            "file": "quiet-wn-origin.png",
+            "sha256": "02c0fef9db34845db0da7974a8cffebb1c949287afbffd2e1cbf7f2d8de7f0ed"
+          },
+          "rider": {
+            "file": "quiet-wn-rider.png",
+            "sha256": "821b4069f08cbc236a68ea378e78d3f3c9b2c74aadea53aa8c559929c6dd457f"
+          },
+          "arrival": {
+            "file": "quiet-wn-arrival.png",
+            "sha256": "df172394e80cf27e71a5c19e7d0d8025cb5b5b18695065c7df6edbc7fbebce36"
+          }
+        },
+        "wp": {
+          "origin": {
+            "file": "quiet-wp-origin.png",
+            "sha256": "fa78421a6bdcafb531684f4234e8fdf27b544846bef53ecea1147981862acf3b"
+          },
+          "rider": {
+            "file": "quiet-wp-rider.png",
+            "sha256": "20b70b5aab2464b1e6dbe130365f8760f6eb92b77d49eb8d0644bd83b53762f5"
+          },
+          "arrival": {
+            "file": "quiet-wp-arrival.png",
+            "sha256": "810fde85d24c221e8c57abf217f17fe959f43be22ff2df29fe61277b1132c211"
+          }
+        },
+        "wq": {
+          "origin": {
+            "file": "quiet-wq-origin.png",
+            "sha256": "9bdf7915b97dceab3a9105dab4286a8b7c24663c0ed8652dbe2a5923749a8c18"
+          },
+          "rider": {
+            "file": "quiet-wq-rider.png",
+            "sha256": "fcd82b4457ffc95fdb6dcff0a2d328420cecc4b620e30e11faa407dd8861184d"
+          },
+          "arrival": {
+            "file": "quiet-wq-arrival.png",
+            "sha256": "36ef58655c58be2deb894a8613a4034e6c88f475a95bff80095dd18a85991370"
+          }
+        },
+        "wr": {
+          "origin": {
+            "file": "quiet-wr-origin.png",
+            "sha256": "8ccad8e25eb3ff4d34892beddeed2263f55441e4a805cfc34125e3494450387a"
+          },
+          "rider": {
+            "file": "quiet-wr-rider.png",
+            "sha256": "33c797b7d0e31ce422cd8c9f100f67419601df4fea1596f066f5bcb5cb3a4567"
+          },
+          "arrival": {
+            "file": "quiet-wr-arrival.png",
+            "sha256": "82327e7671e4de57f92011a538d9b811ce057200e2eaf42c70be5d2cdb6eb003"
+          }
+        }
+      }
+    },
+    "capture": {
+      "approvedArchive": "Nguyet-Nhat-Bat-quan-v1.zip",
+      "archiveSha256": "0025ab5eb5f1b1bf80da24bdd71f7f7e9e058cf7e5895f6cb5fd63090b3e94ef",
+      "manifest": "capture-v1.json",
+      "tilePx": [
+        40,
+        40
+      ],
+      "sheetColumns": 28,
+      "sheetRows": 1,
+      "frames": 28,
+      "frameMs": 40,
+      "loop": false,
+      "variants": {
+        "bb": {
+          "under": {
+            "file": "capture-bb-under.png",
+            "sha256": "a06cce941b0bb7e3000a1b71499a1d7d7cb8f18f025ffc56be497c929254767d"
+          },
+          "over": {
+            "file": "capture-bb-over.png",
+            "sha256": "7d14bd7be69d65efbd62dfd4b9ac1f5bb1078e2f22cfd131dc75a103b258cf6b"
+          }
+        },
+        "bk": {
+          "under": {
+            "file": "capture-bk-under.png",
+            "sha256": "78280c7df91bb1cefc0aaa8752fde157166ad7e878af0e378f29fb8eef277592"
+          },
+          "over": {
+            "file": "capture-bk-over.png",
+            "sha256": "1fefd93e715ec89e535598352cd26556a6cd490388e986348b13fed06208cbe4"
+          }
+        },
+        "bn": {
+          "under": {
+            "file": "capture-bn-under.png",
+            "sha256": "29385bd2c1eff59ed739f926931a5934cf2b7c77fd9d4fbf6f797a1483a216bc"
+          },
+          "over": {
+            "file": "capture-bn-over.png",
+            "sha256": "04a788286d65ebf7ae664697cb9375ff1db4f3db279143e2b1ddb7064ac4883f"
+          }
+        },
+        "bp": {
+          "under": {
+            "file": "capture-bp-under.png",
+            "sha256": "dcb25c00451abf50df99089107ed4decf239cf155549290221d11de47a39f25b"
+          },
+          "over": {
+            "file": "capture-bp-over.png",
+            "sha256": "1d69f2e0bec525cf91bcf353be88cb7835950c846bee0605c9bb2228aa87d9cc"
+          }
+        },
+        "bq": {
+          "under": {
+            "file": "capture-bq-under.png",
+            "sha256": "fc7b673273f4da88beb7f0d377fd28441b1eddb83fd7ec495fa31ec946a690f9"
+          },
+          "over": {
+            "file": "capture-bq-over.png",
+            "sha256": "6531aae46396ab82c1bc285fc5465b231d45864da9d98703cfe7b88c557490a8"
+          }
+        },
+        "br": {
+          "under": {
+            "file": "capture-br-under.png",
+            "sha256": "28ef46a4993f5e6451a3b3965f2e9c974a7b7231a18a77fee564c3a53efac4d0"
+          },
+          "over": {
+            "file": "capture-br-over.png",
+            "sha256": "d885d0110943a35f9c4a99df2cdb64fe6830a2c303f0a4fa52906e623b20d6c5"
+          }
+        },
+        "wb": {
+          "under": {
+            "file": "capture-wb-under.png",
+            "sha256": "61e7f05525d0f18a7a687557cd78c7fa5414389ad6acb48fadf9cc4b5313177c"
+          },
+          "over": {
+            "file": "capture-wb-over.png",
+            "sha256": "d90b124e5dc4d2e5a5fa899246832833460c7f4450e70bf4de72e6ec1e2dd8c8"
+          }
+        },
+        "wk": {
+          "under": {
+            "file": "capture-wk-under.png",
+            "sha256": "c2fbd2d1556768f09dc1397f11fed564d11aac0c630d4cd1563dc368f74610ad"
+          },
+          "over": {
+            "file": "capture-wk-over.png",
+            "sha256": "5a3d3cdf461e18c27aa59ea4e9ad71a3911fadf2b280887900e27b9514e985a3"
+          }
+        },
+        "wn": {
+          "under": {
+            "file": "capture-wn-under.png",
+            "sha256": "887563dd3858bc2855d5299619daec049c46d79a182c3aa1f41e3d4c6a427112"
+          },
+          "over": {
+            "file": "capture-wn-over.png",
+            "sha256": "88a799a9c68c4b2bc9e76fd69c431242fc2fbe03c5ba9db7fa954f7dd1b9dc50"
+          }
+        },
+        "wp": {
+          "under": {
+            "file": "capture-wp-under.png",
+            "sha256": "4bfce3ee9904273ba5b074ec5ea4293148a3690a731f0195268671b28cfe4cfa"
+          },
+          "over": {
+            "file": "capture-wp-over.png",
+            "sha256": "e58612b74e2f716103b103d19798c166eb9d6cbc42ce8af578d50d8df3d1d1a7"
+          }
+        },
+        "wq": {
+          "under": {
+            "file": "capture-wq-under.png",
+            "sha256": "093c466275a4af4997b0d2ea9c8f85a3bcf7ab2717177280c943512c6e088e69"
+          },
+          "over": {
+            "file": "capture-wq-over.png",
+            "sha256": "3d644ab3da6eb0191e4b3206ee37c02ef46d94e554903bef0bbe151cb5aca89e"
+          }
+        },
+        "wr": {
+          "under": {
+            "file": "capture-wr-under.png",
+            "sha256": "8dfc9d0f89d5c5af319e1d466107fc13bd716c93a09a6a603d5b664eaf9e510a"
+          },
+          "over": {
+            "file": "capture-wr-over.png",
+            "sha256": "c16e810c4d1347634462c7bbe82ccffed3f7c71531e3f87a47c36ffe7f61b4d1"
+          }
+        }
+      }
+    },
+    "idle": {
+      "approvedArchive": "Nguyet-Nhat-Idle-V4-Source.zip",
+      "archiveSha256": "dba100834aeb3986dfb6a145547cffd44c442760d25b604fe3fcd9780bb30443",
+      "manifest": "idle-v4.json",
+      "tilePx": [
+        40,
+        40
+      ],
+      "sheetColumns": 20,
+      "sheetRows": 6,
+      "frames": 120,
+      "frameMs": 40,
+      "loop": true,
+      "variants": {
+        "bb": {
+          "sheet": {
+            "file": "idle-bb-sheet.png",
+            "sha256": "f66ad0d87e71e3d645d513be20238e5b5b4dff9db76f26d9fc91c305eb660662"
+          }
+        },
+        "bk": {
+          "sheet": {
+            "file": "idle-bk-sheet.png",
+            "sha256": "749115efa0295e72948964adbf7718b10245e1ae2b577ecc2ad6f893af2b3fc8"
+          }
+        },
+        "bn": {
+          "sheet": {
+            "file": "idle-bn-sheet.png",
+            "sha256": "a5bb3711170116b4bf939f91ed7c13d011ab4fa4dc13ed2b67fa5770581f48fc"
+          }
+        },
+        "bp": {
+          "sheet": {
+            "file": "idle-bp-sheet.png",
+            "sha256": "088f213dd0b7de3a72feb09082ad4c750f8477c0fe94127130ebf0fcff0eae06"
+          }
+        },
+        "bq": {
+          "sheet": {
+            "file": "idle-bq-sheet.png",
+            "sha256": "a4df201c7ca77010cc58c5eca4c73caa56a4e924dd4c1411dfd2fb11c6945ecf"
+          }
+        },
+        "br": {
+          "sheet": {
+            "file": "idle-br-sheet.png",
+            "sha256": "8918a1c57cb9bb7e10fd06b57ad4d568bafcb334f028151ea39ebc0715e25c77"
+          }
+        },
+        "wb": {
+          "sheet": {
+            "file": "idle-wb-sheet.png",
+            "sha256": "56b2769c5d0e7e5e04afdcc5d07e569d0bea88aefb9fd14c2c65e37f73d88596"
+          }
+        },
+        "wk": {
+          "sheet": {
+            "file": "idle-wk-sheet.png",
+            "sha256": "d706eed83dd029e81f4aa3e6d5a01c8ba539e6f1b846775f3c1b3da62d9e040e"
+          }
+        },
+        "wn": {
+          "sheet": {
+            "file": "idle-wn-sheet.png",
+            "sha256": "adde237c4cfa8261067912b9895986519430a748ef0ee55eb32281793b1d184f"
+          }
+        },
+        "wp": {
+          "sheet": {
+            "file": "idle-wp-sheet.png",
+            "sha256": "46f696d856412b39ab6356f4a207658396dae532739164fa072ce2ec892f3cc6"
+          }
+        },
+        "wq": {
+          "sheet": {
+            "file": "idle-wq-sheet.png",
+            "sha256": "8e501760e151cc0b9c7eb35b787dd33e48a35078ac0d67690711f1acc4741f7d"
+          }
+        },
+        "wr": {
+          "sheet": {
+            "file": "idle-wr-sheet.png",
+            "sha256": "096e7a362c10113756a4493a593e8e44637cecd586e7b9158c6b3502b8f4fdb5"
+          }
+        }
+      }
+    },
+    "queen": {
+      "approvedArchive": "Nguyet-Nhat-Phong-Hau-Source.zip",
+      "archiveSha256": "6e24673a6ee813b6c3dec8f9a527cc5df8746c39d02aafc4d146979e256ee190",
+      "manifest": "promote-queen-v1.json",
+      "tilePx": [
+        40,
+        40
+      ],
+      "sheetColumns": 7,
+      "sheetRows": 4,
+      "frames": 28,
+      "frameMs": 40,
+      "loop": false,
+      "variants": {
+        "bq": {
+          "under": {
+            "file": "promote-bq-under.png",
+            "sha256": "cb5cc7abc133aa1742e664c854794addb5c9e4bddd10e3998960ebb7236f9d26",
+            "sourceFile": "promote-bp-to-bq-under.png"
+          },
+          "body": {
+            "file": "promote-bq-body.png",
+            "sha256": "b0b2e1e3c7394cd881719949df7103a94ec550cd94cc2cead56fd838d23164e7",
+            "sourceFile": "promote-bp-to-bq-body.png"
+          },
+          "over": {
+            "file": "promote-bq-over.png",
+            "sha256": "3a4e0256644a8c184a23aab37b3d135e17391c6b596428956c8a2b900891dfb7",
+            "sourceFile": "promote-bp-to-bq-over.png"
+          }
+        },
+        "wq": {
+          "under": {
+            "file": "promote-wq-under.png",
+            "sha256": "9315dced99484bd802335b5107748bb4c5f738da389ea8e380daca1f0ec46db7",
+            "sourceFile": "promote-wp-to-wq-under.png"
+          },
+          "body": {
+            "file": "promote-wq-body.png",
+            "sha256": "58faa86f096512125240764a337658e241e8c765303392787cf5b82fc239ad8c",
+            "sourceFile": "promote-wp-to-wq-body.png"
+          },
+          "over": {
+            "file": "promote-wq-over.png",
+            "sha256": "dd292aab161bcdaf8d2297a5a82fe2cafa7e250f2adb47b5a16a52ce89ce3506",
+            "sourceFile": "promote-wp-to-wq-over.png"
+          }
+        }
+      }
+    },
+    "underpromotion": {
+      "approvedArchive": "Nguyet-Nhat-Phong-Cap-Tuong-V2-Source.zip",
+      "archiveSha256": "a1ef0c8583c684b0dee7f0312692b6e2e342e01a25554f23964bc9ed75951b2c",
+      "manifest": "underpromotion-v1.json",
+      "tilePx": [
+        40,
+        40
+      ],
+      "sheetColumns": 7,
+      "sheetRows": 4,
+      "frames": 28,
+      "frameMs": 40,
+      "loop": false,
+      "variants": {
+        "bb": {
+          "under": {
+            "file": "promote-bb-under.png",
+            "sha256": "c0fa14539d49f6803b74944c251b7d04ad869cf104d79b55d9eff6947f3c8639"
+          },
+          "body": {
+            "file": "promote-bb-body.png",
+            "sha256": "6322562a8735bc93d2cdecef341578028da6893249639992fd10a86fed3efe47"
+          },
+          "over": {
+            "file": "promote-bb-over.png",
+            "sha256": "f412b538dc4622cb888c4dbe21476d0fa452dfbd89857d0a465fd9466f8cdaad"
+          }
+        },
+        "bn": {
+          "under": {
+            "file": "promote-bn-under.png",
+            "sha256": "4dcb22aaba34139247835ac6bf9ec5d78d69a80587420ebd60cf039bbfb96652"
+          },
+          "body": {
+            "file": "promote-bn-body.png",
+            "sha256": "037eb64f903bd5bbddccafa0c6e2abe778dc2725f5ca865c3dffe9e3d2f0d4e6"
+          },
+          "over": {
+            "file": "promote-bn-over.png",
+            "sha256": "375b609a26871913a75a03351a85cc90e1e1e7e97c2b62ef8b0878aa6dda5214"
+          }
+        },
+        "br": {
+          "under": {
+            "file": "promote-br-under.png",
+            "sha256": "4d2562e270a2fc82cf933209f68644a9d42c25d62504f367064bae8a50e0668d"
+          },
+          "body": {
+            "file": "promote-br-body.png",
+            "sha256": "aab9d6be505b83ddae3315a5357dd886420797599decaf612589747218660294"
+          },
+          "over": {
+            "file": "promote-br-over.png",
+            "sha256": "dae3d1fd8151c1424bca5eaf2a3425689226eb86946274e2a7c2cb06d579f75e"
+          }
+        },
+        "wb": {
+          "under": {
+            "file": "promote-wb-under.png",
+            "sha256": "f2c3b85682d6d65108264f1a54cf6ddb6d4cec28552f63b8f4ecddf5d1873466"
+          },
+          "body": {
+            "file": "promote-wb-body.png",
+            "sha256": "26709c0a8fe89adf7abd8d88a7ad28c555e9247b7ab185412f211676a3b07cb1"
+          },
+          "over": {
+            "file": "promote-wb-over.png",
+            "sha256": "37d14e5e992d6929a0a96c553c5974b797105fbdbcfb16a8e8eb842bf7dd24bd"
+          }
+        },
+        "wn": {
+          "under": {
+            "file": "promote-wn-under.png",
+            "sha256": "b18707ab308f80649fce3902bb34737ad5850397a683d050f000301f2e1c3af8"
+          },
+          "body": {
+            "file": "promote-wn-body.png",
+            "sha256": "74c3f7692c2338d4c5be05cda460ef5c932a5cd385df0d2380671d1908bb7051"
+          },
+          "over": {
+            "file": "promote-wn-over.png",
+            "sha256": "2d7ce2b3ad3f44e3f65ed722d96498311fee7b3d9c00d09e7f8e3cbfb41a5586"
+          }
+        },
+        "wr": {
+          "under": {
+            "file": "promote-wr-under.png",
+            "sha256": "5ad23c96e52082ac930b261fd4ea856bff6f00e5c09b11775bedda040e6f3e9f"
+          },
+          "body": {
+            "file": "promote-wr-body.png",
+            "sha256": "879ac89627c609e07e5a09917b3f1ab9f082af114db2190474bc967372d392ad"
+          },
+          "over": {
+            "file": "promote-wr-over.png",
+            "sha256": "5cbfc1bd175d47fe2904044012974f8734941959fb4c6056e18ca1019daf21da"
+          }
+        }
+      }
+    }
+  }
+}

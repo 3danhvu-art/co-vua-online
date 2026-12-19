@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="重看一局 WeirdChess 中的火山飞石，体验加入棋子技能、卡牌和天气的国际象棋。">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="alternate" hreflang="vi" href="/gioi-thieu/">
+<link rel="alternate" hreflang="en-US" href="/gioi-thieu/en-US/">
+<link rel="alternate" hreflang="en-GB" href="/gioi-thieu/en-GB/">
+<link rel="alternate" hreflang="de" href="/gioi-thieu/de/">
+<link rel="alternate" hreflang="zh-CN" href="/gioi-thieu/zh-CN/">
+<link rel="alternate" hreflang="zh-TW" href="/gioi-thieu/zh-TW/">
+<link rel="alternate" hreflang="x-default" href="/gioi-thieu/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="../assets/mark.png">
+<title>WeirdChess｜游戏介绍</title>
+<style>
+@font-face{font-family:Be Vietnam Pro;src:url(../assets/be-vietnam-pro-latin.woff2) format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Be Vietnam Pro;src:url(../assets/be-vietnam-pro-vietnamese.woff2) format('woff2');font-style:normal;font-weight:700;font-display:swap;unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+:root{color-scheme:dark;--bg:#17120f;--floor:#1e1814;--ink:#f1e5cf;--sub:#cbbba2;--line:#5c4733;--gold:#f2c14e;--gold-hi:#ffe096;--ice:#a6d3df;--title:'Be Vietnam Pro',system-ui,sans-serif;--body:system-ui,sans-serif;--mono:ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.6}
+a{color:inherit}html{scroll-padding-top:16px}a:focus-visible,summary:focus-visible{outline:3px solid var(--ice);outline-offset:5px}
+.wrap{width:min(1160px,calc(100% - 72px));margin-inline:auto}
+.skip{position:absolute;left:12px;top:12px;z-index:9;background:var(--gold);color:var(--bg);padding:8px 14px;transform:translateY(-160%)}.skip:focus{transform:none}
+header.top{border-bottom:1px solid var(--line)}.top-inner{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:18px;min-height:73px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:700 clamp(1rem,2vw,1.2rem)/1 var(--title);text-decoration:none;white-space:nowrap}.brand img{width:28px;height:28px;image-rendering:pixelated}.brand b{color:var(--gold)}
+nav{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:flex-end;align-items:center;line-height:1.2;min-width:0}nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;text-decoration:none;color:var(--sub);font-size:.9rem}nav a:hover{color:var(--gold-hi);text-decoration:underline;text-underline-offset:5px}
+.lang-select{position:relative;justify-self:end}
+.lang-select summary{display:grid;place-content:center;min-height:44px;min-width:49px;padding:0 8px;border:1px solid var(--line);border-radius:3px;background:var(--floor);cursor:pointer;color:var(--gold-hi);font:.8rem/1 var(--mono)}
+.lang-select summary::-webkit-details-marker{display:none}
+.lang-select[open] summary,.lang-select summary:hover{border-color:var(--gold)}
+.lang-select ul{position:absolute;inset-inline-end:0;top:100%;margin:4px 0 0;padding:5px;list-style:none;min-width:170px;background:var(--floor);border:1px solid var(--line);box-shadow:0 6px 18px #09060380;z-index:7}
+.lang-select a{display:flex;align-items:center;min-height:44px;padding:6px 8px;text-decoration:none;white-space:nowrap;font-size:.9rem}
+.lang-select a:hover,.lang-select a[aria-current]{background:var(--bg);color:var(--gold-hi)}
+.hero{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;gap:clamp(28px,5.7vw,82px);padding-block:clamp(35px,6vw,82px)}
+.hero-copy{min-width:0;max-width:600px}
+h1,h2,h3{font-family:var(--title);margin:0;line-height:1.17}
+h1{font-size:clamp(2.25rem,5.1vw,4.35rem);letter-spacing:-.037em;max-width:15ch;text-wrap:balance}h1 span{color:var(--gold-hi)}
+.lead{color:var(--sub);font-size:clamp(1rem,1.54vw,1.17rem);line-height:1.63;max-width:45ch;margin:19px 0 12px}.hero-note{max-width:43ch;color:var(--sub);font-size:.93rem;line-height:1.55;margin:0}
+.cta{display:inline-flex;min-height:44px;align-items:center;gap:9px;color:var(--gold-hi);font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.cta:hover{color:var(--ink)}.cta svg{width:16px;height:16px}
+figure{margin:0}
+.replay{border:0;padding:0;margin:0;min-inline-size:0;width:min(100%,470px);justify-self:center}
+.replay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;color:var(--sub);font-size:.82rem}
+.replay-head strong{color:var(--ink);font-family:var(--title);font-size:.88rem}
+.replay-theme{display:inline-flex;align-items:center;gap:7px;color:var(--gold-hi);white-space:nowrap}
+.replay-theme img{width:18px;height:18px;image-rendering:pixelated}
+.a11y,.scene-radio{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0}
+.scene-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:7px}
+.scene-controls label{display:grid;place-items:center;text-align:center;min-height:44px;padding:5px 4px;border:1px solid var(--line);background:var(--floor);color:var(--sub);font-weight:700;font-size:clamp(.75rem,2.4vw,.9rem);line-height:1.22;cursor:pointer}
+.scene-controls label:hover{border-color:var(--gold);color:var(--ink)}
+#frame-9:checked~.scene-controls label[for=frame-9],#frame-1:checked~.scene-controls label[for=frame-1],#frame-hit:checked~.scene-controls label[for=frame-hit]{color:var(--bg);background:var(--gold);border-color:var(--gold)}
+#frame-9:focus-visible~.scene-controls label[for=frame-9],#frame-1:focus-visible~.scene-controls label[for=frame-1],#frame-hit:focus-visible~.scene-controls label[for=frame-hit]{outline:3px solid var(--ice);outline-offset:2px}
+.hero-art{display:none;min-width:0}
+#frame-9:checked~.stage .scene-9,#frame-1:checked~.stage .scene-1,#frame-hit:checked~.stage .scene-hit{display:block}
+.stage figcaption{min-height:5.2em}.stage figcaption b{color:var(--ink)}
+
+.hero-art img,.feature-art picture,.feature-art img,.full-shot img{display:block;width:100%;height:auto}
+.hero-art img{aspect-ratio:1;border:1px solid var(--line)}
+.hero-art figcaption,.feature-art figcaption,.full-shot figcaption{padding-top:8px;font-size:.84rem;color:var(--sub);margin:0}
+.feature-art{justify-self:center;min-width:0;width:min(100%,540px)}
+.feature-art img,.full-shot img{border:1px solid var(--line)}
+.full-shot{border-top:1px solid var(--line);padding-top:10px;margin-top:22px}
+.full-shot summary{width:fit-content;min-height:44px;display:list-item;align-content:center;cursor:pointer;color:var(--gold-hi);font-weight:700}
+.full-shot figure{padding-top:10px}
+.rule{border-top:1px solid var(--line)}
+.section{padding-block:clamp(36px,5.1vw,68px)}.title{font-size:clamp(1.7rem,3.7vw,2.85rem);letter-spacing:-.026em;text-wrap:balance}
+.explain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.96fr);gap:22px clamp(28px,5vw,76px);align-items:start}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.12fr));gap:18px 32px;align-items:start;padding-block:28px}
+.compare .title{font-size:clamp(1.55rem,2.6vw,2.2rem);text-wrap:balance}
+.compare p,.story p{color:var(--sub);margin:6px 0 0;font-size:1rem}
+.mode-section{background:var(--floor)}.mode{border-left:1px solid var(--line);padding:2px 0 3px 17px}.mode h3{font-size:1.05rem;color:var(--gold-hi)}
+.features{margin-top:18px}.feature{margin:0 0 16px}.feature h3{font-size:1.05rem}.feature p{max-width:55ch}
+.showcase{background:var(--floor)}.showcase .section{padding-top:39px}.showcase p{margin:9px 0 22px;color:var(--sub)}.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.skin{border:1px solid var(--line);padding:10px;padding-bottom:12px;background:var(--bg);min-width:0}.skin img{width:100%;aspect-ratio:1.7;object-fit:contain;display:block;background:#201915;image-rendering:pixelated}.skin figcaption{margin:5px 3px 1px;padding:0;color:var(--ink);font-size:.87rem}
+
+footer{padding-block:21px 32px;display:flex;align-items:baseline;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;color:var(--sub);font-size:.88rem}footer p{margin:0}footer a{color:var(--gold-hi)}
+
+@media(max-width:850px){.wrap{width:calc(100% - 48px)}.hero{gap:26px}.compare{gap:14px 19px}}
+@media(max-width:690px){.wrap{width:calc(100% - 36px)}.top-inner{min-height:60px}.top-inner nav{gap:8px 15px}.top-inner nav a{font-size:.88rem}.hero,.explain,.compare{grid-template-columns:minmax(0,1fr)}.hero{padding-top:35px;padding-bottom:27px;gap:19px}.lead{margin-top:12px}.replay{width:min(100%,400px);justify-self:start}.stage figcaption{min-height:4.6em}.compare{gap:12px;padding-block:24px}.mode{border-left:0;border-top:1px solid var(--line);padding:11px 0 0}.feature-art{display:grid;justify-items:start;justify-self:start}.feature-art picture{width:min(100%,320px)}.feature-art img{aspect-ratio:259/302;object-fit:contain}.skins{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.skin:first-child{grid-column:1/-1}.skin:first-child img{max-height:170px}}
+@media(max-width:560px){.top-inner{grid-template-columns:minmax(0,1fr) auto;row-gap:1px}.brand{grid-column:1/-1;padding-top:11px}.top-inner nav{justify-content:flex-start}.lang-select summary{min-width:42px}}
+@media(max-width:355px){.wrap{width:calc(100% - 28px)}.brand{gap:5px}.brand img{width:23px;height:23px}.top-inner nav{column-gap:8px}.top-inner nav a{font-size:.78rem}}
+</style>
+</head>
+<body id="top">
+<a href="#noi-dung" class="skip">跳至主要内容</a>
+<header class="top"><div class="wrap top-inner">
+<a class="brand" href="#top" aria-label="WeirdChess，返回顶部"><img class="" src="../assets/mark.png" alt="" decoding="async"><span>Weird<b>Chess</b></span></a>
+<nav aria-label="主导航"><a href="#co-che">玩法</a><a href="#giao-dien">棋盘主题</a><a href="#lien-he">联系</a></nav>
+<!-- intro-language:start -->
+<details class="lang-select">
+<summary aria-label="语言：简体中文">简中</summary>
+<ul>
+<li><a href="/gioi-thieu/" lang="vi" hreflang="vi">Tiếng Việt</a></li>
+<li><a href="/gioi-thieu/en-US/" lang="en-US" hreflang="en-US">English (US)</a></li>
+<li><a href="/gioi-thieu/en-GB/" lang="en-GB" hreflang="en-GB">English (UK)</a></li>
+<li><a href="/gioi-thieu/de/" lang="de" hreflang="de">Deutsch</a></li>
+<li><a href="/gioi-thieu/zh-CN/" lang="zh-CN" hreflang="zh-CN" aria-current="page">简体中文</a></li>
+<li><a href="/gioi-thieu/zh-TW/" lang="zh-TW" hreflang="zh-TW">繁體中文</a></li>
+</ul>
+</details>
+<!-- intro-language:end -->
+</div></header>
+<main id="noi-dung">
+<section class="wrap hero" aria-labelledby="tieu-de">
+<div class="hero-copy">
+<h1 id="tieu-de">当棋盘也会<span>出招</span></h1>
+<p class="lead">在 WeirdChess，天气会让原本安全的格子变得危险。走棋时，还得算上棋子的技能，以及对手可能打出的卡牌。</p>
+<p class="hero-note">看看同一盘棋的三个时刻：火山飞石预警标出了 <strong>a6</strong> 和 <strong>a2</strong>。飞石落下时，哪一方的棋子还留在这两格？</p>
+</div>
+<fieldset class="replay">
+<legend class="a11y">回看火山飞石的三个时刻</legend>
+<div class="replay-head"><strong>本地 Weird 对局</strong><span class="replay-theme"><img class="" src="../assets/lava.png" alt="" decoding="async"> 熔岩</span></div>
+<input type="radio" class="scene-radio" id="frame-9" name="replay" checked aria-controls="scene-9">
+<input type="radio" class="scene-radio" id="frame-1" name="replay" aria-controls="scene-1">
+<input type="radio" class="scene-radio" id="frame-hit" name="replay" aria-controls="scene-hit">
+<div class="scene-controls">
+<label for="frame-9">还剩 9 步</label>
+<label for="frame-1">还剩 1 步</label>
+<label for="frame-hit">飞石落下</label>
+</div>
+<div class="stage">
+<figure class="hero-art scene-9" id="scene-9">
+<img src="../assets/forecast.webp" width="704" height="704" alt="俯视棋盘：左侧的 a6 和 a2 带有预警标记，白兵仍在 a2。">
+<figcaption><b>棋盘标出了 a6 和 a2。</b> 再走 9 步，火山飞石就会落在这两格。白兵仍在 a2。</figcaption>
+</figure>
+<figure class="hero-art scene-1" id="scene-1">
+<img src="../assets/one-move.webp" width="704" height="704" alt="白兵已经走到 a3；黑兵刚走进仍带预警标记的 a6。">
+<figcaption><b>a2 已空，a6 却还有棋子。</b> 白兵撤出了 a2；只剩 1 步时，黑兵刚走到 a6。</figcaption>
+</figure>
+<figure class="hero-art scene-hit" id="scene-hit">
+<img src="../assets/impact.webp" width="704" height="704" alt="飞石落下后，a6 的黑兵身上出现了状态图标；a2 无棋子。">
+<figcaption><b>火山飞石砸中 a6 的黑兵。</b> 黑兵陷入眩晕和灼烧；a2 无棋子可被击中。</figcaption>
+</figure>
+</div>
+</fieldset>
+</section>
+<section class="rule mode-section" aria-labelledby="che-do-title"><div class="wrap">
+<div class="compare">
+<h2 class="title" id="che-do-title">经典与 Weird</h2>
+<div class="mode"><h3>经典国际象棋</h3><p>沿用熟悉的国际象棋规则，没有棋子技能、卡牌或天气。</p></div>
+<div class="mode"><h3>Weird 模式</h3><p>仍然要计算棋路，但技能、卡牌和格子效果随时可能打乱你的计划。</p></div>
+</div></div></section>
+<section class="rule mechanics" id="co-che" aria-labelledby="co-che-title"><div class="wrap section">
+<div class="explain">
+<div class="story">
+<h2 class="title" id="co-che-title">Weird 对局：准备与实战</h2>
+<div class="features">
+<div class="feature"><h3>开局前：选择技能和牌组</h3><p>在 WeirdChess 设置中为棋子分配技能，并组好一套 20 张牌的牌组。眩晕就是可选卡牌之一。</p></div>
+<div class="feature"><h3>对局中：留意预警格</h3><p>上面的火山飞石就是一个例子。落子前先看预警标记，就知道哪些格子即将受到影响。</p></div>
+</div>
+</div>
+<figure class="feature-art">
+<picture><source media="(max-width:690px)" srcset="../assets/stun-card.webp"><img src="../assets/deck.webp" width="1440" height="900" alt="越南语牌组编辑界面截图：桌面端为全屏，手机端为眩晕牌特写。"></picture>
+<figcaption>WeirdChess 牌组编辑界面（越南语实机截图）。</figcaption>
+</figure>
+</div>
+
+</div></section>
+<section class="showcase rule" id="giao-dien" aria-labelledby="giao-dien-title"><div class="wrap section">
+<h2 class="title" id="giao-dien-title">换个棋盘主题</h2><p>看看游戏里的几款棋盘主题，从樱花到宠物，各有风格。</p>
+<div class="skins">
+<figure class="skin"><img class="" src="../assets/sakura.png" alt="带樱花装饰的粉色棋盘" decoding="async"><figcaption>Sakura Blossom</figcaption></figure>
+<figure class="skin"><img class="" src="../assets/royal.png" alt="深红色的 Royal Crimson 棋盘" decoding="async"><figcaption>Royal Crimson</figcaption></figure>
+<figure class="skin"><img class="" src="../assets/pet.png" alt="宠物主题棋盘" decoding="async"><figcaption>Pet Board</figcaption></figure>
+</div></div></section>
+</main>
+<div class="rule"><footer class="wrap" id="lien-he"><p><strong>WeirdChess</strong></p><p>支持：<a href="mailto:dovusupport@gmail.com">dovusupport@gmail.com</a></p></footer></div>
+<!-- Font redistribution notice: Be Vietnam Pro
+Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-ThinItalic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-ExtraLight.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-ExtraLightItalic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-Light.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-LightItalic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-Regular.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-Italic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-Medium.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-MediumItalic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-SemiBold.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-SemiBoldItalic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-Bold.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-BoldItalic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-ExtraBold.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-ExtraBoldItalic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-Black.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro) BeVietnamPro-BlackItalic.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (https://github.com/bettergui/BeVietnamPro)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body>
+</html>

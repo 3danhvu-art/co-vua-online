@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Color } from '../../rules';
 import { nameOf, parseSquare, type WeirdState } from '../board';
+import { withCards } from '../cards/test-utils';
 import { evaluateWeirdBaseline, MATE, type WeirdEvaluator } from '../engine';
-import { advanceWeird, legalMoves, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
+import { advanceWeird, legalMoves, playAction, weirdInCheck, weirdStatus, withSeen, type MoveInput } from '../game';
 import type { WeirdMove } from '../moves';
 import { setup, withWeather } from '../test-utils';
 import { searchWeirdBot } from './search';
@@ -84,6 +85,38 @@ describe('searchWeirdBot', () => {
     expect(lost(fallback.candidates)).toBeLessThanOrEqual(-MATE / 2);
   });
 
+  // Only the Black knight can capture e5. In an active Ghost phase, that board capture is illegal.
+  const ghostBeforePush = (turns: number, paused?: true) => {
+    const base = setup('6k1/p7/2n5/8/4P3/8/8/6K1 w - - 0 1');
+    return withCards(base, (cards) => ({
+      ...cards, ghost: { color: 'b', turns, paused, at: {}, pieceId: base.board[parseSquare('c6')!]!.id },
+    }));
+  };
+  const push: MoveInput = { from: 'e4', to: 'e5', via: 'normal' };
+  const pawnOnE5: WeirdEvaluator = (position) => position.board[parseSquare('e5')!]?.type === 'p' ? 100 : -400;
+
+  it.each([2, Infinity])('search: pha Ma bắt buộc (%s) không sinh nước quân thật', (turns) => {
+    const root = ghostBeforePush(turns);
+    const forced = child(root, push);
+    expect(playAction(forced, { from: 'c6', to: 'e5' })).toBeNull();
+    expect(playAction(forced, { ghost: null })).not.toBeNull();
+    expect(searchWeirdBot(forced, { maxNodes: 0 }).candidates).toEqual([]);
+
+    const result = searchWeirdBot(root, { maxDepth: 2, maxNodes: 128, viewer: 'w', evaluate: pawnOnE5 });
+    const pushed = result.candidates.find(({ move }) => move.from === push.from && move.to === push.to);
+    expect(pushed?.score).toBe(100);
+    expect(result.depth).toBeGreaterThanOrEqual(1);
+    expect(result.nodes).toBeLessThanOrEqual(128);
+    expect(result.candidates.every(({ move }) => playAction(root, move) !== null)).toBe(true);
+  });
+
+  it.each([ghostBeforePush(0), ghostBeforePush(2, true)])('search: luật v2 Ma đã hết hoặc tạm ngắt vẫn được đi quân thật (%#)', (fixture) => {
+    const root = { ...fixture, cards: { ...fixture.cards!, rules: 2 as const } };
+    const forced = child(root, push);
+    expect(playAction(forced, { from: 'c6', to: 'e5' })).not.toBeNull();
+    expect(searchWeirdBot(root, { maxDepth: 1, evaluate: pawnOnE5 }).candidates.find(({ move }) => move.to === 'e5')?.score).toBe(-400);
+  });
+
   it('search: tôn trọng deadline', () => {
     let clock = 0;
     const state = setup('k7/8/8/8/8/8/1q6/K6R w - - 0 1');
@@ -155,10 +188,10 @@ describe('searchWeirdBot', () => {
   });
 
   it('search: lặp thế chấm hòa, không làm bẩn bảng', () => {
-    // Chỉ hai Mã đi được (Vua bị choáng, không có thời tiết nên choáng không giảm).
+    // Hai Vua và hai Tượng bị khoá hoàn toàn trong góc, chỉ hai Mã đi được; không bộ đếm nào đổi giữa các ply.
     // 1.Nf3 Nf6 2.Ng5 Ng8 3.Nf3 lặp lại thế sau 1.Nf3 (lặp trên đường đi); 1.Nh3 Nh6 2.Ng5 Ng8 3.Nf3 tới cùng thế, cùng halfmove, mà không lặp.
     // Ghi điểm dính lặp vào bảng sẽ làm nhánh 1.Nh3 nhận nhầm điểm 0 của nhánh lặp.
-    const state = setup('k5n1/8/8/8/8/8/8/K5N1 w - - 0 1', {}, { a1: { stun: 1 }, a8: { stun: 1 } });
+    const state = setup('kb4n1/p1p5/P1P5/8/8/p1p5/P1P5/KB4N1 w - - 0 1');
     const evaluate = hashedEvaluate(23);
     const { candidates, depth } = searchWeirdBot(state, { maxDepth: 5, evaluate });
     expect(depth).toBe(5);

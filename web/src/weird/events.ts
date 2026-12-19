@@ -1,3 +1,4 @@
+import { copyFor } from '../i18n/extended/copy';
 import { ABILITY_INFO, ABILITY_KINDS, type Color, type MoveKind, type PieceType, type WeirdEvent } from 'shared';
 import { type Translate, vietnamese } from '../i18n/locale';
 import { CARD, PIECE_KIND } from '../ui/game-data';
@@ -5,23 +6,25 @@ import type { LogEvent } from '../ui/weird';
 
 /** Tên ability theo kiểu nước (chỉ các kiểu tiêu ability). */
 const KIND_NAME: Partial<Record<MoveKind, string>> = {
-  boost: 'Pushing Confident', quick: 'Quick Feet', jump: 'Jump', bash: 'Bash Push', forceCastle: 'Force Castle',
+  boost: 'Pushing Confident', quick: 'Quick Feet', jump: 'Jump', bash: 'Bash Push', forceCastle: 'Force Castle', swap: 'Dịch Chuyển',
 };
 const BACK = 'rnbqkbnr';
 
-/** Quân Trợ Quân có định danh 'R' + phe + số thứ tự (không có ô xuất phát). */
+/** Quân Trợ Quân có định danh 'R' + phe + số; quân Phục Sinh có 'V' + phe + loại + số. */
 const isReinforced = (id: string) => id[0] === 'R';
+const isRevived = (id: string) => id[0] === 'V';
 
-/** Tên quân theo ô xuất phát, ví dụ "Mã b1"; quân Trợ Quân gọi chung "Trợ Quân trắng" (không lộ loại). */
+/** Tên quân theo ô xuất phát, ví dụ "Mã b1"; Trợ Quân gọi chung "Trợ Quân trắng"; Phục Sinh theo loại + phe. */
 export function pieceName(id: string, t: Translate = vietnamese): string {
   if (isReinforced(id)) return t('coloredPiece', t('card.reinforce'), t(id[1] === 'w' ? 'whiteColor' : 'blackColor'));
+  if (isRevived(id)) return t('coloredPiece', t(PIECE_KIND[id[2] as keyof typeof PIECE_KIND]), t(id[1] === 'w' ? 'whiteColor' : 'blackColor'));
   const rank = id[1];
   const type = rank === '2' || rank === '7' ? 'p' : BACK[id.charCodeAt(0) - 97];
   return t('coloredPiece', t(PIECE_KIND[type as keyof typeof PIECE_KIND]), id);
 }
 
-/** Phe của quân theo ô xuất phát; quân Trợ Quân ('Rw1', 'Rb0') theo ký tự phe. */
-export const sideOf = (id: string): Color => (isReinforced(id) ? (id[1] as Color) : id[1] <= '2' ? 'w' : 'b');
+/** Phe của quân theo ô xuất phát; Trợ Quân ('Rw1') hoặc Phục Sinh ('Vwq1') theo ký tự phe. */
+export const sideOf = (id: string): Color => (isReinforced(id) || isRevived(id) ? (id[1] as Color) : id[1] <= '2' ? 'w' : 'b');
 
 /** Bên xem nhật ký (null = hiện thật, ví dụ sau ván) và loại quân Trợ Quân vừa đặt (cho chủ lá). */
 export type DescribeOptions = { viewer?: Color | null; placed?: PieceType };
@@ -38,7 +41,7 @@ export function describe(
   if (!line) return null;
   // Lộ Diện và bóng giả tan là do bên kia gây ra (quân trong sự kiện là quân bị nhắm).
   if (event.type === 'expose' || event.type === 'ghostHit') return { side: sideOf(event.piece) === 'w' ? 'b' : 'w', ...line };
-  if ('piece' in event) return { side: sideOf(event.piece), ...line };
+  if ('piece' in event && event.piece !== undefined) return { side: sideOf(event.piece), ...line };
   if ('color' in event) return { side: event.color, ...line };
   return turn ? { side: turn, ...line } : null;
 }
@@ -50,10 +53,10 @@ function moveText(event: Extract<WeirdEvent, { type: 'move' }>, t: Translate): {
   if (event.kind === 'forceCastle') {
     // Vua sang cột g thì Xe ở h, sang cột c thì Xe ở a, cùng hàng.
     const rook = `${event.to[0] === 'g' ? 'h' : 'a'}${event.to[1]}`;
-    return { text: t('events.0Uses1', pieceName(rook, t), 'Force Castle'), kind: 'ability' };
+    return { text: t('events.0Uses1', pieceName(rook, t), copyFor(t, 'Force Castle')), kind: 'ability' };
   }
   if (event.kind === 'boost') return { text: t('events.0BoostMove', pieceName(event.piece, t)), kind: 'ability' };
-  return { text: t('events.0Uses1', pieceName(event.piece, t), KIND_NAME[event.kind] ?? event.kind), kind: 'ability' };
+  return { text: t('events.0Uses1', pieceName(event.piece, t), copyFor(t, KIND_NAME[event.kind] ?? event.kind)), kind: 'ability' };
 }
 
 /**
@@ -93,7 +96,7 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
       return { text: t('events.shieldOf0Blocks1', name(event.piece), name(event.by)), kind: 'ability' };
     case 'ignore':
       return {
-        text: t('events.breakOf0Ignores1Of2', name(event.piece), event.abilities.map((a) => ABILITY_INFO[a].name).join(', '), name(event.target)),
+        text: t('events.breakOf0Ignores1Of2', name(event.piece), event.abilities.map((a) => copyFor(t, ABILITY_INFO[a].name)).join(', '), name(event.target)),
         kind: 'ability',
       };
     case 'boom':
@@ -139,7 +142,7 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
     case 'expose':
       return {
         text: event.abilities.length
-          ? t('events.expose', name(event.piece), event.abilities.map((a) => ABILITY_INFO[a].name).join(', '))
+          ? t('events.expose', name(event.piece), event.abilities.map((a) => copyFor(t, ABILITY_INFO[a].name)).join(', '))
           : t('events.exposeNothing', name(event.piece)),
         kind: 'card',
       };
@@ -151,5 +154,23 @@ function describeText(event: WeirdEvent, t: Translate, extra: boolean, options: 
       return { text: t('events.ghostHit', name(event.piece), event.square), kind: 'card' };
     case 'ghostEnd':
       return { text: t('events.ghostEnd'), kind: 'card' };
+    case 'chilled':
+      return { text: t('events.0Chilled', name(event.piece), event.turns), kind: 'ability' };
+    case 'revive':
+      return { text: t('events.0Revived', t(PIECE_KIND[event.kind as keyof typeof PIECE_KIND]), event.square), kind: 'ability' };
+    case 'skipTurn':
+      return { text: t('events.skipTurn', t(event.color === 'w' ? 'white' : 'black')), kind: 'ability' };
+    // Luật mới (ruleset 4).
+    case 'bless':
+      return { text: t('events.bless', name(event.piece)), kind: 'ability' };
+    case 'rest':
+      return { text: t('events.rest', name(event.piece), event.left), kind: 'ability' };
+    case 'return':
+      return { text: t('events.return', name(event.piece), event.square), kind: 'ability' };
+    case 'gamble':
+      return { text: t(event.kept ? 'events.gamble' : 'events.gambleDropped', name(event.piece), event.roll), kind: 'ability' };
+    // Sự kiện thử của QA (cổng, bệnh, trượt, lạnh...) chưa có dòng nhật ký trên web.
+    default:
+      return null;
   }
 }

@@ -3,7 +3,7 @@ import { SKINS, type SkinDef } from '../ui/skin';
 
 /** Đọc Wpoint và skin từ Supabase. Mọi thay đổi số dư nằm trong hàm SQL; trình duyệt chỉ đọc và gọi buy_skin, equip_skin. */
 
-export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'special';
 export type SkinSource = 'default' | 'shop' | 'event' | 'topup';
 export type CatalogSkin = { id: string; baseTheme: 'dark' | 'light' | null; price: number | null; source: SkinSource; rarity: Rarity; sort: number };
 export type ShopState = { skins: CatalogSkin[]; owned: string[]; equipped: string };

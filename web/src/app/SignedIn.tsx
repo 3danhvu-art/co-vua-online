@@ -2,7 +2,10 @@ import { useLocale } from '../i18n/LocaleProvider';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import OnlineGame from '../online/OnlineGame';
+import AccountOnboarding from '../guide/AccountOnboarding';
+import { resetAccountTour } from '../guide/tourState';
 import type { useOnline } from '../online/useOnline';
+import { useRoomInviteCleanup } from '../social/roomInvites';
 import { useWallet } from '../shop/WalletContext';
 import type { GameWpoint } from '../shop/wpoint';
 import { Menu } from '../ui/pages';
@@ -21,6 +24,7 @@ export type SignedInView = {
 };
 
 type Props = {
+  userId: string;
   online: typeof useOnline;
   serverUrl: string;
   getToken: () => Promise<string>;
@@ -36,14 +40,15 @@ type Props = {
 };
 
 /** Render với key = userId để mỗi tài khoản có một kết nối riêng. */
-export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
+export default function SignedIn({ userId, online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
   const { t } = useLocale();
   const online = useOnlineHook(serverUrl, getToken);
-  const { connection, ready, searching, game, notice, rating } = online.state;
+  const { connection, ready, searching, searchMode, room, roomError, game, notice, rating } = online.state;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const path = useRef(pathname);
   path.current = pathname;
+  useRoomInviteCleanup(room?.code ?? null);
 
   // Mỗi lần bắt đầu tìm trận thì đếm lại từ 0.
   const [seconds, setSeconds] = useState<number | null>(null);
@@ -60,6 +65,23 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
   useEffect(() => {
     if (rating) onRating(rating.after);
   }, [rating, onRating]);
+
+  // Server đọc tên, avatar và khung lúc kết nối. Đổi xong thì nối lại (khi đang rảnh) để trận sau
+  // đối thủ thấy bản mới; đang chờ phòng, tìm trận hay đang chơi thì đợi xong mới nối lại.
+  const look = profile ? `${profile.name}|${profile.avatar ?? ''}|${profile.frame ?? ''}` : null;
+  const sentLook = useRef(look);
+  const reconnect = online.reconnect;
+  const idle = !game && !searching && !room;
+  useEffect(() => {
+    if (look === null) return;
+    if (sentLook.current === null) {
+      sentLook.current = look;
+      return;
+    }
+    if (look === sentLook.current || !idle || connection !== 'online') return;
+    sentLook.current = look;
+    reconnect();
+  }, [look, idle, connection, reconnect]);
 
   // Ván rank xong: server đã cộng Wpoint cùng lúc ghi ván, nên tải lại số dư và xem ván này được bao nhiêu.
   const wallet = useWallet();
@@ -97,16 +119,26 @@ export default function SignedIn({ online: useOnlineHook, serverUrl, getToken, p
     menu: unfinished ? (
       <Navigate to="/play" replace />
     ) : profile ? (
-      <Menu
-        {...chrome}
-        profile={{ name: profile.name, ratingWeird: null, ratingClassic: profile.rating }}
-        searching={searching ? (seconds ?? 0) : null}
-        onSearch={online.search}
-        onCancel={online.cancel}
-        connected={connected}
-        onRetry={connection === 'failed' ? online.reconnect : undefined}
-        notice={notice && t(notice)}
-      />
+      <>
+        <Menu
+          {...chrome}
+          profile={{ name: profile.name, avatar: profile.avatar, frame: profile.frame, ratingWeird: null, ratingClassic: profile.rating }}
+          searching={searching ? (seconds ?? 0) : null}
+          searchingMode={searchMode}
+          onSearch={online.search}
+          onCancel={online.cancel}
+          room={room}
+          roomError={roomError}
+          onCreateRoom={online.createRoom}
+          onJoinRoom={online.joinRoom}
+          onCancelRoom={online.cancelRoom}
+          connected={connected}
+          onRetry={connection === 'failed' ? online.reconnect : undefined}
+          notice={notice && t(notice)}
+          onReplayOnboarding={() => resetAccountTour(userId)}
+        />
+        <AccountOnboarding userId={userId} name={profile.name} />
+      </>
     ) : profileFailed ? (
       <Shell {...chrome}>
         <p className="wc-error" role="alert">

@@ -1,15 +1,51 @@
 /**
  * Hai lớp canvas VFX của AI 2 phủ lên 8x8 ô của bàn pixel: `under` dưới quân, `over` trên quân.
  * Hiệu ứng lặp (tile thời tiết, dấu trạng thái, cảnh báo ô) chạy theo thế cờ; hiệu ứng một lần chỉ chạy
- * khi ván tiến đúng một nước (không chạy khi tải lại trang hay Đi lại).
+ * cho hành động mới nhất (không chạy khi tải lại trang hay Đi lại).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { WeirdState } from 'shared';
+import { APPROVED_CARD_SHOTS, warmApprovedCard, warmApprovedCards } from '../vfx/approvedCards';
+import { supportPose } from '../vfx/approvedCardsSupport';
+import type { CardLoop, CardShot } from './cardPresentation';
+import { isReducedMotion } from './cardMotion';
+import type { Color, WeirdState } from 'shared';
+import { soundManager } from '../audio/soundManager';
+import type { WeirdSfxName } from '../audio/themes';
 import type { PieceCode } from '../ui/game-data';
-import { type Board, playEffect, startAmbient, startWarning } from '../vfx';
-import { type Loop, loopsOf, type Shot, type Warning, warningsOf } from './vfxPlan';
+import { type Board, playEffect, prepareEffect, startAmbient, startWarning } from '../vfx';
+import { type Loop, loopsOf, type Shot, warningsOf } from './vfxPlan';
+import { shotTiming } from './weirdSfx';
 
-export type VfxShots = { id: number; shots: readonly Shot[] };
+export type VfxShots = { id: number; shots: readonly (Shot|CardShot)[]; sounds?: readonly WeirdSfxName[];
+  cardCastAt?: number; fogCast?: boolean; fogEntrance?: boolean; terrainDelay?: readonly string[];
+};
+const noLoops: readonly CardLoop[]=[];
+const cardName=(name:string)=>Object.hasOwn(APPROVED_CARD_SHOTS,name);
+function isCardLoop(loop: Loop|CardLoop): loop is CardLoop { return 'identity' in loop; }
+function useCastMotion() {
+  const [quiet,setQuiet]=useState(isReducedMotion);
+  useEffect(()=>{
+    const update=()=>setQuiet(isReducedMotion());
+    const m=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+    const observer=new MutationObserver(update);
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion','data-move-effects']});
+    m?.addEventListener('change',update);
+    return ()=>{observer.disconnect();m?.removeEventListener('change',update);};
+  },[]);
+  return quiet;
+}
+function stunPose(board:HTMLElement,square:string,delay:number,scale:number) {
+  const node=board.querySelector<HTMLElement>('[data-sq="'+square+'"] .wcb-piece:not(.ghost) .px');
+  if(!node?.animate)return undefined;
+  const translate=(x:number,y:number)=>'translate('+(x*scale)+'px,'+(y*scale)+'px)';
+  const frames=[
+    {transform:'none',offset:0},{transform:'none',offset:.56},{transform:translate(0,3),offset:160/280},
+    {transform:translate(2,-1),offset:200/280},{transform:translate(-1,1),offset:240/280},{transform:'none',offset:1},
+  ];
+  const anim=node.animate(frames.map(frame=>({...frame,easing:'steps(1,end)'})),{duration:280,delay});
+  return ()=>anim.cancel();
+}
+
 type Box = { size: number; left: number; top: number };
 
 const images = new Map<string, HTMLImageElement>();
@@ -26,16 +62,40 @@ function sprite(src: string): Promise<HTMLImageElement | null> {
   return ready.decode().then(() => ready, () => null);
 }
 
-export default function WeirdVfx({ state, shots, orientation, pieceSrc }: {
+export default function WeirdVfx({ state, shots, orientation, pieceSrc, viewer = null, cardLoops = noLoops, playOnMount = false }: {
   state: WeirdState;
   shots: VfxShots | null;
   orientation: Board['orientation'];
+  playOnMount?: boolean;
+  cardLoops?: readonly CardLoop[];
+  viewer?: Color | null;
   pieceSrc: (code: PieceCode) => string;
 }) {
   const anchor = useRef<HTMLSpanElement>(null);
   const under = useRef<HTMLCanvasElement>(null);
   const over = useRef<HTMLCanvasElement>(null);
   const [box, setBox] = useState<Box | null>(null);
+  const quiet=useCastMotion();
+  const activeCards=useRef<AbortController|null>(null);
+  const poses=useRef<(() => void)[]>([]);
+  const [cardDebug,setCardDebug] = useState('');
+  const delayedWeather = useRef(new Map<string,number>());
+  const [assetEpoch,setAssetEpoch]=useState(0);
+  useEffect(()=>{
+    if(quiet)return;
+    let live=true;
+    void warmApprovedCards().then(()=>{if(live)setAssetEpoch(e=>e+1);}).catch(()=>{});
+    return ()=>{live=false;};
+  },[quiet]);
+  useEffect(()=>{
+    const cancel=()=>{
+      activeCards.current?.abort();
+      for(const stop of poses.current.splice(0))stop();
+    };
+    if(quiet){cancel();setCardDebug('');}
+    return cancel;
+  },[quiet,orientation,box?.size]);
+
 
   // Đo lưới ô (.wcb) cùng khung để canvas phủ đúng 8x8 ô, không phủ viền.
   useLayoutEffect(() => {
@@ -59,50 +119,148 @@ export default function WeirdVfx({ state, shots, orientation, pieceSrc }: {
   const target = () => (under.current && over.current ? { under: under.current, over: over.current } : null);
   const board = (b: Box): Board => ({ squareSize: b.size, orientation });
 
-  // Hiệu ứng lặp: chạy lại cả bộ khi danh sách đổi.
-  const loops = loopsOf(state);
+  const initialSeen = (shots?.id ?? 0) - Number(playOnMount);
+  const seen = useRef(initialSeen);
+  const activeAudio = useRef(new Map<() => void, number>());
+  const generation = useRef(0);
+  const turnStart = useRef<number | undefined>(undefined);
+  const ready = box !== null;
+
+  useEffect(() => {
+    const sounds = activeAudio.current;
+    return () => {
+      generation.current++;
+      for (const stop of sounds.keys()) stop();
+      sounds.clear();
+      seen.current = initialSeen;
+    };
+  }, []);
+
+  useEffect(() => {
+    const id = shots?.id ?? 0;
+    const t = target();
+    if (!box || !t) return;
+    const advanced = id > seen.current;
+    if (id !== seen.current) {
+      activeCards.current?.abort();
+      for(const stop of poses.current.splice(0))stop();
+      setCardDebug('');
+    }
+    if (id < seen.current) {
+      delayedWeather.current.clear();
+      generation.current++;
+      for (const stop of activeAudio.current.keys()) stop();
+      activeAudio.current.clear();
+    }
+    seen.current = id;
+    if (!advanced || !shots) return;
+
+    const view = board(box);
+    for (const shot of shots.shots) {
+      if (!shot.sprite) prepareEffect(shot.name, shot.squares, view);
+    }
+    const startAt = performance.now();
+    const currentGeneration = generation.current;
+    const cardAbort=new AbortController();
+    activeCards.current=cardAbort;
+    const cardAt=Math.max(startAt,shots.cardCastAt??startAt);
+    const names=shots.shots.filter(s=>cardName(s.name)).map(s=>s.name);
+    if(!quiet && (names.length||shots.fogCast))setCardDebug([...new Set([...names,...(shots.fogCast?['card.fog']:[])])].join(' '));
+    turnStart.current = startAt;
+    if(!quiet)shots.terrainDelay?.forEach(s=>delayedWeather.current.set(s,cardAt+960));
+    const audioPlayed = new Set<WeirdSfxName>();
+    for (const [stop, until] of activeAudio.current) {
+      if (until < startAt) activeAudio.current.delete(stop);
+    }
+    const schedule = (name: WeirdSfxName, delay: number, origin = startAt) => {
+      if (audioPlayed.has(name)) return;
+      audioPlayed.add(name);
+      const delayMs = Math.max(0, origin + delay - performance.now());
+      const stop = soundManager.scheduleWeirdSfx(name, delayMs);
+      // One-shot clips last at most 2.08 seconds.
+      activeAudio.current.set(stop, origin + delay + 2500);
+    };
+    for (const name of shots.sounds ?? []) schedule(name, 0);
+    for (const shot of shots.shots) {
+      const approved=cardName(shot.name);
+      const timing = shotTiming(shot.name);
+      if(approved && quiet)continue;
+      const play = (img?: HTMLImageElement | null) => {
+        if (generation.current !== currentGeneration || over.current !== t.over || (approved&&cardAbort.signal.aborted)) return;
+        if (shot.sprite) prepareEffect(shot.name, shot.squares, view, img ?? undefined);
+        const origin = shot.sprite ? performance.now() : startAt;
+        if (timing.sound) schedule(timing.sound, timing.audioDelay, origin);
+        if(approved){
+          const root=anchor.current?.parentElement;
+          if(root&&'pose'in shot&&shot.pose) {
+            const delay=Math.max(0,cardAt-performance.now());
+            const cleanup=shot.name==='card.stun'
+              ? stunPose(root,shot.squares[0],delay,box.size/40)
+              : supportPose(root,shot.name,shot.squares,delay);
+            if(cleanup) poses.current.push(cleanup);
+          }
+        }
+        void playEffect(t, shot.name, shot.squares, view, approved
+          ? { startAt: Math.max(cardAt,performance.now()), signal:cardAbort.signal, ...(img ? { sprite:img } : {}) }
+          : { startAt: origin, delayMs: timing.visualDelay, ...(img ? { sprite: img } : {}) });
+      };
+      const init=()=>{if(shot.sprite)void sprite(pieceSrc(shot.sprite)).then(play);else play();};
+      const warm=approved ? warmApprovedCard(shot.name) : undefined;
+      if(warm)void Promise.race([warm,new Promise(resolve=>window.setTimeout(resolve,170))]).then(init,init);
+      else init();
+    }
+  }, [shots, ready]);
+
+  // Ambient layers keep their phase when an unrelated turn changes the overlay list.
+  const stockLoops=loopsOf(state,viewer);
+  const loops: (Loop|CardLoop)[]=[...stockLoops.filter(l=>quiet || !cardLoops.some(c=>
+    c.squares[0]===l.squares[0] && ((l.name==='status.stun'&&c.name==='status.card.stun')||(l.name==='status.wait'&&c.name==='card.wait')))),
+    ...cardLoops];
+
   const warnings = warningsOf(state);
   const loopKey = JSON.stringify([loops, warnings]);
+  const epochs = useRef(new Map<string, number>());
   useEffect(() => {
     const t = target();
     if (!box || !t) return;
     let live = true;
     const stops: (() => void)[] = [];
+    const previous = epochs.current;
+    const next = new Map<string, number>();
     const start = (loop: Loop) => {
-      if (!loop.sprite) return void stops.push(startAmbient(t, loop.name, loop.squares, board(box)));
+      const approved=isCardLoop(loop);
+      const key=approved ? JSON.stringify([loop.name,loop.identity,loop.epoch]) : JSON.stringify([loop.name,loop.squares]);
+      if(approved&&quiet)return;
+      const sound = loop.name.startsWith('weather.') ? `weird-${loop.name.slice('weather.'.length)}` : null;
+      const fired = turnStart.current !== undefined && shots?.sounds?.some((name) => name === sound);
+      const now=performance.now();
+      let startAt = (fired ? undefined : previous.get(key)) ?? turnStart.current ?? now;
+      if(loop.name.startsWith('weather.')) startAt=Math.max(startAt,delayedWeather.current.get(loop.squares[0])??0);
+      if(approved && !previous.has(key) && loop.epoch===shots?.id && turnStart.current!==undefined) {
+        const hold=loop.name==='status.card.stun'?1000:loop.name==='status.card.chill'?460:loop.name==='status.card.weaken'?1200:loop.name==='card.halo'?760:0;
+        startAt=Math.max(startAt,shots?.cardCastAt??now)+hold;
+      }
+      next.set(key, startAt);
+      if (!loop.sprite) return void stops.push(startAmbient(t, loop.name, loop.squares, board(box), { startAt }));
       void sprite(pieceSrc(loop.sprite)).then((img) => {
-        if (live) stops.push(startAmbient(t, loop.name, loop.squares, board(box), img ? { sprite: img } : {}));
+        if (live) stops.push(startAmbient(t, loop.name, loop.squares, board(box), { startAt, ...(img ? { sprite: img } : {}) }));
       });
     };
     loops.forEach(start);
-    warnings.forEach((w: Warning) => stops.push(startWarning(t, w.skill, w.squares, w.movesLeft, board(box))));
+    epochs.current = next;
+    turnStart.current = undefined;
+    warnings.forEach((w) => stops.push(startWarning(t, w.skill, w.squares, w.movesLeft, board(box))));
     return () => {
       live = false;
       stops.forEach((stop) => stop());
     };
-  }, [loopKey, box, orientation, pieceSrc]);
-
-  // Hiệu ứng một lần: chỉ khi id tăng đúng 1 (một nước mới).
-  const seen = useRef(shots?.id ?? 0);
-  useEffect(() => {
-    const id = shots?.id ?? 0;
-    const step = id === seen.current + 1;
-    seen.current = id;
-    const t = target();
-    if (!step || !shots || !box || !t) return;
-    for (const shot of shots.shots) {
-      const play = (img?: HTMLImageElement | null) =>
-        void playEffect(t, shot.name, shot.squares, board(box), { delayMs: 180, ...(img ? { sprite: img } : {}) });
-      if (shot.sprite) void sprite(pieceSrc(shot.sprite)).then(play);
-      else play();
-    }
-  }, [shots?.id]);
+  }, [loopKey, box, orientation, pieceSrc, shots?.id, quiet, assetEpoch]);
 
   const style = box
     ? { left: box.left, top: box.top, width: box.size * 8, height: box.size * 8 }
     : { display: 'none' };
   return (
-    <span ref={anchor} className="wcb-vfx" aria-hidden>
+    <span ref={anchor} className="wcb-vfx" data-card-shots={cardDebug||undefined} aria-hidden>
       {/* key theo cỡ ô: đổi cỡ thì dựng canvas mới (mỗi canvas giữ cỡ ô lúc tạo). */}
       <canvas key={`u${box?.size}`} ref={under} className="wcb-vfx-under" style={style} />
       <canvas key={`o${box?.size}`} ref={over} className="wcb-vfx-over" style={style} />

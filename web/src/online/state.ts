@@ -1,6 +1,6 @@
 import { type Translate, vietnamese } from '../i18n/locale';
 import type { MessageKey } from '../i18n/messages/vi';
-import type { Color, EndReason, GameSnapshot, RatingChange, Result } from 'shared';
+import type { Color, EndReason, GameSnapshot, MatchMode, RatingChange, Result, RoomError, RoomInfo } from 'shared';
 
 export type ConnectionStatus = 'connecting' | 'online' | 'replaced' | 'failed';
 
@@ -9,6 +9,12 @@ export type OnlineState = {
   /** Đã nhận session:ready trên kết nối hiện tại, tức là đã biết có ván đang chạy hay không. */
   ready: boolean;
   searching: boolean;
+  /** Hàng đang chờ: xếp hạng hay giao lưu. */
+  searchMode: MatchMode;
+  /** Phòng riêng mình đang mở, chờ người vào bằng mã. */
+  room: RoomInfo | null;
+  /** Lỗi gần nhất khi tạo hoặc vào phòng. */
+  roomError: RoomError | null;
   game: {
     snapshot: GameSnapshot;
     you: Color;
@@ -25,14 +31,21 @@ export type OnlineState = {
 export type OnlineEvent =
   | { type: 'connection'; status: ConnectionStatus }
   | { type: 'ready'; hasGame: boolean }
-  | { type: 'search' }
+  | { type: 'search'; mode: MatchMode }
+  | { type: 'room-request' }
+  | { type: 'room-created'; room: RoomInfo }
+  | { type: 'room-closed' }
+  | { type: 'room-error'; reason: RoomError }
   | { type: 'cancel' }
   | { type: 'game'; game: GameSnapshot; you: Color; at: number }
   | { type: 'optimistic'; moves: string[] }
   | { type: 'leave' }
   | { type: 'rating'; gameId: string; change: RatingChange };
 
-export const initialState: OnlineState = { connection: 'connecting', ready: false, searching: false, game: null, notice: null, rating: null };
+export const initialState: OnlineState = {
+  connection: 'connecting', ready: false, searching: false, searchMode: 'ranked', room: null, roomError: null,
+  game: null, notice: null, rating: null,
+};
 
 export function reduce(state: OnlineState, event: OnlineEvent): OnlineState {
   switch (event.type) {
@@ -42,16 +55,28 @@ export function reduce(state: OnlineState, event: OnlineEvent): OnlineState {
       return { ...state, connection: event.status, ready: event.status === 'online' ? state.ready : false };
     case 'ready': {
       const lost = !event.hasGame && state.game !== null && !state.game.snapshot.result;
-      return lost ? { ...state, ready: true, game: null, notice: 'gameEndedWhileDisconnected' } : { ...state, ready: true };
+      // Server đóng phòng khi mất kết nối, nên mã cũ không còn dùng được.
+      const base = { ...state, ready: true, room: null };
+      return lost ? { ...base, game: null, notice: 'gameEndedWhileDisconnected' } : base;
     }
     case 'search':
-      return { ...state, searching: true, game: null, notice: null };
+      return { ...state, searching: true, searchMode: event.mode, room: null, roomError: null, game: null, notice: null };
+    case 'room-request':
+      return { ...state, searching: false, roomError: null, notice: null };
+    case 'room-created':
+      return { ...state, searching: false, room: event.room, roomError: null };
+    case 'room-closed':
+      return { ...state, room: null };
+    case 'room-error':
+      return { ...state, roomError: event.reason };
     case 'cancel':
       return { ...state, searching: false };
     case 'game':
       return {
         ...state,
         searching: false,
+        room: null,
+        roomError: null,
         notice: null,
         game: { snapshot: event.game, you: event.you, at: event.at, optimistic: null },
       };

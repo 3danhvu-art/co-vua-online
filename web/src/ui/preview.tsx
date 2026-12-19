@@ -12,11 +12,17 @@ import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'r
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, useLocation, useNavigate } from 'react-router';
 import { useSettings } from '../app/settings';
+import Shell from '../app/Shell';
+import { fakeSupabase } from '../shop/fakeSupabase';
+import ShopPage from '../shop/ShopPage';
+import { WalletProvider } from '../shop/WalletContext';
 import type { Effect, FloatText, MoveFx } from './board';
 import { PixelDialog } from './components';
 import { type AbilityCode, type CardCode, ENERGY, type PieceCode, pieceKind } from './game-data';
 import MatchScreen, { type HandCard, type LogEntry } from './match';
 import { Landing, Login, Menu, type Settings, SettingsPage } from './pages';
+import SetupPage from './SetupPage';
+import { SkinProvider } from './SkinProvider';
 import { useTheme } from './theme';
 
 // AI 3's final art (web/public/art, approved 2026-12-09).
@@ -30,7 +36,7 @@ const START_ABILITIES: Record<string, AbilityCode[]> = {
   d7: ['jump', 'boom'], h7: ['fear'], f6: ['shield'], a7: ['boom'],
 };
 const LAVA = ['b3', 'g6'];
-const DECK: CardCode[] = ['stun', 'stun', 'supply', 'supply', 'supply', 'expose', 'expose', 'cleanse', 'cleanse', 'cleanse'];
+const DECK: CardCode[] = ['stun', 'stun', 'cool', 'cool', 'revive', 'expose', 'expose', 'cleanse', 'cleanse', 'cleanse'];
 
 function piecesOf(chess: Chess) {
   const out: Record<string, PieceCode> = {};
@@ -59,7 +65,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
   const [usedBlock, setUsedBlock] = useState<string[]>([]);
   const [frozen, setFrozen] = useState<string | null>('c6');
   const [energy, setEnergy] = useState({ points: 2.5, received: 2 });
-  const [hand, setHand] = useState<CardCode[]>(['supply', 'stun', 'expose']);
+  const [hand, setHand] = useState<CardCode[]>(['revive', 'stun', 'expose']);
   const [card, setCard] = useState<number | null>(null);
   const [clocks, setClocks] = useState({ w: 331, b: 252 });
   const [log, setLog] = useState<DemoLogEntry[]>([
@@ -186,7 +192,7 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
 
   const effects: Record<string, Effect> = Object.fromEntries(LAVA.map((s) => [s, 'lava' as Effect]));
   if (frozen && pieces[frozen]) effects[frozen] = 'ice';
-  const handCards: HandCard[] = hand.map((code) => ({ code, playable: !check || code === 'supply' }));
+  const handCards: HandCard[] = hand.map((code) => ({ code, playable: !check || code === 'revive' }));
   const piece = selected && pieces[selected]
     ? { code: pieces[selected], square: selected, abilities: abilities[selected] ?? [], status: usedBlock.includes(selected) ? [t('preview.blockHasBeenUsedThis')] : undefined }
     : null;
@@ -281,6 +287,24 @@ function SampleMatch({ theme, toggle, settings, onRematch }: { theme: 'dark' | '
   );
 }
 
+const DEMO_CLIENT = fakeSupabase({
+  profiles: [{ id: 'demo', equipped_skin: 'default' }],
+  wallets: [{ user_id: 'demo', balance: 18500 }],
+  user_skins: [{ user_id: 'demo', skin_id: 'sakura-blossom' }],
+  skins: [
+    { id: 'default', base_theme: null, price_wp: null, source: 'default', rarity: 'common', active: true, sort: 0 },
+    { id: 'sakura-blossom', base_theme: 'light', price_wp: 3000, source: 'shop', rarity: 'rare', active: true, sort: 10 },
+    { id: 'royal-crimson', base_theme: 'dark', price_wp: 8000, source: 'shop', rarity: 'epic', active: true, sort: 20 },
+    { id: 'pet-board', base_theme: 'light', price_wp: 5000, source: 'shop', rarity: 'rare', active: true, sort: 30 },
+    { id: 'sun-moon-goddess', base_theme: 'dark', price_wp: 15000, source: 'shop', rarity: 'legendary', active: true, sort: 50 },
+  ],
+  wpoint_ledger: [
+    { id: 3, user_id: 'demo', delta: -3000, balance_after: 18500, reason: 'purchase', ref: 'sakura-blossom', created_at: '2026-12-13T08:30:00Z' },
+    { id: 2, user_id: 'demo', delta: 450, balance_after: 21500, reason: 'game_result', ref: 'match-92', created_at: '2026-12-12T19:10:00Z' },
+    { id: 1, user_id: 'demo', delta: 300, balance_after: 21050, reason: 'game_result', ref: 'match-91', created_at: '2026-12-12T18:20:00Z' },
+  ],
+}).client;
+
 /* ---------- App ---------- */
 // Each route mounts fresh inside .wc-route, which plays the page-enter animation.
 function Preview() {
@@ -334,6 +358,10 @@ function Pages() {
           connected
         />
       );
+    case '/shop':
+      return <Shell {...chrome} back="/menu"><ShopPage /></Shell>;
+    case '/setup':
+      return <Shell {...chrome} back="/menu"><SetupPage /></Shell>;
     case '/match':
       return <SampleMatch key={matchKey} theme={theme} toggle={toggle} settings={settings} onRematch={() => setMatchKey((k) => k + 1)} />;
     case '/settings':
@@ -357,7 +385,13 @@ function Pages() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
-      <LocaleProvider><Preview /></LocaleProvider>
+      <LocaleProvider>
+        <SkinProvider>
+          <WalletProvider client={DEMO_CLIENT} userId="demo">
+            <Preview />
+          </WalletProvider>
+        </SkinProvider>
+      </LocaleProvider>
     </HashRouter>
   </StrictMode>,
 );

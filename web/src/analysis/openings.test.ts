@@ -19,6 +19,37 @@ describe('bookInfo', () => {
   it('ra khỏi sách thì dừng, không quay lại', () => {
     expect(bookInfo(book, ['d4', 'e5']).plies).toBe(0);
   });
+
+  it('giới hạn 10 nước mỗi bên, kể cả với FEN ở giữa ván', () => {
+    const line = 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5 d4'.split(' ');
+    const spanish = new Chess();
+    const repertoire: Book = new Map();
+    const positions = line.map((san) => {
+      spanish.move(san);
+      repertoire.set(bookKey(spanish.fen()), { eco: 'C97', name: 'Spanish' });
+      return spanish.fen();
+    });
+    expect(bookInfo(repertoire, line).plies).toBe(20);
+    expect(bookInfo(repertoire, line.slice(19), positions[18]).plies).toBe(1);
+    expect(bookInfo(repertoire, line.slice(20), positions[19]).plies).toBe(0);
+  });
+
+  it('nhận lại thế chuyển vị từ thế sách khác nhưng không từ FEN tùy ý', () => {
+    const repertoire: Book = new Map();
+    const add = (line: string) => {
+      const game = new Chess();
+      for (const san of line.split(' ')) {
+        game.move(san);
+        repertoire.set(bookKey(game.fen()), { eco: 'D00', name: 'Transposition' });
+      }
+      return game.fen();
+    };
+    add('d4 Nf6 c4 d5 Nf3');
+    const second = add('Nf3 d5 d4 Nf6');
+    expect(bookInfo(repertoire, ['c4'], second).plies).toBe(1);
+    repertoire.delete(bookKey(second));
+    expect(bookInfo(repertoire, ['c4'], second).plies).toBe(0);
+  });
 });
 
 it.each([

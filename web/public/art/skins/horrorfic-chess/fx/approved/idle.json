@@ -1,0 +1,74 @@
+{
+  "name": "Horrorfic / Idle",
+  "revision": "02",
+  "columns": 20,
+  "rows": 6,
+  "type": "full frame, replaces idle art only",
+  "cycleFrames": 120,
+  "frameMs": 40,
+  "framePx": [
+    40,
+    40
+  ],
+  "loop": true,
+  "phase": "([0,43,88,20,73,35,103,58][file] + 27 * row + (side == black ? 28 : 0)) mod 120, file and row zero-based from a8. Keep phase when moved.",
+  "reducedMotion": "Display original static pieces instead. Pause idle for move/capture overlays.",
+  "assets": {
+    "wp": {
+      "file": "idle-wp-sheet.png",
+      "sha256": "6abe8689b0f819f2aa01e17377f6b5926c748565b1bac2e2cae2830377c2a3b6"
+    },
+    "wz": {
+      "file": "idle-wz-sheet.png",
+      "sha256": "c69a8191c66cd6138295776977589adbba8bf9b4f8265b6797c5d9a0162676c7"
+    },
+    "wn": {
+      "file": "idle-wn-sheet.png",
+      "sha256": "3fccb41823ee3b27ae83b27a0943fce99421f9bb25e934f13e0e468f0216949e"
+    },
+    "wb": {
+      "file": "idle-wb-sheet.png",
+      "sha256": "340f88b620207a19db84a18e7766e0860568ea5fb6da161e33f08f328ef5ffc4"
+    },
+    "wr": {
+      "file": "idle-wr-sheet.png",
+      "sha256": "7c68eab97ddc3729890307a793eb7198b4f123465138cc8008fa524698bd1ee0"
+    },
+    "wq": {
+      "file": "idle-wq-sheet.png",
+      "sha256": "27e7dff8e50222f5b8980fc49fc046829f43e950151f42b43fde9f4c207d0ba0"
+    },
+    "wk": {
+      "file": "idle-wk-sheet.png",
+      "sha256": "05ff79a2b84f4c946100a0b0ef0faa387d7fae72e6a231b1812fd8e6dda2efdc"
+    },
+    "bp": {
+      "file": "idle-bp-sheet.png",
+      "sha256": "ba65cf762c2d9a18fd01c1e4fdad3938f95a3e6721e16c5d64d0b7cf32d70c6c"
+    },
+    "bz": {
+      "file": "idle-bz-sheet.png",
+      "sha256": "d0f43308412afcd1624f2ddc8438f9d886ea27db021d2c483c37bc1f21c83d9e"
+    },
+    "bn": {
+      "file": "idle-bn-sheet.png",
+      "sha256": "8da06e5c60fcc1e46979d26b1c4d25ac0f4839e15ed3c5087baedc3e2b9934f5"
+    },
+    "bb": {
+      "file": "idle-bb-sheet.png",
+      "sha256": "e84d6394ca5954c733d88283153e125d6ed9be1a975761991453fd4741b3d5f2"
+    },
+    "br": {
+      "file": "idle-br-sheet.png",
+      "sha256": "7ed0564c325700d9f8955037c2cde90c694e0ed9a59642b2b74cd94613f942de"
+    },
+    "bq": {
+      "file": "idle-bq-sheet.png",
+      "sha256": "2f1f057f4963a21b5c76cee24352c01cbe108be4f715d0d52ec9a6cadcb61e21"
+    },
+    "bk": {
+      "file": "idle-bk-sheet.png",
+      "sha256": "e8182bb253ed6d2e7ed4cda74afb81607e8ed6d3d4b5aa7f5e33eb37c6e95d54"
+    }
+  }
+}

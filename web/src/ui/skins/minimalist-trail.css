@@ -1,0 +1,13 @@
+/* The canvas is directly on the playing plane, above tile paint but under pieces. */
+.wc-min-trail { position: absolute; pointer-events: none; z-index: 1; image-rendering: auto; }
+.wc-min-trail[hidden] { display: none; }
+.wcb:has(> .wc-min-trail), .wcc-board-motion:has(> .wc-min-trail) { isolation: isolate; }
+.wcb:has(> .wc-min-trail) { position: relative; }
+.wcb:has(> .wc-min-trail) .wcb-piece { z-index: 2; }
+.wcb:has(> .wc-min-trail) .wcb-piece.slide { z-index: 4; }
+.wcc-board-motion:has(> .wc-min-trail) [data-piece] { position: relative; z-index: 2; }
+.wcc-board-motion:has(> .wc-min-trail) { overflow: clip; }
+:root:is([data-move-effects='off'], [data-motion='reduce']) .wc-min-trail { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-min-trail { display: none; }
+}

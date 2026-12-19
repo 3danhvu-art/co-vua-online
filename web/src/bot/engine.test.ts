@@ -43,11 +43,27 @@ describe('createEngine', () => {
       'setoption name MultiPV value 1',
       'isready',
       'position startpos moves e2e4',
-      'go movetime 800',
+      'go depth 15 movetime 2200',
     ]);
     worker.say('info depth 1');
     worker.say('bestmove e7e5 ponder g1f3');
     expect(await answer).toEqual({ from: 'e7', to: 'e5', promotion: undefined });
+  });
+
+  it('cấu hình sẵn mà không tìm nước; lượt đầu không cần chờ thêm isready', async () => {
+    const { worker, sent } = fakeWorker();
+    const engine = createEngine(worker);
+    const prepared = engine.prepareBot!(LEVELS.elo1500);
+    worker.say('uciok');
+    await prepared;
+    expect(sent).toContain('setoption name UCI_Elo value 1500');
+    expect(sent.some((line) => line.startsWith('go '))).toBe(false);
+    const previous = sent.length;
+    const answer = engine.bestMove(['e2e4'], LEVELS.elo1500);
+    await tick();
+    expect(sent.slice(previous)).toEqual(['position startpos moves e2e4', 'go depth 14 movetime 2000']);
+    worker.say('bestmove e7e5');
+    expect(await answer).toMatchObject({ from: 'e7', to: 'e5' });
   });
 
   it('bật UCI_LimitStrength và UCI_Elo cho mức 1500/2800 và tắt ở mức 3600 toàn lực', async () => {
@@ -74,9 +90,65 @@ describe('createEngine', () => {
     await tick();
     expect(sent).toContain('setoption name UCI_LimitStrength value false');
     expect(sent.some((line) => line.startsWith('setoption name UCI_Elo'))).toBe(false);
-    expect(sent).toContain('go movetime 2200');
+    expect(sent).toContain('go depth 15 movetime 3000');
     worker.say('bestmove e2e4');
     expect(await answer3600).toEqual({ from: 'e2', to: 'e4', promotion: undefined });
+  });
+
+  it('từ chối lệnh Bot d20 và vẫn cho phép trọng tài CLI d20', async () => {
+    const { worker, sent } = fakeWorker();
+    const engine = createEngine(worker);
+    const move = engine.bestMove([], LEVELS.elo3600, undefined, undefined, 'go depth 20 movetime 7500');
+    worker.say('uciok');
+    await tick();
+    expect(sent.at(-1)).toBe('go depth 15 movetime 7500');
+    worker.say('bestmove e2e4');
+    await move;
+    const bench = engine.bestMove([], LEVELS.elo2200, undefined, undefined, 'go nodes 8000');
+    await tick();
+    expect(sent.at(-1)).toBe('go depth 15 nodes 8000');
+    worker.say('bestmove e2e4');
+    await bench;
+    const judge = engine.analyse([], 20);
+    await tick();
+    expect(sent.at(-1)).toBe('go depth 20');
+    worker.say('info depth 20 score cp 25 pv e2e4');
+    worker.say('bestmove e2e4');
+    expect((await judge).depth).toBe(20);
+  });
+
+  it('cho Bot d16 ở thế khó và giữ trần d19 cho mọi lệnh phân tích web', async () => {
+    const { worker, sent } = fakeWorker();
+    const engine = createEngine(worker, { maxAnalysisDepth: 19 });
+    worker.say('uciok');
+    for (const [override, command] of [
+      ['go depth 16 movetime 7500', 'go depth 16 movetime 7500'],
+      ['go depth 18 movetime 7500', 'go depth 15 movetime 7500'],
+      ['go movetime 1000', 'go depth 15 movetime 1000'],
+      ['go infinite', 'go depth 15 movetime 2200'],
+    ]) {
+      const bot = engine.bestMove([], LEVELS.elo2200, undefined, undefined, override);
+      await tick();
+      expect(sent.at(-1)).toBe(command);
+      worker.say('bestmove e2e4');
+      await bot;
+    }
+
+    for (const [depth, limits, command] of [
+      [14, {}, 'go depth 14'],
+      [18, { nodes: 8_000 }, 'go depth 18 nodes 8000'],
+      [20, { movetime: 200 }, 'go depth 19 movetime 200'],
+      [24, {}, 'go depth 19'],
+      [NaN, {}, 'go depth 19'],
+    ] as const) {
+      const review = engine.analyse([], depth, 1, undefined, limits);
+      await tick();
+      expect(sent.at(-1)).toBe(command);
+      const target = Number(command.split(' ')[2]);
+      worker.say(`info depth ${target} score cp 25 pv e2e4`);
+      worker.say('bestmove e2e4');
+      expect((await review).depth).toBe(target);
+    }
   });
 
   it('mức Elo thấp chọn nước phụ hợp lý theo MultiPV và trọng số', async () => {
@@ -89,7 +161,33 @@ describe('createEngine', () => {
     worker.say('info depth 1 multipv 2 score cp -10 pv d2d4');
     worker.say(`info depth 1 multipv 3 score cp ${39 - LEVELS.elo400.maxCpLoss} pv f2f3`);
     worker.say('bestmove e2e4');
-    expect(await answer).toEqual({ from: 'd2', to: 'd4', promotion: undefined });
+    expect(await answer).toEqual({ from: 'd2', to: 'd4', promotion: undefined, score: { cp: -10 }, depth: 1 });
+  });
+
+  it('phát điểm hợp lệ nhưng không gán PV tốt nhất cho nước khác do giới hạn Elo', async () => {
+    const { worker, sent } = fakeWorker();
+    const onProgress = vi.fn();
+    const answer = createEngine(worker).bestMove([], LEVELS.elo1200, undefined, undefined, undefined, { onProgress });
+    worker.say('option name UCI_Elo type spin default 1400 min 1400 max 2850');
+    worker.say('uciok');
+    await tick();
+    expect(sent).toContain('setoption name UCI_Elo value 1400');
+    worker.say('info depth 8 score cp 42 pv e2e4');
+    worker.say('info depth 9 score cp 300 upperbound pv d2d4');
+    worker.say('bestmove d2d4');
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(onProgress).toHaveBeenCalledWith(expect.objectContaining({ best: 'e2e4', depth: 8, score: { cp: 42 } }));
+    expect((await answer).score).toBeUndefined();
+  });
+
+  it('huỷ lượt trong khi chờ WASM không được tìm kiếm muộn', async () => {
+    const { worker, sent } = fakeWorker();
+    const controller = new AbortController();
+    const answer = createEngine(worker).bestMove([], LEVELS.elo800, undefined, undefined, undefined, { signal: controller.signal });
+    controller.abort();
+    worker.say('uciok');
+    await expect(answer).rejects.toMatchObject({ name: 'AbortError' });
+    expect(sent.some((line) => line.startsWith('go '))).toBe(false);
   });
 
   it('hỗ trợ thế cờ bắt đầu bằng FEN', async () => {
@@ -150,6 +248,15 @@ describe('createEngine', () => {
 });
 
 describe('analyse', () => {
+  it('không tạo điểm hoà giả nếu thiếu kết quả có độ sâu', async () => {
+    const { worker } = fakeWorker();
+    const answer = createEngine(worker).analyse([], 18);
+    worker.say('uciok');
+    await tick();
+    worker.say('bestmove e2e4');
+    await expect(answer).rejects.toThrow('scored depth');
+  });
+
   it('luôn tắt UCI_LimitStrength và lấy điểm ở dòng cuối cùng', async () => {
     const { worker, sent } = fakeWorker();
     const answer = createEngine(worker).analyse(['e2e4'], 12);
@@ -246,6 +353,7 @@ describe('analyse', () => {
     await cancelled;
     await tick();
     expect(sent.filter((line) => line.startsWith('position '))).toEqual(['position startpos', 'position startpos moves d2d4']);
+    worker.say('info depth 6 score cp 18 pv d7d5');
     worker.say('bestmove d7d5');
     expect((await next).best).toBe('d7d5');
   });

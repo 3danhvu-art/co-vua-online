@@ -37,7 +37,7 @@
   width: 12%;
   aspect-ratio: 1;
   background: currentColor;
-  animation: wcc-pixel-spark 1.3s steps(5, end) infinite;
+  animation: wcc-pixel-spark 1.3s steps(16, end) infinite;
 }
 .wcc-guide-flair i:nth-child(1), .wcc-brilliant-land i:nth-child(1) { left: 21%; top: 14%; --spark-x: -11px; --spark-y: -10px; }
 .wcc-guide-flair i:nth-child(2), .wcc-brilliant-land i:nth-child(2) { right: 17%; top: 30%; --spark-x: 10px; --spark-y: -9px; animation-delay: 100ms; }
@@ -184,3 +184,223 @@
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion='full']) .wc-fx[data-skin='pet-board'] { display: none; }
 }
+
+/* ---------- Skin VFX: sun-moon-goddess (epic: move, capture by side & piece class). Sprites in /art/skins/sun-moon-goddess/fx/ ----------
+   Baked with pixelfx (40x40 frames at 8 fps, binary alpha, blank last frame, center 20x20 clear from frame 3).
+   Side and piece class are read from the landed piece image with :has() (same pattern as royal-crimson). */
+.wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']) {
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+.wc-fx[data-skin='sun-moon-goddess'][data-fx='move'] {
+  z-index: 3;
+  background-image: url('/art/skins/sun-moon-goddess/fx/move-sun.png');
+  background-size: 700% 100%;
+  animation: wc-fx-strip 750ms steps(7, jump-none) 180ms forwards;
+}
+:has(img[src$='/bk.png'], img[src$='/bq.png'], img[src$='/br.png'], img[src$='/bb.png'], img[src$='/bn.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='move'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/move-moon.png');
+}
+:has(img[src$='/wp.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='move'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/move-pawn-sun.png');
+}
+:has(img[src$='/bp.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='move'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/move-pawn-moon.png');
+}
+.wc-fx[data-skin='sun-moon-goddess'][data-fx='capture'] {
+  z-index: 5;
+  background-image: url('/art/skins/sun-moon-goddess/fx/capture-sun-royal.png');
+  background-size: 900% 100%;
+  animation: wc-fx-strip 1000ms steps(9, jump-none) 180ms forwards;
+}
+:has(img[src$='/bk.png'], img[src$='/bq.png'], img[src$='/br.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='capture'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/capture-moon-royal.png');
+}
+:has(img[src$='/wb.png'], img[src$='/wn.png'], img[src$='/wp.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='capture'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/capture-sun-light.png');
+}
+:has(img[src$='/bb.png'], img[src$='/bn.png'], img[src$='/bp.png']) > .wc-fx[data-skin='sun-moon-goddess'][data-fx='capture'] {
+  background-image: url('/art/skins/sun-moon-goddess/fx/capture-moon-light.png');
+}
+:root[data-move-effects='off'] .wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']),
+:root[data-motion='reduce'] .wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='sun-moon-goddess']:is([data-fx='move'], [data-fx='capture']) { display: none; }
+}
+
+/* ---------- Legal-move target indicators (16x16px pixel sprites per skin & Day/Night) ---------- */
+.wcb-sq.tgt::after {
+  width: calc(var(--px) * 16);
+  height: calc(var(--px) * 16);
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: url('/art/board/target-night.png');
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+@media (hover: hover) {
+  .wcb-sq.tgt:hover::after { transform: scale(1.25); }
+}
+
+:is(:root, *)[data-theme='light'] .wcb-sq.tgt::after {
+  background-image: url('/art/board/target-day.png');
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .wcb-sq.tgt::after {
+    background-image: url('/art/board/target-day.png');
+  }
+}
+
+:is(:root, *)[data-skin='sakura-blossom'] .wcb-sq.tgt::after {
+  background-image: url('/art/skins/sakura-blossom/target.png');
+}
+:is(:root, *)[data-skin='pet-board'] .wcb-sq.tgt::after {
+  background-image: url('/art/skins/pet-board/target.png');
+}
+:is(:root, *)[data-skin='royal-crimson'] .wcb-sq.tgt::after {
+  background-image: url('/art/skins/royal-crimson/target.png');
+}
+:is(:root, *)[data-skin='horrorfic-chess'] .wcb-sq.tgt::after {
+  background-image: url('/art/skins/horrorfic-chess/target.png');
+}
+:is(:root, *)[data-skin='sun-moon-goddess'] .wcb-sq.tgt:is([data-sq$='1'], [data-sq$='2'], [data-sq$='3'], [data-sq$='4'])::after {
+  background-image: url('/art/skins/sun-moon-goddess/target-sun.png');
+}
+:is(:root, *)[data-skin='sun-moon-goddess'] .wcb-sq.tgt:is([data-sq$='5'], [data-sq$='6'], [data-sq$='7'], [data-sq$='8'])::after {
+  background-image: url('/art/skins/sun-moon-goddess/target-moon.png');
+}
+
+/* Standard board (react-chessboard in GameBoard.tsx: /bot, /local, /online, /puzzles, /courses) */
+:is(:root, *) .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/board/target-night.png') !important;
+  background-size: calc(16px * var(--art, 1)) calc(16px * var(--art, 1)) !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  image-rendering: pixelated;
+  box-shadow: none;
+}
+
+:is(:root, *)[data-theme='light'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/board/target-day.png') !important;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+    background-image: url('/art/board/target-day.png') !important;
+  }
+}
+
+:is(:root, *)[data-skin='sakura-blossom'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/sakura-blossom/target.png') !important;
+}
+:is(:root, *)[data-skin='pet-board'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/pet-board/target.png') !important;
+}
+:is(:root, *)[data-skin='royal-crimson'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/royal-crimson/target.png') !important;
+}
+:is(:root, *)[data-skin='horrorfic-chess'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/horrorfic-chess/target.png') !important;
+}
+:is(:root, *)[data-skin='sun-moon-goddess'] .board [data-square]:is([data-square$='1'], [data-square$='2'], [data-square$='3'], [data-square$='4']) > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/sun-moon-goddess/target-sun.png') !important;
+}
+:is(:root, *)[data-skin='sun-moon-goddess'] .board [data-square]:is([data-square$='5'], [data-square$='6'], [data-square$='7'], [data-square$='8']) > div[style*='radial-gradient']:not(:has([data-piece])) {
+  background-image: url('/art/skins/sun-moon-goddess/target-moon.png') !important;
+}
+
+/* ---------- Skin: minimalist (rare, vector-sharp non-pixel: crisp pieces, square diamond target, blur trail under piece, red target capture VFX) ---------- */
+@keyframes wc-min-tgt-pulse {
+  0%, 100% { transform: scale(0.92); }
+  50% { transform: scale(1.08); }
+}
+
+:is(:root, *)[data-skin='minimalist'] :is(.wcc-piece, .wcb-piece img, .wcb-sq),
+/* Giả phần tử không được nằm trong :is(), nên ô đích phải có dòng riêng, nếu không nó vẫn nhận pixelated của bản gốc. */
+:is(:root, *)[data-skin='minimalist'] .wcb-sq.tgt::after {
+  image-rendering: auto;
+}
+:is(:root, *)[data-skin='minimalist'] [data-piece] {
+  position: relative;
+  z-index: 2;
+}
+:is(:root, *)[data-skin='minimalist'] .wcb-sq.tgt::after {
+  width: calc(var(--px) * 19);
+  height: calc(var(--px) * 19);
+  background-image: url('/art/skins/minimalist/target-white.png');
+  animation: wc-min-tgt-pulse 2600ms ease-in-out infinite;
+}
+:is(:root, *)[data-skin='minimalist'] .wcb:has(.wcb-sq.sel :is(img[src$='/bp.png'], img[src$='/bn.png'], img[src$='/bb.png'], img[src$='/br.png'], img[src$='/bq.png'], img[src$='/bk.png'])) .wcb-sq.tgt::after {
+  background-image: url('/art/skins/minimalist/target-black.png');
+}
+
+/* GameBoard (react-chessboard): dùng ::after riêng để animation transform: scale() mượt 60fps và không bị styles.css !important chặn */
+:is(:root, *)[data-skin='minimalist'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece])) {
+  position: relative;
+  background-image: none !important;
+}
+:is(:root, *)[data-skin='minimalist'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece]))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(19px * var(--art, 1));
+  height: calc(19px * var(--art, 1));
+  background: url('/art/skins/minimalist/target-white.png') center / contain no-repeat;
+  image-rendering: auto;
+  pointer-events: none;
+  animation: wc-min-tgt-pulse 2600ms ease-in-out infinite;
+}
+:is(:root, *)[data-skin='minimalist'] .board:has([data-square] > div[style*='--sq-sel'] :is(img[src$='/bp.png'], img[src$='/bn.png'], img[src$='/bb.png'], img[src$='/br.png'], img[src$='/bq.png'], img[src$='/bk.png'])) [data-square] > div[style*='radial-gradient']:not(:has([data-piece]))::after {
+  background-image: url('/art/skins/minimalist/target-black.png');
+}
+
+.wc-fx[data-skin='minimalist'][data-fx='capture'] {
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: auto;
+}
+/* Di chuyển dùng trail V5 trên mặt bàn, không dùng strip tại ô đích. */
+/* Ăn quân: lát cắt đỏ target cho Tốt/Xe/Vua; vòng ngắm đỏ target cho Mã/Hậu/Tượng */
+.wc-fx[data-skin='minimalist'][data-fx='capture'] {
+  z-index: 5;
+  background-image: url('/art/skins/minimalist/fx/capture-slash.png');
+  background-size: 800% 100%;
+  animation: wc-fx-strip 500ms steps(8, jump-none) 80ms forwards;
+}
+:has(img[src$='/wn.png'], img[src$='/bn.png'], img[src$='/wq.png'], img[src$='/bq.png'], img[src$='/wb.png'], img[src$='/bb.png']) > .wc-fx[data-skin='minimalist'][data-fx='capture'] {
+  background-image: url('/art/skins/minimalist/fx/capture-target.png');
+}
+:root[data-move-effects='off'] .wc-fx[data-skin='minimalist'][data-fx='capture'],
+:root[data-motion='reduce'] .wc-fx[data-skin='minimalist'][data-fx='capture'] { display: none; }
+:root[data-motion='reduce'][data-skin='minimalist'] .wcb-sq.tgt::after,
+:root[data-motion='reduce'][data-skin='minimalist'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece]))::after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .wc-fx[data-skin='minimalist'][data-fx='capture'] { display: none; }
+  :root:not([data-motion='full'])[data-skin='minimalist'] .wcb-sq.tgt::after,
+  :root:not([data-motion='full'])[data-skin='minimalist'] .board [data-square] > div[style*='radial-gradient']:not(:has([data-piece]))::after {
+    animation: none;
+  }
+}
+
+
+
+
+/* Viewport coordinates match PointerEvent.clientX/Y, even in a transformed frame. */
+.wcc-pointer-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  will-change: transform;
+}
+.wcc-pointer-ghost, .wcc-pointer-ghost * { pointer-events: none; }
+.wcc-board-motion [data-mouse-lifted] [data-piece] { opacity: .5; cursor: grabbing !important; }
+.wcc-board-motion [data-mouse-over] { box-shadow: inset 0 0 0 1px black; }

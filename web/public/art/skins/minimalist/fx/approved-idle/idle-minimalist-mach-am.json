@@ -1,0 +1,65 @@
+{
+  "skin": "minimalist",
+  "event": "idle",
+  "version": "rook-mat-mach-am-gold-blue",
+  "width": 96,
+  "height": 96,
+  "frameMs": 40,
+  "frames": 120,
+  "columns": 15,
+  "rows": 8,
+  "loop": true,
+  "phaseOffset": "([0,44,90,22,76,36,104,58][file] + 27*rankFromTop + (black?25:0) + [112,0,44,36,8,25][pnbrqkIndex]) % 120",
+  "placement": "Full RGBA Rook sprite replacement; all electricity on original tower matte. No floor, outer glow, attachments, eyes or overlays on other pieces. The active pulse runs from the lower face to existing top edges; stock art at the start/end. Reuse logical phase. Fall back to untouched stock sprite when disabled, reduced motion, or another effect plays.",
+  "palette": "White: gold, including branch, sparks and engraved lip; Black: cool blue-cyan, including branch, sparks and engraved lip. No changes to motion/alpha/silhouette.",
+  "assets": {
+    "wp": {
+      "file": "idle-wp-sheet.png",
+      "sha256": "22c324d7c613126cb89f225d5cf98fab187b0c748bb78431cc4ce19e001a3100"
+    },
+    "wn": {
+      "file": "idle-wn-sheet.png",
+      "sha256": "ff18a6663f1eb141375ab1a552a52ed6cd5e3082c7d3e1f44c9493577fdd8847"
+    },
+    "wb": {
+      "file": "idle-wb-sheet.png",
+      "sha256": "16f2baaa42587a4d64f565afabbef4a99e7c18abb48e54537af487ab3665d056"
+    },
+    "wr": {
+      "file": "idle-wr-sheet.png",
+      "sha256": "e23b4fe564361c7918e8901ff48bc7c398409340d1da73630c1d7a441d965202"
+    },
+    "wq": {
+      "file": "idle-wq-sheet.png",
+      "sha256": "aee310e207452a3b868196cc6aa814a06c57f36f8bd78186c1d93deba9eb462d"
+    },
+    "wk": {
+      "file": "idle-wk-sheet.png",
+      "sha256": "e5a4293eae64c9b13611ce95fc9af1cd3f111ba59961f54f68898227440db732"
+    },
+    "bp": {
+      "file": "idle-bp-sheet.png",
+      "sha256": "573737ad35212bacd22f2ba52d3500d9d785cd26f32eb91be8ecfa7168017c72"
+    },
+    "bn": {
+      "file": "idle-bn-sheet.png",
+      "sha256": "b21cb497fae9709740fc387d2cfc99ba3380238e8231cbb2c49b6a3a022c308b"
+    },
+    "bb": {
+      "file": "idle-bb-sheet.png",
+      "sha256": "71ee09de73e9ab513980ab40e64b71b8a3c1ffea67305faec127a37e4206b49b"
+    },
+    "br": {
+      "file": "idle-br-sheet.png",
+      "sha256": "e3ca715c1b7201dca36b6720398726589527dd77ee2831b4031e75dea0d50f77"
+    },
+    "bq": {
+      "file": "idle-bq-sheet.png",
+      "sha256": "095252b80efcf4fe6642c62c7489e62a2d23ff02681b93fe1f9078eb6ce91cfd"
+    },
+    "bk": {
+      "file": "idle-bk-sheet.png",
+      "sha256": "559a9b5173f840c2e826c537ccc22e367fc2a7cb77c12c00618ed9eb59d868c0"
+    }
+  }
+}

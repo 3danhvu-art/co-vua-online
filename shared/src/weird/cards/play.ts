@@ -1,6 +1,6 @@
 import type { Color } from '../../rules';
 import { other, type WeirdState } from '../board';
-import { inCheck, type WeirdEvent } from '../moves';
+import { inCheck, shieldForecast, type WeirdEvent } from '../moves';
 import { weirdView } from '../view';
 import { hiddenFrom } from './hidden';
 import { envOf } from '../weather/env';
@@ -13,18 +13,17 @@ import { shorten } from './effects/shorten';
 import { stun } from './effects/stun';
 import { expose } from './effects/expose';
 import { weaken } from './effects/weaken';
-import { supply } from './effects/supply';
 import { reinforce } from './effects/reinforce';
 import { fog } from './effects/fog';
-import { ghost } from './effects/ghost';
+import { revive } from './effects/revive';
 import type { CardBlock, CardCode, CardInput } from './types';
 
 /** Mô-đun của một lá. state luôn là trạng thái thật, trừ targets: nhận góc nhìn của người đánh. */
 export type CardEffect = {
   costsMove: boolean;
-  /** Lá tính nước nhưng chưa kết thúc lượt khi đánh (Lượt Ma: lượt kết thúc bằng nước giả). */
-  keepsTurn?: true;
-  /** Lý do riêng của lá (ví dụ bộ hết lá), xét sau các điều kiện chung. */
+  /** Lá tính nước nhưng chưa kết thúc lượt khi đánh (Trợ Quân: lượt kết thúc bằng nước giả). */
+  keepsTurn?: true | ((state: WeirdState, input: CardInput) => boolean);
+  /** Lý do riêng của lá, xét sau các điều kiện chung. */
   blocked?: (state: WeirdState, color: Color) => CardBlock | null;
   /** Mọi bộ mục tiêu theo góc nhìn `state` của color, chưa lọc luật chiếu. */
   targets(state: WeirdState, color: Color): readonly (readonly string[])[];
@@ -43,10 +42,9 @@ export const EFFECTS: Record<CardCode, CardEffect> = {
   shiftTile,
   stun,
   expose,
-  supply,
   reinforce,
-  ghost,
   fog,
+  revive,
 };
 
 /**
@@ -55,19 +53,25 @@ export const EFFECTS: Record<CardCode, CardEffect> = {
  * Phán quyết U: chiếu Vua đối thủ đang ẩn với người đánh thì không lọc (lọc là lộ vị trí Vua) — mục tiêu vẫn hiện,
  * đánh thì bị cấm (game.ts). real: lọc hết theo luật thật (xét còn hành động được, hết ván).
  */
-export function cardTargets(state: WeirdState, card: CardCode, real = false): readonly (readonly string[])[] {
+export function cardTargets(state: WeirdState, card: CardCode, real = false, piece?: CardInput['piece']): readonly (readonly string[])[] {
   if (!state.cards) return [];
   const color = state.turn;
   const effect = EFFECTS[card];
-  const env = envOf(state);
-  const mustEscape = effect.costsMove && inCheck(state.board, color, env);
   const enemyKing = state.board.findIndex((p) => p?.color === other(color) && p.type === 'k');
-  const kingHidden = !real && enemyKing >= 0 && hiddenFrom(state, color).has(enemyKing);
+  const ghost = state.cards.ghost;
+  const kingUncertain = state.cards.rules !== 2 && ghost?.color === other(color) && !ghost.paused;
+  const kingHidden = !real && enemyKing >= 0 && (kingUncertain || hiddenFrom(state, color).has(enemyKing));
   return effect.targets(weirdView(state, color), color).filter((targets) => {
-    const after = effect.apply(state, { card, hand: -1, targets }).state;
+    const input = { card, hand: -1, targets, piece };
+    if (piece && effect.accepts && !effect.accepts(state, input)) return false;
+    const after = effect.apply(state, input).state;
     const afterEnv = envOf(after);
     if (!kingHidden && inCheck(after.board, other(color), afterEnv)) return false;
-    return !mustEscape || !inCheck(after.board, color, afterEnv);
+    // A paid card replaces a real move. Its resulting board must stand up
+    // to the opponent's recovered range, even when there is no current check.
+    // Evaluate the effect first: a real interposition is a legal reply. Do not
+    // predict the next weather event, advance RNG, or consume the card here.
+    return !effect.costsMove || (!inCheck(after.board, color, afterEnv) && !shieldForecast(after));
   });
 }
 
@@ -85,11 +89,14 @@ export function cardGivesCheck(state: WeirdState, input: CardInput): boolean {
 export function cardBlock(state: WeirdState, card: CardCode, real = false): CardBlock | null {
   const cards = state.cards;
   if (!cards) return 'notYourTurn';
+  if (cards.pendingRevive !== null) return 'pendingRevive';
   if (cards.turnCard) return 'turnCardUsed';
   if (cards[state.turn].played >= MAX_PLAYED) return 'maxPlayed';
   if (state.extra !== null) return 'extraMove';
-  // Trong Lượt Ma của mình chỉ đánh được lá không tính nước (spec 3.6).
-  if (cards.ghost?.color === state.turn && CARD_INFO[card].costsMove) return 'hiddenActive';
+  // Trong pha đi giả đang chạy (không bị ngắt vì chiếu) chỉ đánh được lá không tính nước.
+  if (cards.ghost?.color === state.turn && cards.ghost.turns > 0 && !cards.ghost.paused && CARD_INFO[card].costsMove) {
+    return 'hiddenActive';
+  }
   const own = EFFECTS[card].blocked?.(state, state.turn);
   if (own) return own;
   return cardTargets(state, card, real).length === 0 ? 'noTarget' : null;

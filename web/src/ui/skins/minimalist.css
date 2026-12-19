@@ -1,0 +1,294 @@
+/* Skin Minimalist (minimalist, huyền thoại — Phi-pixel góc cạnh sắc nét): Kiến trúc Bắc Âu / Bauhaus.
+ * Skin huyền thoại theo nút Ngày/Đêm:
+ * - Ngày (Giấy ấm Bắc Âu): nền giấy ấm (#ebe6dc), bảng (#f7f4ee), viền mực than (#1f2630), nhấn đỏ target (#e53935).
+ * - Đêm (Phiến than kiến trúc): nền xanh than (#18202a), bảng (#202a36), viền phiến (#668096), nhấn đỏ target (#e53935).
+ * Token bàn cờ khớp web/public/art/skins/minimalist/skin.json. */
+
+/* Chung cho Ngày và Đêm: bàn cờ cát ấm / phiến xanh, khung kiến trúc 360px, quân 256x256 vector-sharp. */
+:is(:root, *)[data-skin='minimalist'][data-theme] {
+  --sq-light: #d4cab9;
+  --sq-dark: #668096;
+  --sq-light-img: url('/art/skins/minimalist/light.png');
+  --sq-dark-img: url('/art/skins/minimalist/dark.png');
+  --sq-sel: #d98276;
+  --last-light: #c9b69a;
+  --last-dark: #55768f;
+  --target-dot: #e53935;
+  --capture: #e53935;
+  --board-frame: url('/art/skins/minimalist/frame.png');
+  --dot: #e53935;
+  --dot-edge: #12161c;
+  --dot-glow: none;
+  --coord-l: #2b313a;
+  --coord-d: #ebe6dc;
+  --promote-sq-a: #d4cab9;
+  --promote-sq-b: #668096;
+}
+
+/* Hai cảnh nền, chọn ngẫu nhiên mỗi lần mở trang (skin.ts, pickMinimalScene -> data-min-scene): vịnh băng (mặc định)
+ * và khu Bauhaus trên bàn cờ khổng lồ. Ảnh tĩnh ở đây là cảnh của hoạt ảnh nền (MinimalistAmbience.tsx) đứng yên, dùng khi giảm chuyển
+ * động. Máy tính căn giữa; điện thoại lệch về hải đăng (vịnh) hoặc cụm nhà bên trái (khu Bauhaus), khớp pan() trong hoạt ảnh. */
+:is(:root, *)[data-skin='minimalist'] { --mn-pos: 50% 100%; }
+@media (max-width: 767px) {
+  :is(:root, *)[data-skin='minimalist'] { --mn-pos: 12% 100%; }
+  :is(:root, *)[data-skin='minimalist'][data-min-scene='campus'] { --mn-pos: 0% 100%; }
+}
+:is(:root, *)[data-skin='minimalist'][data-min-scene='campus'][data-theme='light'] {
+  --page-decor: url('../ambience/minimalist/campus-day.svg') var(--mn-pos) / cover no-repeat fixed;
+}
+:is(:root, *)[data-skin='minimalist'][data-min-scene='campus'][data-theme='dark'] {
+  --page-decor: url('../ambience/minimalist/campus-night.svg') var(--mn-pos) / cover no-repeat fixed;
+}
+
+/* Khung giao diện vector phẳng: chữ tiêu đề không chân (thay chữ pixel), bảng phẳng hơi trong để thấy cảnh phía sau,
+ * viền mảnh, bóng mềm; nút vát một góc kiểu Bauhaus, rê chuột nhấc lên và có vệt sáng quét qua. Góc vẫn sắc. */
+:is(:root, *)[data-skin='minimalist'][data-theme] {
+  --font-pixel: 'Be Vietnam Pro', system-ui, sans-serif;
+  --radius: 2px;
+  --panel-border: 1px solid color-mix(in srgb, var(--edge) 22%, transparent);
+  --panel-shadow: 0 1px 0 color-mix(in srgb, var(--edge) 8%, transparent), 0 26px 50px -30px var(--lift-shadow);
+  --btn-shadow: none;
+  --title-shadow: none;
+}
+[data-skin='minimalist'] .wc-panel {
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+}
+[data-skin='minimalist'] :is(.wc h1, .wc h2, .wc h3, .wc-panel-title, .wc-logo) { letter-spacing: -0.02em; }
+[data-skin='minimalist'] .wc-panel-title { font-weight: 800; }
+[data-skin='minimalist'] .wc-kicker { font-weight: 700; letter-spacing: 0.08em; font-size: 12px; }
+[data-skin='minimalist'] .wc-btn:not(.ghost) {
+  --cut: 10px;
+  border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--edge) 70%, transparent);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  background:
+    linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--b-ink) 16%, transparent) 50%, transparent 65%) 200% 0 / 250% 100% no-repeat,
+    var(--b-bg);
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1), background-position 600ms cubic-bezier(.2, .8, .2, 1), border-color 180ms ease-out;
+}
+[data-skin='minimalist'] .wc-btn.primary, [data-skin='minimalist'] .wc-btn.accent { border-color: transparent; }
+[data-skin='minimalist'] .wc-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: none; background-position: -50% 0, 0 0; }
+[data-skin='minimalist'] .wc-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+[data-skin='minimalist'] .wc-btn.icon { --cut: 6px; }
+/* Nút bị cắt vát nên viền tiêu điểm vẽ vào trong nút. */
+[data-skin='minimalist'] .wc-btn:not(.ghost):focus-visible:not(:disabled) { outline: none; box-shadow: inset 0 0 0 3px var(--accent-deco); }
+@media (prefers-reduced-motion: reduce) {
+  [data-skin='minimalist'] .wc-btn:not(.ghost) { transition: none; }
+}
+
+/* Vector-sharp phi-pixel: giữ nét hình học mượt cho bộ quân 256x256 & ảnh preview 180x180. */
+:is(:root, *)[data-skin='minimalist'] :is(.wcb-piece, .wcc-piece, .wcb-frame, .wcs-preview-art, .wcs-preview-board img, .wcw-strip-sq img) {
+  image-rendering: auto;
+}
+
+/* ===== Ngày: Giấy ấm Bắc Âu — cát ấm, phiến xanh, nhấn đỏ tâm ngắm. ===== */
+:is(:root, *)[data-skin='minimalist'][data-theme='light'] {
+  color-scheme: light;
+
+  --page: #ebe6dc;
+  --page-2: #dfd8ca;
+  --page-art: none;
+  --page-decor: url('/art/skins/minimalist/scene/fjord-day.svg') var(--mn-pos) / cover no-repeat fixed;
+  --mn-red: #e53935;
+  --mn-warm: #ffb86b;
+  --mn-snow: #ffffff;
+  --mn-smoke: rgba(255, 255, 255, 0.7);
+  --mn-beam: #fff1c9;
+  --panel: #f7f4ee;
+  --panel-2: #ebe6dc;
+  --edge: #1f2630;
+  --shadow: #12161c;
+  --text: #1f2630;
+  --text-2: #4f6375;
+
+  --panel-border: 3px solid var(--edge);
+  --title-shadow: none;
+
+  --accent: #e53935;
+  --accent-hi: #ff7d7d;
+  --accent-ink: #ffffff;
+  --accent-text: #c62828;
+  --accent-deco: #e53935;
+  --confirm: #e53935;
+  --confirm-ink: #ffffff;
+  --danger: #c62828;
+  --on-danger: #ffffff;
+  --band: #1f2630;
+  --band-ink: #f7f4ee;
+
+  --capture-style: solid;
+  --hint-arrow: #3b6ea5;
+
+  --ok: #2e7d5b;
+  --warn: #c77826;
+  --bad: #c62828;
+  --energy: #3b6ea5;
+  --energy-text: #284c73;
+  --opp: #55768f;
+  --float-good-ink: #ffffff;
+  --float-bg: #1f2630;
+  --chip-ink: #1f2630;
+  --chip-edge: rgba(18, 22, 28, 0.82);
+
+  --eval-black: #1f2630;
+  --eval-white: #f7f4ee;
+  --eval-ink: #f7f4ee;
+  --eval-midline: #8f9ba8;
+  --eval-divider: #e53935;
+  --eval-score-bg: #1f2630;
+  --eval-pending: #dfd8ca;
+  --side-w-fill: #f7f4ee;
+  --side-w-edge: #1f2630;
+  --side-b-fill: #2b313a;
+  --side-b-edge: #668096;
+  --backdrop: rgb(18 22 28 / 72%);
+  --overlay: rgba(18, 22, 28, 0.55);
+  --lift-shadow: rgba(18, 22, 28, 0.24);
+
+  --hero-ring: #f7f4ee;
+  --callout-b-bg: #e2e8ee;
+  --callout-b-ink: #3c4f61;
+  --callout-b-strong: #1f2630;
+  --callout-icon: #e53935;
+  --ticker-a: #e53935;
+  --ticker-b: #668096;
+  --promo-bg: #1f2630;
+  --promo-ink: #f7f4ee;
+  --promo-ink-2: #d4cab9;
+  --promo-edge: #f7f4ee;
+  --promo-accent: #e53935;
+  --promo-accent-2: #ff7d7d;
+  --promo-final-bg: #1f2630;
+  --promo-final-ink: #f7f4ee;
+
+  --sb-track: #ebe6dc;
+  --sb-dot: #c9b69a;
+  --sb-thumb: #668096;
+  --sb-hi: #8fa6ba;
+  --sb-lo: #3f5568;
+  --sb-edge: #1f2630;
+}
+
+/* ===== Đêm: Phiến than kiến trúc — xanh than tối giản, nhấn đỏ tâm ngắm. ===== */
+:is(:root, *)[data-skin='minimalist'][data-theme='dark'] {
+  color-scheme: dark;
+
+  --page: #18202a;
+  --page-2: #121820;
+  --page-art: none;
+  --page-decor: url('/art/skins/minimalist/scene/fjord-night.svg') var(--mn-pos) / cover no-repeat fixed;
+  --mn-red: #ff5a4f;
+  --mn-warm: #ffc46b;
+  --mn-snow: #eaf6ff;
+  --mn-smoke: rgba(200, 214, 230, 0.45);
+  --mn-beam: #fff3d1;
+  --panel: #202a36;
+  --panel-2: #283442;
+  --edge: #668096;
+  --shadow: #0a0d12;
+  --text: #ebe6dc;
+  --text-2: #a5b8c9;
+
+  --panel-border: 3px solid var(--edge);
+  --title-shadow: none;
+
+  --accent: #e53935;
+  --accent-hi: #ff7d7d;
+  --accent-ink: #ffffff;
+  --accent-text: #ff7d7d;
+  --accent-deco: #e53935;
+  --confirm: #e53935;
+  --confirm-ink: #ffffff;
+  --danger: #ff5252;
+  --on-danger: #12161c;
+  --band: #0e131a;
+  --band-ink: #ebe6dc;
+
+  --capture-style: solid;
+  --hint-arrow: #7aa6cc;
+
+  --ok: #6cc494;
+  --warn: #f0b45c;
+  --bad: #ff7d7d;
+  --energy: #7aa6cc;
+  --energy-text: #7aa6cc;
+  --opp: #c9b69a;
+  --float-good-ink: #12161c;
+  --float-bg: #0e131a;
+  --chip-ink: #12161c;
+  --chip-edge: rgba(10, 13, 18, 0.86);
+
+  --eval-black: #0e131a;
+  --eval-white: #ebe6dc;
+  --eval-ink: #ebe6dc;
+  --eval-midline: #55768f;
+  --eval-divider: #e53935;
+  --eval-score-bg: #0e131a;
+  --eval-pending: #283442;
+  --side-w-fill: #ebe6dc;
+  --side-w-edge: #668096;
+  --side-b-fill: #18202a;
+  --side-b-edge: #7aa6cc;
+  --backdrop: rgb(10 13 18 / 78%);
+  --overlay: rgba(10, 13, 18, 0.64);
+  --lift-shadow: rgba(0, 0, 0, 0.45);
+
+  --hero-ring: #ebe6dc;
+  --callout-b-bg: #283442;
+  --callout-b-ink: #a5b8c9;
+  --callout-b-strong: #ebe6dc;
+  --callout-icon: #ff7d7d;
+  --ticker-a: #ff7d7d;
+  --ticker-b: #7aa6cc;
+  --promo-bg: #0e131a;
+  --promo-ink: #ebe6dc;
+  --promo-ink-2: #a5b8c9;
+  --promo-edge: #668096;
+  --promo-accent: #e53935;
+  --promo-accent-2: #ff7d7d;
+  --promo-final-bg: #202a36;
+  --promo-final-ink: #ebe6dc;
+
+  --sb-track: #18202a;
+  --sb-dot: #364759;
+  --sb-thumb: #668096;
+  --sb-hi: #8fa6ba;
+  --sb-lo: #3f5568;
+  --sb-edge: #0e131a;
+}
+
+/* Ô chọn Ngày/Đêm trong Cài đặt khi đang mặc Minimalist: mẫu màu theo chính skin. */
+[data-skin='minimalist'] .t-dark .wcp-swatch i:nth-child(1) { background: #18202a; }
+[data-skin='minimalist'] .t-dark .wcp-swatch i:nth-child(2) { background: #668096; }
+[data-skin='minimalist'] .t-dark .wcp-swatch i:nth-child(3) { background: #2b313a; }
+[data-skin='minimalist'] .t-dark .wcp-swatch i:nth-child(4) { background: #e53935; }
+[data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(1) { background: #ebe6dc; }
+[data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(2) { background: #d4cab9; }
+[data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(3) { background: #668096; }
+[data-skin='minimalist'] .t-light .wcp-swatch i:nth-child(4) { background: #e53935; }
+[data-skin='minimalist'] .t-system .wcp-swatch { background: linear-gradient(90deg, #18202a 50%, #ebe6dc 50%); }
+
+/* Gốm mờ + mạch khắc âm. The frame uses the existing 20px nine-slice
+   so the illumination stays in the metal across board sizes. On narrow
+   layouts the existing frame policy is unchanged; the ceramic tiles remain. */
+@media (min-width: 768px) {
+  .wc .board:has(> .wcc-board-motion[data-minimalist]) {
+    box-sizing: border-box;
+    padding: 0;
+    border: clamp(14px, 2vw, 24px) solid transparent;
+    border-image: var(--board-frame) 20 / 1 / 0 stretch;
+    outline: none;
+    background: none;
+    box-shadow: none;
+  }
+  :root:not([data-move-effects='off'], [data-motion='reduce'])
+    :is(.wcb-frame[data-minimalist], .board:has(> .wcc-board-motion[data-minimalist])) {
+    --board-frame: url('/art/skins/minimalist/fx/frame-inlaid.svg');
+  }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full'])
+    :is(.wcb-frame[data-minimalist], .board:has(> .wcc-board-motion[data-minimalist])) {
+    --board-frame: url('/art/skins/minimalist/frame.png');
+  }
+}

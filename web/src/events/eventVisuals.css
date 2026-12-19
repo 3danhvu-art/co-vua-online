@@ -1,0 +1,149 @@
+.wcex[data-event-style] {
+  --wcex-accent: var(--ev-accent);
+  --wcex-border: var(--ev-edge);
+  --wcex-surface: var(--ev-sub);
+  color: var(--ev-ink);
+}
+
+.wc .wcev-page--detail .wcev-other-events,
+.wc .wcex[data-event-style] .wc-panel {
+  background: var(--ev-panel);
+  border-color: var(--ev-edge);
+  color: var(--ev-ink);
+}
+
+.wc .wcev-page--detail .wcev-other-events > .wc-panel-title,
+.wc .wcex[data-event-style] .wc-panel-title {
+  border-bottom-color: var(--ev-line);
+  color: var(--ev-accent);
+  text-shadow: none;
+  align-items: center;
+}
+
+.wcex[data-event-style] :is(.wcex-tabs, .wcex-unavailable, .wcex-select select, .wcex-pills .wcev-pill) {
+  background: var(--ev-panel);
+  border-color: var(--ev-edge);
+  color: var(--ev-ink);
+}
+.wcex[data-event-style] .wcex-pills .wcev-pill:last-child { background: var(--ev-sub); }
+.wcex[data-event-style] .wcex-tab { color: var(--ev-muted); }
+.wcex[data-event-style] .wcex-tab:is([aria-pressed='true'], :hover) {
+  color: var(--ev-accent);
+  border-color: var(--ev-edge);
+  background: var(--ev-sub);
+}
+.wcex[data-event-style] .wcex-tab[aria-pressed='true'] { box-shadow: inset 0 -3px var(--ev-spark); }
+
+.wcex[data-event-style] :is(.wcev-tile, .wcex-list li, .wcex-balances b) {
+  border-color: var(--ev-edge);
+  background: var(--ev-sub);
+  color: var(--ev-ink);
+}
+.wcex[data-event-style] :is(.wcev-tile strong, .wcex-dates dd) { color: var(--ev-ink); }
+.wcex[data-event-style] :is(.wcex-note, .wcex-select, .wcex-wait p, .wcex-dates, .wcex-list li small,
+  .wcev-tile small, .event-challenge-note, .event-challenge-practice) { color: var(--ev-muted); }
+.wcex[data-event-style] :is(.wcex-odds summary, .event-challenge-lesson summary) { color: var(--ev-accent); }
+
+.wc .wcex[data-event-style] :is(.wc-btn, .event-challenge-tools button, .event-challenge-retry) {
+  --b-bg: var(--ev-panel);
+  --b-fg: var(--ev-accent);
+  --b-bd: var(--ev-edge);
+  background: var(--b-bg);
+  color: var(--b-fg);
+  border-color: var(--b-bd);
+}
+
+.wc .wcex[data-event-style] :is(.wc-btn.primary, .event-challenge-tools button[aria-pressed='true']) {
+  --b-bg: var(--ev-sub);
+  --b-bd: var(--ev-accent);
+}
+.wc .wcex[data-event-style] :is(.wc-btn, .event-challenge-tools button, .event-challenge-retry):hover:not(:disabled) { --b-bg: var(--ev-sub); }
+.wcex[data-event-style] .event-challenge-tools button[aria-pressed='true'] {
+  outline: none;
+  box-shadow: inset 0 -2px var(--ev-spark);
+}
+.wc .wcex[data-event-style] :is(.wcex-tab, .wc-btn, select, summary, .event-challenge-tools button, .event-challenge-retry):focus-visible {
+  outline: 2px solid var(--ev-accent);
+  outline-offset: 2px;
+}
+
+.wcex[data-event-style] :is(.event-challenge-feedback[data-result='won'], .wcex-feedback[data-result='confirmed']) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--ev-accent);
+  background: var(--ev-sub);
+  color: var(--ev-ink);
+}
+.wcex[data-event-style] :is(.wcex-feedback[data-result='error'], .event-challenge-feedback[data-result='submitError']) {
+  color: var(--ev-muted);
+  border-left: 3px solid var(--danger);
+  padding-left: 8px;
+}
+
+.wcex-seal {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  background-color: var(--ev-sub, var(--panel-2));
+  border: 1px solid var(--ev-edge, var(--edge));
+  color: var(--ev-accent, var(--accent-text));
+  pointer-events: none;
+}
+.wcex-seal svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: square;
+  stroke-linejoin: bevel;
+}
+.wcex-activity-title {
+  position: relative;
+  padding-inline-end: 42px;
+}
+.wcex-seal[data-cue='tab'] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 28px;
+  block-size: 28px;
+}
+.wcex-seal-night,
+:root[data-theme='dark'] .wcex-seal-day { display: none; }
+:root[data-theme='dark'] .wcex-seal-night { display: inline; }
+
+/* One brief response within the badge; no loops, flash, or board overlays. */
+:root:not([data-move-effects='off'], [data-motion='reduce']) [data-event-style='sun-moon-launch'] .wcex-seal svg {
+  animation: wcex-orbit 400ms ease-out both;
+}
+:root:not([data-move-effects='off'], [data-motion='reduce']) [data-event-style='horrorfic-night'] .wcex-seal svg {
+  animation: wcex-ember 420ms ease-out both;
+}
+:root:not([data-move-effects='off'], [data-motion='reduce']) [data-event-style='weird-mastery'] .wcex-seal svg {
+  animation: wcex-deck 340ms steps(9, end) both;
+}
+:root:not([data-move-effects='off'], [data-motion='reduce']) [data-event-style='puzzle-course-sprint'] .wcex-seal svg {
+  animation: wcex-solved-grid 360ms ease-out both;
+}
+@keyframes wcex-orbit {
+  from { opacity: .65; transform: rotate(-24deg) scale(.78); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wcex-ember {
+  from { opacity: .55; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wcex-deck {
+  from { opacity: .65; transform: translate(-3px, 2px) skewY(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wcex-solved-grid {
+  from { opacity: .6; clip-path: inset(0 56% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
+}

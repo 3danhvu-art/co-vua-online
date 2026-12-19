@@ -1,0 +1,86 @@
+{
+  "skin": "sun-moon-goddess",
+  "event": "quiet-move-only",
+  "fps": 25,
+  "frames": 21,
+  "durationMs": 840,
+  "framePx": [
+    40,
+    40
+  ],
+  "pivot": [
+    20,
+    34
+  ],
+  "loop": false,
+  "transparentFirst": true,
+  "transparentLast": true,
+  "intendedLayering": {
+    "origin": "board overlay on origin",
+    "rider": "under moving piece",
+    "arrival": "under arriving piece on destination"
+  },
+  "reducedMotion": "off or no one-shot; follow app setting",
+  "strips": {
+    "wp": {
+      "origin": "quiet-wp-origin.png",
+      "rider": "quiet-wp-rider.png",
+      "arrival": "quiet-wp-arrival.png"
+    },
+    "wn": {
+      "origin": "quiet-wn-origin.png",
+      "rider": "quiet-wn-rider.png",
+      "arrival": "quiet-wn-arrival.png"
+    },
+    "wb": {
+      "origin": "quiet-wb-origin.png",
+      "rider": "quiet-wb-rider.png",
+      "arrival": "quiet-wb-arrival.png"
+    },
+    "wr": {
+      "origin": "quiet-wr-origin.png",
+      "rider": "quiet-wr-rider.png",
+      "arrival": "quiet-wr-arrival.png"
+    },
+    "wq": {
+      "origin": "quiet-wq-origin.png",
+      "rider": "quiet-wq-rider.png",
+      "arrival": "quiet-wq-arrival.png"
+    },
+    "wk": {
+      "origin": "quiet-wk-origin.png",
+      "rider": "quiet-wk-rider.png",
+      "arrival": "quiet-wk-arrival.png"
+    },
+    "bp": {
+      "origin": "quiet-bp-origin.png",
+      "rider": "quiet-bp-rider.png",
+      "arrival": "quiet-bp-arrival.png"
+    },
+    "bn": {
+      "origin": "quiet-bn-origin.png",
+      "rider": "quiet-bn-rider.png",
+      "arrival": "quiet-bn-arrival.png"
+    },
+    "bb": {
+      "origin": "quiet-bb-origin.png",
+      "rider": "quiet-bb-rider.png",
+      "arrival": "quiet-bb-arrival.png"
+    },
+    "br": {
+      "origin": "quiet-br-origin.png",
+      "rider": "quiet-br-rider.png",
+      "arrival": "quiet-br-arrival.png"
+    },
+    "bq": {
+      "origin": "quiet-bq-origin.png",
+      "rider": "quiet-bq-rider.png",
+      "arrival": "quiet-bq-arrival.png"
+    },
+    "bk": {
+      "origin": "quiet-bk-origin.png",
+      "rider": "quiet-bk-rider.png",
+      "arrival": "quiet-bk-arrival.png"
+    }
+  }
+}

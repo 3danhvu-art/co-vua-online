@@ -2,21 +2,28 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   advanceWeird,
   type BotLevel,
+  botFreeAction,
+  botReviveMove,
+  botShieldSacrifice,
   type Candidate,
   CARD_INFO,
   type CardInput,
   cardTargets,
   type Color,
   evaluateWeirdBot,
-  LEVELS,
+  gamblerAwareMoves,
+  isCardAction,
   isGhostAction,
+  isGhostActive,
   isMoveAction,
+  isReviveAction,
   type MoveInput,
   type Played,
   playAction,
   playWeird,
   stateFromHintSnapshot,
   toMoveInput,
+  weirdCanPass,
   weirdHintSnapshot,
   weirdLegalMoves,
   type WeirdAction,
@@ -24,6 +31,7 @@ import {
   weirdStatus,
 } from 'shared';
 import type { BotRequest, BotResponse } from './bot.worker';
+import { passMove } from './passMove';
 
 export interface BotWorker {
   onmessage: ((event: MessageEvent<BotResponse>) => void) | null;
@@ -81,6 +89,21 @@ export function applyBotTurn(state: WeirdState, candidates: Candidate[]): BotPla
     const result = attempt(toMoveInput(move));
     if (result) return result;
   }
+  // Chỉ dùng quyền bỏ lượt đã hiện cho người chơi; không chọn nước thật từ quân/ô đang ẩn.
+  // Bóng giả hoặc sương có thể khiến góc nhìn của Worker không sinh nước bỏ lượt này.
+  if (weirdCanPass(state)) {
+    const pass = passMove(state);
+    const result = pass && attempt(pass);
+    if (result) return result;
+  }
+  // Có Con Bạc còn ẩn: góc nhìn có thể thiếu nước thoát duy nhất, thử nước hợp lệ thật của quân mình.
+  {
+    // Ván có bài chỉ bù phần do Con Bạc ẩn, không dùng vị trí thật trong sương / bóng giả.
+    for (const move of state.cards ? gamblerAwareMoves(state) : weirdLegalMoves(state)) {
+      const result = attempt(toMoveInput(move));
+      if (result) return result;
+    }
+  }
   throw new Error('Weird bot: không có nước đi được (ván đã xong?)');
 }
 
@@ -126,8 +149,12 @@ export function applyBotActions(state: WeirdState, actions: readonly WeirdAction
     done.push(action);
     events.push(...played.events);
     notation.push(played.notation);
-    // Kết thúc lượt: nước đi, nước giả, hay lá đổi lượt (lá tính nước; Lượt Ma thì chờ nước giả).
-    ended = isMoveAction(action) || isGhostAction(action) || played.state.turn !== current.turn;
+    // Kết thúc lượt: nước đi (trừ khi mở pendingRevive), nước giả, phục sinh, hay lá đổi lượt.
+    ended = (isMoveAction(action) && !played.state.cards?.pendingRevive)
+      || isGhostAction(action)
+      || isReviveAction(action)
+      || (isCardAction(action) && played.state.cards?.turnCard === false)
+      || played.state.turn !== current.turn;
     current = played.state;
   };
   for (const action of actions) {
@@ -135,25 +162,50 @@ export function applyBotActions(state: WeirdState, actions: readonly WeirdAction
     const result = playAction(current, action);
     if (result && result !== 'forbidden') record(action, result);
   }
+  const activeGhost = () => current.turn === side && isGhostActive(current);
   const skipGhost = () => {
     const skip = { ghost: null };
     const result = playAction(current, skip);
     if (!result || result === 'forbidden') throw new Error('Weird bot: không đi được nước giả');
     record(skip, result);
   };
+  const pickRevive = () => {
+    const preferred = botReviveMove(current);
+    const preferredResult = playAction(current, preferred);
+    const chosen = preferredResult && preferredResult !== 'forbidden' ? preferred : { revive: null };
+    const result = preferredResult && preferredResult !== 'forbidden' ? preferredResult : playAction(current, chosen);
+    if (!result || result === 'forbidden') throw new Error('Weird bot: không xử lý được Phục Sinh');
+    record(chosen, result);
+  };
+  // Bộ tính nước không trả kế hoạch (worker lỗi, quá giờ, hết nước trong góc nhìn): vẫn đặt quân nghỉ về,
+  // dùng Ban Phước, và tự phá Khiên khi không còn gì khác (ruleset 4; luật cũ hai hàm này trả null).
+  const botView = () => stateFromHintSnapshot(weirdHintSnapshot(current));
+  const free = () => !ended && !weirdStatus(current).over && !activeGhost() && !current.cards?.pendingRevive;
+  while (free()) {
+    const action = botFreeAction(botView());
+    const result = action && playAction(current, action);
+    if (!result || result === 'forbidden') break;
+    record(action, result);
+  }
+  if (free()) {
+    const sacrifice = botShieldSacrifice(botView());
+    const result = sacrifice && playAction(current, sacrifice);
+    if (result && result !== 'forbidden') record(sacrifice, result);
+  }
   if (!ended && !weirdStatus(current).over) {
-    if (current.cards?.ghost?.color === side) skipGhost();
+    if (current.cards?.pendingRevive?.color === side) pickRevive();
+    else if (activeGhost()) skipGhost();
     else {
       try {
         const { move, ...played } = applyBotTurn(current, candidates);
         record(move, played);
+        if (!weirdStatus(current).over && current.cards?.pendingRevive?.color === side) pickRevive();
       } catch (error) {
         // Không còn nước thật (lá tính nước đã lập hỏng trên ván thật): đánh lá tính nước khác đánh được.
         const fallback = realCardAction(current);
         if (!fallback) throw error;
         record(fallback.action, fallback.played);
-        // Lá dự phòng là Lượt Ma: lượt kết thúc bằng nước giả rỗng.
-        if (!ended && !weirdStatus(current).over && current.cards?.ghost?.color === side) skipGhost();
+        if (!ended && !weirdStatus(current).over && activeGhost()) skipGhost();
       }
     }
   }
@@ -168,8 +220,9 @@ type Options = {
   createWorker?: () => BotWorker;
 };
 
-/** Worker không trả lời sau thời gian của mức cộng chừng này (ms) thì bỏ nó và đi nước dự phòng. */
-export const WATCHDOG_SLACK = 5000;
+/** Tính cả thời gian khởi động Worker và cả đường dự phòng. */
+export const MIN_TURN_MS = 500;
+export const MAX_TURN_MS = 8000;
 
 /** Khi đến lượt máy: gửi snapshot công khai cho Worker, áp dụng kết quả nếu vẫn còn mới. */
 export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = createBotWorker }: Options): { thinking: boolean } {
@@ -180,6 +233,8 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
   const stateRef = useRef(state);
   /** Yêu cầu mới nhất: id và trạng thái đã gửi (null khi đã xử lý). */
   const request = useRef<{ id: number; sent: WeirdState | null }>({ id: 0, sent: null });
+  const started = useRef(0);
+  const release = useRef<ReturnType<typeof setTimeout> | null>(null);
   const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Thế mà máy không đi được (applyBotTurn ném lỗi): thôi nghĩ cho tới khi thế đổi. */
   const [failed, setFailed] = useState<WeirdState | null>(null);
@@ -198,11 +253,13 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
   /** Yêu cầu đang chờ đã xong (trả lời, lỗi, cũ, unmount): không chờ nữa, bỏ hẹn giờ. */
   const settle = useRef(() => {
     request.current = { id: request.current.id, sent: null };
+    if (release.current !== null) clearTimeout(release.current);
+    release.current = null;
     if (watchdog.current !== null) clearTimeout(watchdog.current);
     watchdog.current = null;
   }).current;
 
-  const respond = useRef((id: number, candidates: Candidate[], actions: readonly WeirdAction[] = []) => {
+  const play = useRef((id: number, candidates: Candidate[], actions: readonly WeirdAction[] = []) => {
     const { id: latest, sent } = request.current;
     if (id !== latest || !sent || sent !== stateRef.current) return;
     settle();
@@ -217,6 +274,14 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
       return;
     }
     onPlayedRef.current(played);
+  }).current;
+
+  // Chỉ nhận phản hồi đầu tiên. Bấm Đi lại / đổi thế trong lúc đợi vẫn huỷ được nước này.
+  const respond = useRef((id: number, candidates: Candidate[], actions?: readonly WeirdAction[]) => {
+    if (request.current.id !== id || !request.current.sent || release.current !== null) return;
+    const wait = MIN_TURN_MS - (performance.now() - started.current);
+    if (wait <= 0) play(id, candidates, actions);
+    else release.current = setTimeout(() => play(id, candidates, actions), Math.ceil(wait));
   }).current;
 
   /** Worker hiện tại, tạo mới nếu chưa có; null nếu không tạo được. */
@@ -259,18 +324,24 @@ export function useWeirdBot({ state, botSide, level, onPlayed, createWorker = cr
     if (!active || failed === state) return;
     const id = request.current.id + 1;
     request.current = { id, sent: state };
+    started.current = performance.now();
     const worker = ensureWorker();
     if (!worker) {
-      queueMicrotask(() => respond(id, []));
+      respond(id, []);
       return;
     }
-    worker.postMessage({ id, snapshot: weirdHintSnapshot(state), level });
     watchdog.current = setTimeout(() => {
       watchdog.current = null;
       if (request.current.id !== id || !request.current.sent) return;
       dropWorker();
       respond(id, []);
-    }, LEVELS[level].ms + WATCHDOG_SLACK);
+    }, Math.max(0, MAX_TURN_MS - (performance.now() - started.current)));
+    try {
+      worker.postMessage({ id, snapshot: weirdHintSnapshot(state), level });
+    } catch {
+      dropWorker();
+      respond(id, []);
+    }
   }, [active, state, level, failed, respond, dropWorker, settle, ensureWorker]);
 
   return { thinking: active && failed !== state };

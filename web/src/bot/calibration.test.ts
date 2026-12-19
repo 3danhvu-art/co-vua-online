@@ -6,7 +6,7 @@ import { LEVELS, type Level } from './engine';
 import { loadBotMatch, saveBotMatch } from './storage';
 
 const movetimeOf = (go: string) => {
-  const m = /^go movetime (\d+)$/.exec(go);
+  const m = /\bmovetime (\d+)$/.exec(go);
   return m ? Number(m[1]) : 0;
 };
 
@@ -38,6 +38,19 @@ describe('Bot Elo calibration invariants', () => {
     for (let i = 1; i <= orderedKeys.indexOf('elo2200'); i++) {
       expect(LEVELS[orderedKeys[i]].skill).toBeGreaterThan(LEVELS[orderedKeys[i - 1]].skill);
     }
+  });
+
+  it('đặt mục tiêu depth 14–15 tăng dần, có giới hạn thời gian ở mọi mức', () => {
+    let previous = 14;
+    for (const key of orderedKeys) {
+      const { go } = LEVELS[key];
+      const depth = Number(/^go depth (14|15) movetime /.exec(go)?.[1]);
+      expect(depth).toBeGreaterThanOrEqual(previous);
+      expect(movetimeOf(go)).toBeGreaterThanOrEqual(1_500);
+      expect(movetimeOf(go)).toBeLessThanOrEqual(3_000);
+      previous = depth;
+    }
+    expect(previous).toBe(15);
   });
 
   it('phân tách đúng chiến lược MultiPV, UCI_LimitStrength và Engine toàn lực', () => {

@@ -12,20 +12,42 @@ function disguised(piece: Piece, square: number): Piece {
 }
 
 /** Bài của đối thủ chỉ lộ số lượng: tay, hàng chờ, bộ thay bằng lá giữ chỗ cùng độ dài. */
-const PLACEHOLDER: CardCode = 'supply';
+const PLACEHOLDER: CardCode = 'cool';
 const masked = (cards: readonly CardCode[]) => cards.map(() => PLACEHOLDER);
 const unseenSide = (side: CardSide): CardSide => ({ ...side, hand: masked(side.hand), queue: masked(side.queue), deck: masked(side.deck) });
 
 /**
- * Phần bài side được biết: danh sách 20 lá gốc, sương, Lượt Ma (bên, số lượt) là công khai;
- * RNG bài ẩn; quân nào đang là bóng giả của đối thủ thì không biết (at rỗng).
- * Bộ của chính side: biết lá nào còn nhưng không biết thứ tự (bộ đã xáo, spec 2.2) nên xếp lại theo tên.
+ * Phần bài side được biết: danh sách 20 lá gốc, sương và trạng thái pha đi giả là công khai;
+ * RNG bài, vị trí thật của bóng giả, định danh và thời gian chờ thật của Trợ Quân đối thủ phải ẩn.
+ * Bộ của chính side: biết lá nào còn nhưng không biết thứ tự (bộ đã xáo) nên xếp lại theo tên.
  */
 function cardsView(cards: Cards, side: Color): Cards {
   const enemy = other(side);
-  const ghost = cards.ghost && cards.ghost.color === enemy ? { ...cards.ghost, at: {} } : cards.ghost;
+  const phase = cards.ghost;
+  const ghost = phase?.color === enemy
+    ? {
+      color: phase.color,
+      // Giữ pha đang chờ trong mô phỏng, nhưng không để bộ đếm bí mật tự hết trong góc nhìn.
+      // Infinity qua được structured clone; 0 chỉ báo pha đã hiện quân và sắp thu bóng.
+      turns: phase.turns === 0 ? 0 : Infinity,
+      at: {},
+      pieceId: '',
+      ...(phase.paused && { paused: phase.paused }),
+    }
+    : phase;
   const own = { ...cards[side], deck: [...cards[side].deck].sort() };
-  return { ...cards, [side]: own, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost };
+  const pendingRevive = cards.pendingRevive?.color === enemy ? { ...cards.pendingRevive, squares: [] } : cards.pendingRevive;
+  return { ...cards, [side]: own, [enemy]: unseenSide(cards[enemy]), rng: 0, ghost, pendingRevive };
+}
+
+/** Quân của đối thủ chỉ còn kỹ năng đã lộ; Con Bạc chưa lộ thì bộ đếm và hàng chờ cũng ẩn, không thì lộ quân mang. */
+function unshown(piece: Piece): Piece {
+  const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+  if (!piece.shown.includes('gambler')) {
+    delete seen.gamble;
+    delete seen.gambleTurns;
+  }
+  return seen;
 }
 
 /**
@@ -37,15 +59,26 @@ function cardsView(cards: Cards, side: Color): Cards {
 export function weirdView(state: WeirdState, side: Color): WeirdState {
   const enemy = other(side);
   const hidden = hiddenFrom(state, side);
+  const modern = state.cards?.rules !== 2;
+  const ghost = state.cards?.ghost;
+  const uncertainKing = modern && ghost?.color === enemy && !ghost.paused;
   const seenAs = (piece: Piece, square: number): Piece => {
-    const seen = { ...piece, abilities: piece.abilities.filter((code) => piece.shown.includes(code)) };
+    const seen = unshown(piece);
+    // Never mark only a king which actually moved in secret: that would tell
+    // the opponent the apparent king is a decoy. Its real attacks remain
+    // authoritative when resolving a move.
+    if (uncertainKing && seen.type === 'k') return { ...seen, decoyKing: true };
     return seen.masked && !seen.known ? disguised(seen, square) : seen;
   };
   const board = state.board.map((piece, square) => {
     if (piece?.color !== enemy) return piece;
     return hidden.has(square) ? null : seenAs(piece, square);
   });
-  for (const { piece, fake } of ghostPieces(state, side)) board[fake] = seenAs(piece, fake);
+  for (const { piece, fake } of ghostPieces(state, side)) {
+    const shown = seenAs(piece, fake);
+    const recruit = modern && piece.id === ghost?.pieceId && piece.masked && piece.wait > 0;
+    board[fake] = recruit ? { ...disguised(shown, fake), known: undefined } : shown;
+  }
   // Tốt vừa đi 2 ô đang bị ẩn: không lộ ô qua đường.
   const ep = state.ep !== null && hidden.has(state.ep + (enemy === 'w' ? 8 : -8)) ? null : state.ep;
   return {
@@ -53,6 +86,10 @@ export function weirdView(state: WeirdState, side: Color): WeirdState {
     board,
     ep,
     weather: state.weather ? { ...state.weather, rng: 0 } : null,
+    // Như thời tiết: kết quả xúc xắc Con Bạc sắp tới là bí mật với cả hai bên.
+    ...(state.gambleRng !== undefined && { gambleRng: 0 }),
+    // Quân đang nghỉ (Nghỉ Cái Đã) của đối thủ: như quân trên bàn, chỉ thấy kỹ năng đã lộ.
+    ...(state.resting && { resting: state.resting.map((r) => (r.piece.color === enemy ? { ...r, piece: unshown(r.piece) } : r)) }),
     cards: state.cards ? cardsView(state.cards, side) : null,
   };
 }

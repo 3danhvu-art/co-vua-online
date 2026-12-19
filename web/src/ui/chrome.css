@@ -80,7 +80,7 @@
   width: 8px;
   height: 8px;
   background: var(--accent);
-  animation: wc-confetti 1.4s steps(10, end) both;
+  animation: wc-confetti 1.4s steps(35, end) both;
 }
 .wc .wc-confetti i:nth-child(3n) { background: var(--energy); }
 .wc .wc-confetti i:nth-child(3n + 1) { background: var(--confirm); }
@@ -110,7 +110,7 @@
 .wc .wc-elo span { padding: 4px 6px; background: var(--panel-2); }
 .wc .wc-elo.up span { color: var(--ok); }
 .wc .wc-elo.down span { color: var(--danger); }
-.wc .wc-dialog.win .wc-elo b { animation: wc-count 600ms steps(6, end) 300ms both; }
+.wc .wc-dialog.win .wc-elo b { animation: wc-count 600ms steps(15, end) 300ms both; }
 @keyframes wc-count { from { opacity: 0; transform: translateY(10px); } }
 
 /* ---------- Page enter: GPU opacity + crisp panel rise without clip-path/long cascade delays ---------- */

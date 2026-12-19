@@ -1,0 +1,135 @@
+{
+  "skin": "sun-moon-goddess",
+  "event": "capture",
+  "version": "preview-01",
+  "sampleFrames": 28,
+  "frameMs": 40,
+  "tilePx": [
+    40,
+    40
+  ],
+  "loop": false,
+  "description": "Play once on the destination square, after the capture lands. Match actual attacker skin and displayed faction. Under goes below the original piece; Over above its visual. Original piece stays readable and unchanged. Never confuse with quiet move or capture-to-promotion. Both first and last frames transparent. Skip in reduced motion/with VFX off. Demo arrivals/victims are only context.",
+  "assets": {
+    "wp": {
+      "under": {
+        "file": "capture-wp-under.png",
+        "sha256": "4bfce3ee9904273ba5b074ec5ea4293148a3690a731f0195268671b28cfe4cfa"
+      },
+      "over": {
+        "file": "capture-wp-over.png",
+        "sha256": "e58612b74e2f716103b103d19798c166eb9d6cbc42ce8af578d50d8df3d1d1a7"
+      }
+    },
+    "wn": {
+      "under": {
+        "file": "capture-wn-under.png",
+        "sha256": "887563dd3858bc2855d5299619daec049c46d79a182c3aa1f41e3d4c6a427112"
+      },
+      "over": {
+        "file": "capture-wn-over.png",
+        "sha256": "88a799a9c68c4b2bc9e76fd69c431242fc2fbe03c5ba9db7fa954f7dd1b9dc50"
+      }
+    },
+    "wb": {
+      "under": {
+        "file": "capture-wb-under.png",
+        "sha256": "61e7f05525d0f18a7a687557cd78c7fa5414389ad6acb48fadf9cc4b5313177c"
+      },
+      "over": {
+        "file": "capture-wb-over.png",
+        "sha256": "d90b124e5dc4d2e5a5fa899246832833460c7f4450e70bf4de72e6ec1e2dd8c8"
+      }
+    },
+    "wr": {
+      "under": {
+        "file": "capture-wr-under.png",
+        "sha256": "8dfc9d0f89d5c5af319e1d466107fc13bd716c93a09a6a603d5b664eaf9e510a"
+      },
+      "over": {
+        "file": "capture-wr-over.png",
+        "sha256": "c16e810c4d1347634462c7bbe82ccffed3f7c71531e3f87a47c36ffe7f61b4d1"
+      }
+    },
+    "wq": {
+      "under": {
+        "file": "capture-wq-under.png",
+        "sha256": "093c466275a4af4997b0d2ea9c8f85a3bcf7ab2717177280c943512c6e088e69"
+      },
+      "over": {
+        "file": "capture-wq-over.png",
+        "sha256": "3d644ab3da6eb0191e4b3206ee37c02ef46d94e554903bef0bbe151cb5aca89e"
+      }
+    },
+    "wk": {
+      "under": {
+        "file": "capture-wk-under.png",
+        "sha256": "c2fbd2d1556768f09dc1397f11fed564d11aac0c630d4cd1563dc368f74610ad"
+      },
+      "over": {
+        "file": "capture-wk-over.png",
+        "sha256": "5a3d3cdf461e18c27aa59ea4e9ad71a3911fadf2b280887900e27b9514e985a3"
+      }
+    },
+    "bp": {
+      "under": {
+        "file": "capture-bp-under.png",
+        "sha256": "dcb25c00451abf50df99089107ed4decf239cf155549290221d11de47a39f25b"
+      },
+      "over": {
+        "file": "capture-bp-over.png",
+        "sha256": "1d69f2e0bec525cf91bcf353be88cb7835950c846bee0605c9bb2228aa87d9cc"
+      }
+    },
+    "bn": {
+      "under": {
+        "file": "capture-bn-under.png",
+        "sha256": "29385bd2c1eff59ed739f926931a5934cf2b7c77fd9d4fbf6f797a1483a216bc"
+      },
+      "over": {
+        "file": "capture-bn-over.png",
+        "sha256": "04a788286d65ebf7ae664697cb9375ff1db4f3db279143e2b1ddb7064ac4883f"
+      }
+    },
+    "bb": {
+      "under": {
+        "file": "capture-bb-under.png",
+        "sha256": "a06cce941b0bb7e3000a1b71499a1d7d7cb8f18f025ffc56be497c929254767d"
+      },
+      "over": {
+        "file": "capture-bb-over.png",
+        "sha256": "7d14bd7be69d65efbd62dfd4b9ac1f5bb1078e2f22cfd131dc75a103b258cf6b"
+      }
+    },
+    "br": {
+      "under": {
+        "file": "capture-br-under.png",
+        "sha256": "28ef46a4993f5e6451a3b3965f2e9c974a7b7231a18a77fee564c3a53efac4d0"
+      },
+      "over": {
+        "file": "capture-br-over.png",
+        "sha256": "d885d0110943a35f9c4a99df2cdb64fe6830a2c303f0a4fa52906e623b20d6c5"
+      }
+    },
+    "bq": {
+      "under": {
+        "file": "capture-bq-under.png",
+        "sha256": "fc7b673273f4da88beb7f0d377fd28441b1eddb83fd7ec495fa31ec946a690f9"
+      },
+      "over": {
+        "file": "capture-bq-over.png",
+        "sha256": "6531aae46396ab82c1bc285fc5465b231d45864da9d98703cfe7b88c557490a8"
+      }
+    },
+    "bk": {
+      "under": {
+        "file": "capture-bk-under.png",
+        "sha256": "78280c7df91bb1cefc0aaa8752fde157166ad7e878af0e378f29fb8eef277592"
+      },
+      "over": {
+        "file": "capture-bk-over.png",
+        "sha256": "1fefd93e715ec89e535598352cd26556a6cd490388e986348b13fed06208cbe4"
+      }
+    }
+  }
+}

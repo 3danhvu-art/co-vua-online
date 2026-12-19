@@ -1,0 +1,23 @@
+{
+  "x8b1f6a3fcc38": "Pass (immobilised)",
+  "xc16078243f89": "Square colours & board markers",
+  "x05fea53c5147": "Pick from 3 presets (Balanced, Attack, Defence), or drag the ability icons onto pieces to make your own loadout.",
+  "xf6aaee2fc3d9": "When this piece is captured, all enemy pieces on the 8 neighbouring squares have reduced range for their next 2 moves.",
+  "x85887762159b": "When captured, the piece returns as a Zombie on a vacant neighbouring square. It can’t move for one turn after coming back.",
+  "x5a884a03d001": "Once per game, a rook, bishop, or queen can slide past exactly one blocking piece of either colour, but not a king.",
+  "xe1971ed96fe7": "Use it to switch a bishop to the other colour, get a rook out of a trap, or move your king or another key piece away from dangerous weather.",
+  "x1ee549ffeca2": "A small square at the centre of an empty square shows where the selected piece can move.",
+  "x1e76f13f50d8": "Practise Classic chess in your browser with Stockfish, from beginner to super grandmaster.",
+  "xf1b4772ce880": "The coach runs entirely in your browser, analyses each move, and flags tactical threats as you play.",
+  "xcf2d081e0ca7": "Courses: openings, defences & endgames",
+  "x0403dc9ff1fe": "Openings as White: Italian, Ruy Lopez, Scotch, Queen’s Gambit, and London. Defences as Black: Sicilian, French, Caro–Kann, Queen’s Gambit Declined, Slav, and King’s Indian.",
+  "xcccd0df1685e": "Practise basic endgames against Stockfish: rook and king, opposition, the square rule, and passed pawns.",
+  "x1e424daf188c": "Build any position to study, analyse, or play against the computer.",
+  "x5c23c7c8c082": "Use Wpoint earned in games to personalise your board, pieces, and move effects.",
+  "xa4bde8b805d2": "Play Weird online against another player with abilities hidden by the server and a separate Elo rating from Classic chess. For now, practise in local Weird (/weird) or against the Weird bot (/weird-bot).",
+  "x14a0f31625a2": "Save multiple ability loadouts and favourite decks in your own spellbook. Unlock items with coins you earn from games.",
+  "x9434a77e44e6": "Complete 5 opening or defence lessons",
+  "x42ab912676fb": "Keep a puzzle streak going as the difficulty rises from 400 to 1900 Elo. Complete the openings for White, defences for Black, and basic endgames courses.",
+  "xb655c538280c": "Practise puzzles →",
+  "x6b34add26133": "We reorganised the 12 bot Elo levels and made sound effects play without delay."
+}

@@ -6,9 +6,9 @@ import Shell from './Shell';
 
 afterEach(cleanup);
 
-function renderShell(back?: string) {
+function renderShell(back?: string, entry = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <Shell theme="dark" onToggleTheme={() => {}} back={back}>x</Shell>
     </MemoryRouter>,
   );
@@ -26,5 +26,13 @@ describe('Shell', () => {
   it('không có nút về khi back bỏ trống', () => {
     renderShell();
     expect(screen.queryByRole('link', { name: '← Về' })).toBeNull();
+  });
+
+  it('có nút ? dẫn tới Hướng dẫn, trừ khi đang ở trang Hướng dẫn', () => {
+    renderShell(undefined, '/events');
+    expect(screen.getByRole('link', { name: 'Hướng dẫn' }).getAttribute('href')).toBe('/guide');
+    cleanup();
+    renderShell(undefined, '/guide');
+    expect(screen.queryByRole('link', { name: 'Hướng dẫn' })).toBeNull();
   });
 });

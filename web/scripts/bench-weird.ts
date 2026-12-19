@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Chess, type Move } from 'chess.js';
 import {
-  ABILITY_CODES, analyseWeird, loadoutErrors, moveAccuracy, nameOf, newWeirdGame, playWeird, PRESETS, presetFor, replayWeird,
+  LEGACY_ABILITY_CODES, analyseWeird, loadoutErrors, moveAccuracy, nameOf, newWeirdGame, playWeird, PRESETS, presetFor, replayWeird,
   weirdFromFen, weirdLegalMoves, weirdStatus, weirdView, winChance,
   type MoveInput, type WeirdAnalysis, type WeirdState,
 } from 'shared';
@@ -184,7 +184,7 @@ function variantGames() {
     assert.deepEqual(replayWeird(loadout, played).state, state);
     console.log(JSON.stringify({
       kind: 'variant', id, white: w.id, black: b.id, actions: played.length, final: weirdStatus(state),
-      suggestions, visibleOnly, effects: ABILITY_CODES.filter((code) => effects.has(code)), timings,
+      suggestions, visibleOnly, effects: LEGACY_ABILITY_CODES.filter((code) => effects.has(code)), timings,
     }));
   }
 
@@ -222,7 +222,7 @@ function variantGames() {
     verifyLine(result.state, analysis);
     console.log(JSON.stringify({ kind: 'variant-case', label, effects, actions: moves.length }));
   }
-  assert.deepEqual([...seenEffects].sort(), [...ABILITY_CODES].sort());
+  assert.deepEqual([...seenEffects].sort(), [...LEGACY_ABILITY_CODES].sort());
 }
 
 if (process.argv.includes('--variant')) {

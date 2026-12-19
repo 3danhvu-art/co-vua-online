@@ -1,5 +1,7 @@
 import { live, nameOf, type Piece, spend } from '../board';
+import { blessGuard, blessOnDeath } from '../abilities/bless';
 import type { WeirdEvent } from '../moves';
+import { naturalCold } from './snow';
 import { pickSquares } from './rng';
 import type { Planned, SkillCode, Weather, WeatherKind } from './types';
 
@@ -9,6 +11,7 @@ const half = (n: number) => Math.min(3, Math.floor(n / 2));
 export const SKILL_INFO: Record<SkillCode, { weather: WeatherKind; duration: number; count: (w: Weather) => number }> = {
   wall: { weather: 'ice', duration: 8, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
   chill: { weather: 'ice', duration: 10, count: (w) => 3 + byPly(w.ply, [[140, 3], [90, 2], [40, 1]]) },
+  snow: { weather: 'ice', duration: 10, count: () => 3 },
   carpet: { weather: 'lava', duration: 8, count: (w) => 3 + half(w.burned) },
   rock: { weather: 'lava', duration: 0, count: (w) => 2 + half(w.burned) },
   quake: { weather: 'disaster', duration: 5, count: (w) => 2 + byPly(w.ply, [[100, 3], [70, 2], [40, 1]]) },
@@ -16,7 +19,7 @@ export const SKILL_INFO: Record<SkillCode, { weather: WeatherKind; duration: num
 };
 
 /** Bản nháp nhịp thời tiết (sửa tại chỗ). */
-export type Tick = { board: (Piece | null)[]; weather: Weather; events: WeirdEvent[]; died: boolean; hit?: Set<number> };
+export type Tick = { board: (Piece | null)[]; weather: Weather; events: WeirdEvent[]; died: boolean; hit?: Set<number>; ruleset?: 4 };
 
 /** Ô đang đóng băng (có tile Tường Băng). */
 export const frozen = (weather: Weather): Set<number> =>
@@ -30,7 +33,7 @@ export const frozen = (weather: Weather): Set<number> =>
 export function kill(tick: Tick, square: number, reason: 'burned' | 'fell'): boolean {
   const piece = tick.board[square]!;
   if (live(piece, 'shield')) {
-    tick.board[square] = { ...spend(piece, 'shield'), wait: Math.max(piece.wait, 1), ...(reason === 'burned' ? { burn: 0 } : {}) };
+    tick.board[square] = { ...spend(piece, 'shield'), ...(tick.ruleset === 4 ? { labQuiet: true as const } : { wait: Math.max(piece.wait, 1) }), ...(reason === 'burned' ? { burn: 0 } : {}) };
     const name = nameOf(square);
     tick.events.push(
       { type: 'ability', ability: 'shield', piece: piece.id, square: name },
@@ -49,6 +52,7 @@ export function kill(tick: Tick, square: number, reason: 'burned' | 'fell'): boo
   tick.board[square] = null;
   tick.died = true;
   tick.events.push({ type: reason, piece: piece.id, square: nameOf(square) });
+  if (tick.ruleset === 4) blessOnDeath(tick.board, square, piece, tick.events);
   const w = tick.weather;
   tick.weather = {
     ...w,
@@ -89,14 +93,23 @@ export function fireSkill(tick: Tick, skill: SkillCode, preset: readonly number[
   tick.weather = { ...tick.weather, rng };
   tick.events.push({ type: 'skill', skill, squares: squares.map(nameOf) });
   if (skill !== 'rock') {
-    tick.weather = { ...tick.weather, tiles: [...tick.weather.tiles, { skill, squares, left: info.duration }] };
+    tick.weather = { ...tick.weather, tiles: [...tick.weather.tiles, ...(skill==='snow'
+      ? squares.map(s=>({skill,squares:[s],left:info.duration}))
+      : [{skill,squares,left:info.duration}])] };
   }
   for (const s of squares) {
     const piece = tick.board[s];
-    if (!piece || ice.has(s)) continue;
+    if (!piece || ice.has(s) || piece.snowFrozen) continue;
+    if(skill==='wall' || skill==='chill' || skill==='snow') naturalCold(tick,s,skill);
     if (skill === 'collapse' && piece.type !== 'k') kill(tick, s, 'fell');
     if (skill === 'rock') {
       const hit = { ...piece, stun: Math.max(piece.stun, 2), burn: piece.burn + 2 };
+      // C7: Khiên đỡ cái chết trước, rồi Ban Phước chặn cả cú Đá Lửa.
+      const saved = blessGuard(piece, hit, hit.burn >= 5);
+      if (saved !== hit) {
+        tick.board[s] = saved;
+        continue;
+      }
       tick.board[s] = hit;
       (tick.hit ??= new Set()).add(s);
       tick.events.push({ type: 'stunned', piece: piece.id, turns: hit.stun });

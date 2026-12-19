@@ -1,18 +1,21 @@
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { type Color, type RatingChange, replay } from 'shared';
 import { useClockLowSfx, useMoveSfx, useOutcomeSfx } from '../audio/chessSfx';
 import { playSfx, soundManager } from '../audio/soundManager';
 import GameBoard from '../game/GameBoard';
+import { couldBeLiveBrilliant } from '../game/liveBrilliant';
 import Review from '../analysis/Review';
 import { useAnalysis } from '../analysis/useAnalysis';
 import ClassicMatch from '../ui/ClassicMatch';
 import PlayerResultIcons from '../ui/PlayerResultIcons';
 import { outcomeFor } from '../ui/board-fx';
-import { PixelDialog } from '../ui/components';
+import { PixelDialog, ProfileAvatar } from '../ui/components';
+import { asAvatar, asFrame } from '../app/profileLook';
 import type { GameWpoint } from '../shop/wpoint';
 import '../shop/shop.css';
 import { formatClock, type OnlineState, resultText } from './state';
+import { timeControlText } from '../ui/LobbyParts';
 import type { useOnline } from './useOnline';
 
 type Props = {
@@ -40,11 +43,17 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
   }, []);
 
   const moves = optimistic ?? snapshot.moves;
-  const turn = replay(snapshot.moves).turn();
+  const confirmed = useMemo(() => replay(snapshot.moves), [snapshot.moves]);
+  const turn = confirmed.turn();
   const { result, drawOffer } = snapshot;
+  const horrorficMatch = { key: snapshot.id, winner: result?.reason === 'aborted' ? undefined : result?.winner };
   const opponentOfferedDraw = drawOffer !== null && drawOffer !== you;
   const previousAlerts = useRef({ connected, opponentOfferedDraw });
-  const finishedAnalysis = useAnalysis(snapshot.moves, moveEffects && !!result && snapshot.moves.length > 0 && !reviewing, { latestOnly: true });
+  // Only grade the last acknowledged move by this player; never expose evals, lines or other grades in PvP.
+  const liveRating = useMemo(() => moveEffects && !optimistic && !reviewing && turn !== you &&
+    couldBeLiveBrilliant(confirmed.history({ verbose: true }).at(-1)), [moveEffects, optimistic, reviewing, turn, you, confirmed]);
+  const analysis = useAnalysis(snapshot.moves, liveRating, { range: 'lastMove' });
+  const brilliant = liveRating && analysis.reviewed.at(-1)?.kind === 'brilliant';
   const running = !result && snapshot.moves.length >= 2;
   const myTurn = !result && !optimistic && turn === you;
   const myClockMs = snapshot.clock[you] - (running && turn === you ? Math.max(0, now - at) : 0);
@@ -85,7 +94,8 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
     return (
       <div className={`wcc-player${!result && turn === color ? ' active' : ''}`}>
         <span>
-          <img className="px" src={`/art/pieces/${color}k.png`} alt="" width={32} height={32} />
+          <ProfileAvatar name={info.name} avatar={asAvatar(info.avatar)} frame={asFrame(info.frame)} size={32} />
+          <img className="px wcc-side-king" src={`/art/pieces/${color}k.png`} alt="" width={20} height={20} />
           <b>{info.name}</b> ({info.rating})
           <PlayerResultIcons color={color} result={result} />
         </span>
@@ -102,14 +112,19 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
 
   if (result && reviewing) {
     return (
-      <Review moves={snapshot.moves} orientation={orientation} onBack={() => setReviewing(false)} />
+      <Review horrorficMatch={horrorficMatch} moves={snapshot.moves} orientation={orientation} onBack={() => setReviewing(false)} />
     );
   }
 
   return (
     <>
       <ClassicMatch
-        title={t('classicOnline')}
+        title={[
+          t('classicOnline'),
+          snapshot.mode === 'casual' ? t('online.casualTag') : null,
+          snapshot.timeControl ? timeControlText(snapshot.timeControl) : null,
+          snapshot.room ? t('online.roomTag', snapshot.room) : null,
+        ].filter(Boolean).join(' · ')}
         status={status}
         tone={result ? 'over' : !connected || !myTurn ? 'waiting' : undefined}
         moves={moves}
@@ -118,11 +133,13 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
         board={
           <GameBoard
             moves={result ? snapshot.moves : moves}
+            horrorficMatch={horrorficMatch}
             orientation={orientation}
             enabled={myTurn && connected}
             onMove={actions.move}
             result={outcomeFor(result, you)}
-            celebrateLastMove={!!result && moveEffects && finishedAnalysis.reviewed.at(-1)?.kind === 'brilliant'}
+            lastMoveKind={brilliant ? 'brilliant' : undefined}
+            celebrateLastMove={brilliant}
           />
         }
         controls={
@@ -130,7 +147,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
             {!connected && onReconnect && <button className="wc-btn" onClick={onReconnect}>{t('reconnect')}</button>}
             {result ? (
               <>
-                {ratingChange && <p>{t('yourRating')} {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
+                {ratingChange && snapshot.mode !== 'casual' && <p>{t('yourRating')} {ratingChange.before} → <strong>{ratingChange.after}</strong></p>}
                 {wpoint && (
                   <p className="wcc-wpoint" data-kind={wpoint.kind}>
                     {wpoint.kind === 'award' ? t('wpoint.gameAward', wpoint.amount) : t('wpoint.dailyCap', wpoint.games)}
@@ -140,7 +157,7 @@ export default function OnlineGame({ game: { snapshot, you, at, optimistic }, co
                   <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('reviewGame')}</button>
                 )}
                 <div className="wcc-actions">
-                  <button className="wc-btn" disabled={!connected} onClick={actions.search}>{t('findANewMatch')}</button>
+                  <button className="wc-btn" disabled={!connected} onClick={() => actions.search(snapshot.mode === 'casual' ? 'casual' : 'ranked')}>{t('findANewMatch')}</button>
                   <button className="wc-btn" onClick={actions.leaveGame}>{t('backToMenu')}</button>
                 </div>
               </>

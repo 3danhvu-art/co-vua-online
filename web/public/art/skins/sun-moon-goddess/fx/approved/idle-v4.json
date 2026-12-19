@@ -1,0 +1,65 @@
+{
+  "skin": "sun-moon-goddess",
+  "event": "idle",
+  "version": "preview-04",
+  "width": 40,
+  "height": 40,
+  "frameMs": 40,
+  "frames": 120,
+  "columns": 20,
+  "rows": 6,
+  "loop": true,
+  "phaseOffset": "([0,43,88,20,73,35,103,58][file] + 27 * rankFromTop + (black ? 28 : 0)) % 120",
+  "placement": "Full replacement cloth and sprite art. Do not layer over the old idle. Keep identity and square hitbox fixed. Reuse phase through view rerenders. Do not repeat impactful VFX during idle.",
+  "priority": "Original static sprite in reduced motion or when VFX is off. Give move/capture/promotion/match-result art priority over idle.",
+  "assets": {
+    "wp": {
+      "file": "idle-wp-sheet.png",
+      "sha256": "46f696d856412b39ab6356f4a207658396dae532739164fa072ce2ec892f3cc6"
+    },
+    "wn": {
+      "file": "idle-wn-sheet.png",
+      "sha256": "adde237c4cfa8261067912b9895986519430a748ef0ee55eb32281793b1d184f"
+    },
+    "wb": {
+      "file": "idle-wb-sheet.png",
+      "sha256": "56b2769c5d0e7e5e04afdcc5d07e569d0bea88aefb9fd14c2c65e37f73d88596"
+    },
+    "wr": {
+      "file": "idle-wr-sheet.png",
+      "sha256": "096e7a362c10113756a4493a593e8e44637cecd586e7b9158c6b3502b8f4fdb5"
+    },
+    "wq": {
+      "file": "idle-wq-sheet.png",
+      "sha256": "8e501760e151cc0b9c7eb35b787dd33e48a35078ac0d67690711f1acc4741f7d"
+    },
+    "wk": {
+      "file": "idle-wk-sheet.png",
+      "sha256": "d706eed83dd029e81f4aa3e6d5a01c8ba539e6f1b846775f3c1b3da62d9e040e"
+    },
+    "bp": {
+      "file": "idle-bp-sheet.png",
+      "sha256": "088f213dd0b7de3a72feb09082ad4c750f8477c0fe94127130ebf0fcff0eae06"
+    },
+    "bn": {
+      "file": "idle-bn-sheet.png",
+      "sha256": "a5bb3711170116b4bf939f91ed7c13d011ab4fa4dc13ed2b67fa5770581f48fc"
+    },
+    "bb": {
+      "file": "idle-bb-sheet.png",
+      "sha256": "f66ad0d87e71e3d645d513be20238e5b5b4dff9db76f26d9fc91c305eb660662"
+    },
+    "br": {
+      "file": "idle-br-sheet.png",
+      "sha256": "8918a1c57cb9bb7e10fd06b57ad4d568bafcb334f028151ea39ebc0715e25c77"
+    },
+    "bq": {
+      "file": "idle-bq-sheet.png",
+      "sha256": "a4df201c7ca77010cc58c5eca4c73caa56a4e924dd4c1411dfd2fb11c6945ecf"
+    },
+    "bk": {
+      "file": "idle-bk-sheet.png",
+      "sha256": "749115efa0295e72948964adbf7718b10245e1ae2b577ecc2ad6f893af2b3fc8"
+    }
+  }
+}

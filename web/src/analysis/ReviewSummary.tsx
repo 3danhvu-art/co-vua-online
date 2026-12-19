@@ -26,7 +26,7 @@ const SIDES = [
 export default function ReviewSummary({ evals, reviewed, opening, progress, failed, startColor, onOpen }: Props) {
   const { t } = useLocale();
   const bySide = SIDES.map(({ color }) => reviewed.flatMap((move, i) => (i % 2 === 0) === (color === startColor) ? [{ move, i }] : []));
-  const points = progress.done === progress.total ? gameAccuracy(evals, startColor) : { w: null, b: null };
+  const points = progress.done === progress.total ? gameAccuracy(evals, startColor, reviewed) : { w: null, b: null };
 
   return (
     <div className="wcr-summary">

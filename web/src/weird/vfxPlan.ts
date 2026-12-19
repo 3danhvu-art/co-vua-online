@@ -1,8 +1,9 @@
+import { canShowWait } from './ghostPresentation';
 /**
  * Ghép sự kiện và trạng thái Weird với tên VFX của AI 2 (web/src/vfx, docs/design/vfx/yeu-cau.md mục 2).
  * Thuần dữ liệu, không đụng DOM: WeirdVfx.tsx gọi playEffect / startAmbient theo danh sách này.
  */
-import { type MoveInput, nameOf, type SkillCode, type WeirdEvent, type WeirdState } from 'shared';
+import { type Color, type MoveInput, nameOf, type SkillCode, type WeirdEvent, type WeirdState } from 'shared';
 import { statusEffects } from '../vfx';
 import type { PieceCode } from '../ui/game-data';
 
@@ -101,6 +102,9 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
       case 'bump':
       case 'ghostHit':
       case 'ghostEnd':
+      case 'chilled':
+      case 'revive':
+      case 'skipTurn':
         break;
       default:
         break;
@@ -110,10 +114,10 @@ export function shotsOf(before: WeirdState, after: WeirdState, move: MoveInput, 
 }
 
 /** Thứ tự ưu tiên khi một ô có nhiều tile (giống nhãn chữ trên ô): tường, hố, động đất, thảm lửa, băng lạnh. */
-const TILE_RANK = { wall: 0, collapse: 1, quake: 2, carpet: 3, chill: 4 } as const;
+const TILE_RANK = { wall: 0, collapse: 1, quake: 2, carpet: 3, chill: 4, snow: 4 } as const;
 
 /** Hiệu ứng lặp của cả bàn: tile thời tiết (mỗi ô một kiểu) và dấu trạng thái của từng quân. */
-export function loopsOf(state: WeirdState): Loop[] {
+export function loopsOf(state: WeirdState, viewer: Color | null = null): Loop[] {
   const best = new Map<number, keyof typeof TILE_RANK>();
   for (const tile of state.weather?.tiles ?? []) {
     if (tile.skill === 'rock') continue;
@@ -125,12 +129,14 @@ export function loopsOf(state: WeirdState): Loop[] {
   const out: Loop[] = [];
   for (const [i, skill] of [...best].sort((a, b) => a[0] - b[0])) {
     const piece = state.board[i];
-    const withPiece = skill === 'wall' || skill === 'chill';
-    out.push({ name: `weather.${skill}`, squares: [nameOf(i)], ...(withPiece && piece ? { sprite: codeOf(piece) } : {}) });
+    // Mưa Tuyết tạm dùng hình Băng Lạnh (VFX riêng là việc sau).
+    const look = skill === 'snow' ? 'chill' : skill;
+    const withPiece = look === 'wall' || look === 'chill';
+    out.push({ name: `weather.${look}`, squares: [nameOf(i)], ...(withPiece && piece ? { sprite: codeOf(piece) } : {}) });
   }
   state.board.forEach((p, i) => {
     if (!p) return;
-    for (const name of statusEffects(p)) out.push({ name, squares: [nameOf(i)] });
+    for (const name of statusEffects(canShowWait(p,viewer) ? p : {...p,wait:0})) out.push({ name, squares: [nameOf(i)] });
   });
   return out;
 }

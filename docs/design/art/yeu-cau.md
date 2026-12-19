@@ -17,3 +17,38 @@ Date: 2026-12-11.
 ## Requests from Claude (code) to AI 3, 2026-12-13
 
 **12 card pictures** for the magic cards (spec `docs/superpowers/specs/2026-12-12-the-bai-design.md` §3, §6). Until they exist the game draws a text frame with a glyph. Files: `web/public/art/cards/<code>.png`, same size and frame as the existing card art, plus `back.png` if it changes. Codes and names (vi): `cool` Hạ Nhiệt, `shorten` Rút Ngắn, `weaken` Suy Giảm, `cleanse` Thanh Tẩy, `breakTile` Phá Ô, `shiftTile` Dời Ô, `stun` Choáng (the old Freeze picture is reused for now), `expose` Lộ Diện, `supply` Tiếp Tế, `reinforce` Trợ Quân, `ghost` Lượt Ma, `fog` Sương Mù. When a picture is added, set its `art` in `CARD` (`web/src/ui/game-data.tsx`).
+
+## 6. Đưa `sun-moon-goddess` (epic) vào Shop để test & bàn giao làm trailer (2026-12-13, gửi Dev, Role 1 & Role 2)
+
+Chủ dự án đã duyệt trọn bộ Art + VFX của skin **`sun-moon-goddess`** (độ hiếm **`epic`**, nhánh `design/role3-sun-moon-goddess`) và yêu cầu đưa vào Shop để chuẩn bị test cùng trailer:
+
+1. **Dev / Role 1 (đăng ký vào Shop & UI):**
+   - Đăng ký `sun-moon-goddess` vào `SKINS` (`web/src/ui/skin.ts`) dựa trên `web/public/art/skins/sun-moon-goddess/skin.json` (`rarity: "epic"`, `baseTheme: "dark"`, `pieces: true`, `boardImage: "board.png"`, `preview: "preview.png"`).
+   - Thêm file token giao diện `web/src/ui/skins/sun-moon-goddess.css` bám theo bảng màu trong `docs/design/art/report.md` (mục Sun / Moon Goddess).
+   - Nối lớp `board.png` → `ground-vfx` → `props-layer.png` → quân → `frame.png` → `frame-vfx` (gồm hiệu ứng sóng chiếm màu thắng/thua `win-white.png`/`win-black.png` và `frame-win-sun.png`/`frame-win-moon.png`) theo đúng thông số tại `web/public/art/skins/sun-moon-goddess/fx/ground-vfx.json` và `docs/design/vfx/yeu-cau.md` mục 7.
+   - Thêm dòng `sun-moon-goddess` (`rarity = 'epic'`) vào bảng `skins` trên Supabase (migration) để Shop hiển thị & test mua/trang bị.
+   - Lưu ý: CSS VFX `move` và `capture` đã gắn sẵn trong `web/src/ui/board-effects.css`, tự hoạt động ngay khi skin được bật.
+2. **Role 2 (AI Trailer):**
+   - Toàn bộ tài sản gốc (12 quân 40px, bàn 320px, 12 di tích, khung 360px, 8 strip move/capture và 6 atlas nền/khung chiếm màu) đã nằm sẵn trong `web/public/art/skins/sun-moon-goddess/` cùng bảng màu & gợi ý storyboard trong `docs/design/art/report.md`.
+
+## 7. Đưa `minimalist` (legendary) lên Shop thử nghiệm & bàn giao làm tiếp nền trang / bàn cờ (2026-12-14, gửi Dev, Role 1 & Designer tiếp theo)
+
+Chủ dự án đã duyệt bản nền tảng Art + VFX của skin **`minimalist`** (phi-pixel góc cạnh sắc nét, bậc **`legendary`**) để tạm thời đưa lên Shop mở bán & thử nghiệm trước, đồng thời lưu toàn bộ ảnh preview & thông số thiết kế tại `docs/design/art/skins/minimalist/` cho người đảm nhận tiếp phần nền trang và nâng cấp bàn cờ:
+
+1. **Dev / Role 1 (đưa vào Shop để mở bán & thử nghiệm):**
+   - Đăng ký `minimalist` vào `SKINS` (`web/src/ui/skin.ts`) dựa trên `web/public/art/skins/minimalist/skin.json` (`rarity: "legendary"`, `baseTheme: "light"`, `pieces: true`, `tiles: true`, `preview: "preview.png"`).
+   - Tạo file token `web/src/ui/skins/minimalist.css` bám theo bảng màu tại `docs/design/art/skins/minimalist/README.md` (`--sq-light: #d4cab9`, `--sq-dark: #668096`, `--sq-sel: #d98276`, `--capture: #e53935`, `--sq-light-img` / `--sq-dark-img` / `--board-frame`).
+   - Thêm dòng `minimalist` (`rarity = 'legendary'`) vào bảng `skins` trên Supabase (migration).
+   - Lưu ý: Toàn bộ rule `image-rendering: auto`, icon ô đi hình vuông xoay 45° giãn-thu `2.6s` đổi màu theo phe, VFX Blur Trail dưới layer quân (`move-white`/`move-black`) và 2 VFX ăn quân đỏ target (`capture-slash` cho P/R/K, `capture-target` cho N/Q/B) đã được gắn sẵn trong `web/src/ui/board-effects.css`.
+2. **Người đảm nhận tiếp phần nền trang & nâng cấp bàn cờ Legendary:**
+   - Tham khảo trọn bộ ảnh preview & hệ màu tại `docs/design/art/skins/minimalist/README.md` và script sinh `web/scripts/skin-decor/minimalist_skin.py`.
+
+## 8. Đưa `picasso` (common) vào Shop (2026-12-17, gửi Dev / Role 1)
+
+Chủ dự án đã duyệt bộ Art tĩnh skin **`picasso`** (xếp loại **`common`**, không VFX/hoạt ảnh):
+
+- Đăng ký `picasso` vào `SKINS` (`web/src/ui/skin.ts`) dựa trên `web/public/art/skins/picasso/skin.json` (`rarity: "common"`, `baseTheme: "light"`, `pieces: true`, `tiles: true`, `boardImage: "board.png"`, `preview: "preview.png"`, `fx: []`).
+- Tạo file token `web/src/ui/skins/picasso.css` bám theo bảng màu tại `docs/design/art/skins/picasso/README.md` (`--sq-light: #d8cdb8`, `--sq-dark: #3f6a7a`, `--sq-sel: #e2a832`, `--board-img` / `--board-frame`, và tùy chọn nền trang tĩnh `bg-atelier.png`).
+- Thêm dòng `picasso` (`rarity = 'common'`) vào bảng `skins` trên Supabase (migration).
+
+

@@ -1,0 +1,25 @@
+/* Keep even the feathered fringe inside the playable area and below pieces,
+   coordinates, danger markers and card UI. No new grid cell or hit target. */
+.wcb:has(> .wcb-fog-v5) { position: relative; }
+.wcb > .wcb-fog-v5 {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  left: 0;
+  width: 100%;
+  height: 60%; /* 4 ranks + 32 px of feather at 320 px */
+  image-rendering: auto;
+}
+.wcb > .wcb-fog-v5[data-home='top'] { top: 0; }
+.wcb > .wcb-fog-v5[data-home='bottom'] { bottom: 0; transform: rotate(180deg); }
+.wcb > .wcb-fog-v5[data-thin='true'] { opacity: .31; }
+.wcb:has(> .wcb-fog-v5[data-ready]) .wcb-fog { background: transparent; }
+
+.wcb:has(> .wcb-fog-v5[data-ready][data-thin='false'])
+  .wcb-sq:has(> .wcb-fog.thin) .wcb-piece:not(.ghost) > :first-child:not(.wc-badges) {
+  mask-image: linear-gradient(
+    rgb(0 0 0 / calc(1 - var(--wcb-mist, 0) * .08)),
+    rgb(0 0 0 / calc(1 - var(--wcb-mist, 0) * .39))
+  );
+  filter: blur(calc(var(--px) * var(--wcb-mist, 0) * .52));
+}

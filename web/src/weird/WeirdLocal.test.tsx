@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { ABILITY_CODES, ABILITY_INFO, DECK_PRESETS, newWeirdGame, PRESETS, presetFor } from 'shared';
+import { LEGACY_ABILITY_CODES, ABILITY_INFO, DECK_PRESETS, newWeirdGame, PRESETS, presetFor } from 'shared';
 import { seedWith } from './cards.test-utils';
 import { describe as describeEvent, pieceName } from './events';
 import WeirdLocal from './WeirdLocal';
@@ -43,7 +43,7 @@ const vsDefense = (moves: unknown[] = []) =>
   JSON.stringify({ v: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[2]), moves });
 const saved = () => JSON.parse(localStorage.getItem(KEY)!);
 const badges = (sq: string) => square(sq).querySelectorAll('.wc-badge').length;
-const NAMES = ABILITY_CODES.map((c) => ABILITY_INFO[c].name);
+const NAMES = LEGACY_ABILITY_CODES.map((c) => ABILITY_INFO[c].name);
 
 /**
  * Tên ability xuất hiện ở đâu đó trên trang (chữ, aria-label, title), trừ hai danh sách tên và bảng ký hiệu 11 ability;
@@ -87,7 +87,7 @@ describe('WeirdLocal', () => {
     ready('Xong, che lại');
     expect(screen.getByText('Chuyền máy cho Trắng')).toBeTruthy();
     // Trắng thấy danh sách 20 lá của Đen trước khi vào ván (spec 2.1).
-    expect(screen.getByRole('region', { name: 'Bộ bài đối thủ' }).textContent).toContain('Lượt Ma ×1');
+    expect(screen.getByRole('region', { name: 'Bộ bài đối thủ' }).textContent).toContain('Phục Sinh ×2');
     // Mỗi bên lưu bộ riêng: Đen bấm Xong không ghi đè bộ của Trắng.
     expect(JSON.parse(localStorage.getItem('weird.deck.v1.w')!)).toEqual(DECK_PRESETS[1].deck);
     expect(JSON.parse(localStorage.getItem('weird.deck.v1.b')!)).toEqual(DECK_PRESETS[0].deck);
@@ -379,32 +379,35 @@ describe('WeirdLocal thẻ bài', () => {
   const TRICK = { w: DECK_PRESETS[1].deck, b: DECK_PRESETS[0].deck };
   /** Bản lưu v3 có bài (dựng thẳng, chưa có màn chọn bộ). */
   const withCards = (seed: number, decks: object, moves: unknown[] = []) =>
-    JSON.stringify({ v: 3, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), seed, decks, moves });
+    JSON.stringify({ v: 3, cardRules: 2, white: presetFor('w', PRESETS[0]), black: presetFor('b', PRESETS[0]), seed, decks, moves });
   const hand = () => [...screen.getByLabelText('Bài trên tay').querySelectorAll<HTMLButtonElement>('.wc-card')];
   const card = (name: string) => screen.getAllByRole('button', { name })[0] as HTMLButtonElement;
 
-  it('bấm Tiếp Tế: rút 1 lá, vẫn lượt Trắng, lá còn lại mờ với lý do "Đã đánh 1 lá lượt này"', () => {
-    const seed = seedWith(['supply', 'stun']);
+  it('bấm Phục Sinh: gắn dấu 2 lượt, vẫn lượt Trắng, lá còn lại mờ với lý do "Đã đánh 1 lá lượt này"', () => {
+    const seed = seedWith(['revive', 'stun']);
     localStorage.setItem(KEY, withCards(seed, DECKS));
     render(<WeirdLocal />);
-    const index = hand().findIndex((c) => c.dataset.card === 'supply');
-    fireEvent.click(card('Tiếp Tế'));
+    const index = hand().findIndex((c) => c.dataset.card === 'revive');
+    fireEvent.keyDown(card('Phục Sinh'), { key: ' ' });
+    expect(square('e2').className).toContain('cap');
+    click('e2');
     expect(text()).toBe('Lượt Trắng');
-    expect(saved().moves).toEqual([{ card: 'supply', hand: index }]);
-    expect(hand()).toHaveLength(3); // đánh 1, rút 1
-    expect(screen.getByText('Bộ còn 16')).toBeTruthy();
+    expect(saved().moves).toEqual([{ card: 'revive', hand: index, targets: ['e2'] }]);
+    expect(hand()).toHaveLength(2); // lá Phục Sinh rời tay
+    expect(square('e2').getAttribute('aria-label')).toContain('Phục Sinh 2 lượt');
+    expect(screen.getByText('Bộ còn 17')).toBeTruthy();
     expect(screen.getByText('Đã đánh 1/10')).toBeTruthy();
-    expect(hand().every((c) => c.disabled && c.title === 'Đã đánh 1 lá lượt này')).toBe(true);
+    expect(hand().every((c) => c.dataset.blocked === 'true' && c.title === 'Đã đánh 1 lá lượt này')).toBe(true);
     move('e2', 'e4'); // vẫn đi được nước của lượt
     handOff();
     expect(text()).toBe('Lượt Đen');
   });
 
   it('bấm Choáng → ô quân địch sáng → bấm g8 → sang lượt Đen, g8 có nhãn choáng', () => {
-    localStorage.setItem(KEY, withCards(seedWith(['supply', 'stun']), DECKS));
+    localStorage.setItem(KEY, withCards(seedWith(['revive', 'stun']), DECKS));
     render(<WeirdLocal />);
-    fireEvent.click(card('Choáng'));
-    expect(screen.getByText('Choáng: chọn mục tiêu (bấm lại lá hoặc Esc để huỷ)')).toBeTruthy();
+    fireEvent.keyDown(card('Choáng'), { key: ' ' });
+    expect(screen.getByText('Choáng: chọn mục tiêu hoặc nhấn Esc để huỷ.')).toBeTruthy();
     expect(square('g8').className).toContain('cap');
     expect(square('e2').className).not.toContain('cap'); // quân mình không nhắm được
     click('g8');
@@ -414,28 +417,29 @@ describe('WeirdLocal thẻ bài', () => {
     expect(saved().moves).toEqual([expect.objectContaining({ card: 'stun', targets: ['g8'] })]);
   });
 
-  it('bấm lại lá hoặc Esc thì huỷ chọn mục tiêu', () => {
+  it('phím cách lần nữa hoặc Esc huỷ chọn mục tiêu', () => {
     localStorage.setItem(KEY, withCards(seedWith(['stun']), DECKS));
     render(<WeirdLocal />);
-    fireEvent.click(card('Choáng'));
+    fireEvent.keyDown(card('Choáng'), { key: ' ' });
     expect(square('g8').className).toContain('cap');
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(square('g8').className).not.toContain('cap');
-    fireEvent.click(card('Choáng'));
-    fireEvent.click(card('Choáng'));
+    fireEvent.keyDown(card('Choáng'), { key: ' ' });
+    fireEvent.keyDown(card('Choáng'), { key: ' ' });
     expect(square('g8').className).not.toContain('cap');
     expect(saved().moves).toEqual([]);
   });
 
-  it('Đi lại ngay sau Tiếp Tế: lá trở lại tay, vẫn lượt Trắng', () => {
-    localStorage.setItem(KEY, withCards(seedWith(['supply']), DECKS));
+  it('Đi lại ngay sau Phục Sinh: lá trở lại tay, vẫn lượt Trắng', () => {
+    localStorage.setItem(KEY, withCards(seedWith(['revive']), DECKS));
     render(<WeirdLocal />);
     const before = hand().map((c) => c.dataset.card);
     move('e2', 'e4');
     handOff();
     move('e7', 'e5');
     handOff();
-    fireEvent.click(card('Tiếp Tế'));
+    fireEvent.keyDown(card('Phục Sinh'), { key: ' ' });
+    click('d2');
     expect(saved().moves).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: /Đi lại/ }));
     expect(saved().moves).toEqual([{ from: 'e2', to: 'e4' }, { from: 'e7', to: 'e5' }]);
@@ -473,42 +477,33 @@ describe('WeirdLocal thẻ bài', () => {
     expect(square('e2').getAttribute('aria-label')).toContain('Tốt trắng');
   });
 
-  it('Trợ Quân: chọn loại quân rồi ô; đối thủ thấy Tốt, chủ thấy loại thật và số lượt chờ', () => {
+  it('Trợ Quân: chọn loại quân rồi ô, đi nước giả toàn bàn; đối thủ thấy Tốt, chủ thấy loại thật và bóng giả', async () => {
     localStorage.setItem(KEY, withCards(seedWith(['reinforce']), DECKS));
     render(<WeirdLocal />);
-    fireEvent.click(card('Trợ Quân'));
+    fireEvent.keyDown(card('Trợ Quân'), { key: ' ' });
     expect(square('e3').className).not.toContain('tgt'); // chưa chọn loại
-    fireEvent.click(screen.getByRole('button', { name: 'Mã (chờ 2 lượt)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mã (chờ 3 lượt)' }));
     expect(square('e3').className).toContain('tgt');
     expect(square('e4').className).not.toContain('tgt'); // ngoài 3 hàng phía mình
     click('e3');
-    handOff();
+    // Đặt Trợ Quân xong vào ngay pha đi giả toàn bàn (lượt 1).
+    expect(text()).toBe('Lượt Trắng');
+    expect(screen.getByText('Trợ Quân: đi một nước giả')).toBeTruthy();
+    move('d2', 'd4');
+    expect(saved().moves.at(-1)).toEqual({ ghost: { from: 'd2', to: 'd4' } });
+    // The saved move precedes the outgoing owner-only animation.
+    fireEvent.click(await screen.findByRole('button', { name: 'Tôi là Đen, sẵn sàng' }));
     expect(text()).toBe('Lượt Đen');
-    expect(saved().moves.at(-1)).toEqual(expect.objectContaining({ card: 'reinforce', targets: ['e3'], piece: 'n' }));
+    expect(saved().moves).toEqual(expect.arrayContaining([expect.objectContaining({ card: 'reinforce', targets: ['e3'], piece: 'n' })]));
     expect(square('e3').getAttribute('aria-label')).toContain('Tốt trắng');
     move('e7', 'e5');
     handOff();
     expect(square('e3').getAttribute('aria-label')).toContain('Mã trắng');
     expect(square('e3').getAttribute('aria-label')).toContain('Trợ Quân chờ');
-  });
-
-  it('Lượt Ma: ô đi là nước giả, có nút bỏ nước giả', () => {
-    const seed = seedWith(['ghost'], TRICK);
-    localStorage.setItem(KEY, withCards(seed, TRICK));
-    render(<WeirdLocal />);
-    fireEvent.click(card('Lượt Ma'));
-    expect(text()).toBe('Lượt Trắng'); // lượt kết thúc bằng nước giả
-    expect(screen.getByText('Lượt Ma: đi một nước giả')).toBeTruthy();
-    move('e2', 'e4');
-    expect(saved().moves.at(-1)).toEqual({ ghost: { from: 'e2', to: 'e4' } });
-    handOff();
-    expect(text()).toBe('Lượt Đen');
-    move('e7', 'e5');
-    handOff();
-    // Chủ Lượt Ma thấy quân thật ở e2 và bóng giả mờ (đúng loại) ở ô giả e4.
-    expect(square('e2').getAttribute('aria-label')).toContain('Tốt trắng');
-    expect(square('e4').querySelector('.wcb-piece.ghost img')).toBeTruthy();
-    expect(square('e4').getAttribute('aria-label')).toContain('bóng giả của Tốt trắng');
+    // Chủ thấy quân thật ở d2 và bóng giả mờ (đúng loại) ở ô giả d4.
+    expect(square('d2').getAttribute('aria-label')).toContain('Tốt trắng');
+    expect(square('d4').querySelector('.wcb-piece.ghost img')).toBeTruthy();
+    expect(square('d4').getAttribute('aria-label')).toContain('bóng giả của Tốt trắng');
     fireEvent.click(screen.getByRole('button', { name: 'Bỏ nước giả' }));
     expect(saved().moves.at(-1)).toEqual({ ghost: null });
     handOff();

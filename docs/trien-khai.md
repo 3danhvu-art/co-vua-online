@@ -27,6 +27,12 @@ Thứ tự: Render (server) → Cloudflare (web) → khai báo địa chỉ web 
 - Render → Environment: sửa `WEB_ORIGIN` thành địa chỉ web.
 - Supabase → Authentication → URL Configuration: **Site URL** = địa chỉ web.
 
+## Chạy song song trên Cloud Run và Cloudflare
+
+- Khi Render đặt `WEB_ORIGIN=https://co-vua-online.3danhvu.workers.dev`, Socket.IO cũng cho phép `https://weirdchess-frontend-694778561458.asia-southeast1.run.app`. Để tùy chỉnh, đặt `WEB_ORIGINS` thành danh sách địa chỉ cách nhau bằng dấu phẩy. Danh sách này thay thế hoàn toàn `WEB_ORIGIN`.
+- Tại đúng địa chỉ Cloud Run trên, nếu cả ba biến Vite đều trống, web dùng cấu hình công khai của dự án Supabase ở bước 2 và máy chủ `https://co-vua-online-server-2hdf.onrender.com`. Khi đổi dịch vụ, đặt đủ `_VITE_SERVER_URL`, `_VITE_SUPABASE_URL` và `_VITE_SUPABASE_PUBLISHABLE_KEY` trong trigger Docker rồi build lại. Chỉ dùng khóa publishable cho web.
+- Trong Supabase → Authentication → URL Configuration, giữ Site URL của trang chính và thêm cả hai địa chỉ web vào Redirect URLs để liên kết xác nhận email quay về đúng trang.
+
 ## Trước khi mở cho người lạ
 
 - Bật lại **Confirm email** và cấu hình SMTP riêng (cần tên miền).

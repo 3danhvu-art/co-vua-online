@@ -1,0 +1,77 @@
+/* Visual-only review layers; no changes to card/dynamic cursor geometry. */
+.wcw-review-deck {
+  position: fixed;
+  width: 30px;
+  height: 42px;
+  display: none;
+  pointer-events: none;
+  z-index: 35;
+  isolation: isolate;
+}
+.wcw-review-deck[data-positioned]:not([data-empty='true']) { display: block; }
+.wcw-review-deck img {
+  position: absolute;
+  width: 26px;
+  height: 37px;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+.wcw-review-deck img:first-child { left: -4px; top: -4px; filter: brightness(.44); }
+.wcw-review-deck img:nth-child(2) { left: -2px; top: -2px; filter: brightness(.59); }
+.wcw-card-slot[data-review-drawing] { z-index: 12; }
+.wcw-card-bottom:has([data-review-drawing]) { overflow: visible; }
+
+.wcw-review-hand-cue {
+  --wcw-review-cue-tint: var(--review-hold-mint);
+  position: fixed;
+  left: -999px;
+  z-index: 80;
+  width: 59px;
+  height: 15px;
+  box-sizing: border-box;
+  border: 1px solid var(--wcw-review-cue-tint);
+  border-radius: 2px;
+  box-shadow: 1px 1px 0 var(--review-hold-shadow);
+  background: var(--review-hold-bg);
+  color: var(--review-hold-ink);
+  font: 700 8px/13px var(--font-body);
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 140ms cubic-bezier(.24,.55,.37,1), border-color 140ms ease-out;
+}
+.wcw-review-hand-cue[data-review-cue="press"] { --wcw-review-cue-tint: var(--review-hold-press-edge); }
+.wcw-review-hand-cue:not([data-review-cue=""]) { opacity: 1; }
+.wcw-review-hand-cue > span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 75ms ease-in;
+}
+.wcw-review-hand-cue [data-label="press"] { color: var(--review-hold-press-ink); }
+.wcw-review-hand-cue[data-review-cue="press"] [data-label="press"],
+.wcw-review-hand-cue[data-review-cue="select"] [data-label="select"],
+.wcw-review-hand-cue[data-review-cue="arm"] [data-label="arm"] {
+  opacity: 1;
+  transition: opacity 125ms cubic-bezier(.24,.55,.37,1) 38ms;
+}
+.wcw-review-hand-cue[data-review-cue=""] > span { transition: opacity 140ms ease-out; }
+
+/* Both overlays attach to a real native projected target or a real rejected slot. */
+.wcw-review-drag-cue { position: fixed; z-index: 105; pointer-events: none; overflow: visible; }
+.wcw-review-lock { animation: wcw-review-lock-close 104ms cubic-bezier(.25,.65,.34,1) both; }
+.wcw-review-return { animation: wcw-review-return-mark 334ms both; }
+@keyframes wcw-review-lock-close { from { opacity: .36; transform: scale(1.09); } to { opacity: 1; transform: scale(1); } }
+@keyframes wcw-review-return-mark { 0% { opacity: .28; animation-timing-function: ease-out; } 21% { opacity: .93; } 57% { opacity: 1; animation-timing-function: ease-in; } 100% { opacity: 0; } }
+:root:is([data-motion='reduce'], [data-move-effects='off']) :is(.wcw-review-hand-cue, .wcw-review-hand-cue > span) { transition: none !important; }
+:root:is([data-motion='reduce'], [data-move-effects='off']) .wcw-review-drag-cue { animation: none; }
+:root:is([data-motion='reduce'], [data-move-effects='off']) .wcw-receiving-slot { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.wcw-review-hand-cue, .wcw-review-hand-cue > span) { transition: none !important; }
+  .wcw-review-drag-cue { animation: none; }
+  .wcw-receiving-slot { display: none; }
+}

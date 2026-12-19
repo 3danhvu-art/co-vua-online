@@ -4,18 +4,26 @@ import { useLocale } from '../i18n/LocaleProvider';
  * Pixel board view: top-down 8x8, whole-number sprite scale, click-click and drag-drop.
  * Presentational: the parent owns the rules and passes pieces, targets and the last move.
  */
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type KeyboardEvent, type ReactNode, useMemo, useRef, useState } from 'react';
+import { usePixelBoardDrag } from './usePixelBoardDrag';
 import type { MoveKind } from '../analysis/judge';
 import { AmbientLayer, boardFx, FxLayers, fxAttr, IdleLayer, type Outcome, type SideSkins, useOneShot } from './board-fx';
-import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, type PieceCode, type Side } from './game-data';
-import { useSkin } from './SkinProvider';
-import { HORRORFIC } from './skin';
-import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece, horrorficWinner } from './HorrorficArt';
+import { type AbilityCode, AbilityBadges, type BadgeState, coloredPiece, pieceSrcFor, type PieceCode, type Side } from './game-data';
+import { usePartAttrs, useSkin } from './SkinProvider';
+import { HORRORFIC, NGUYET_NHAT, SKINS } from './skin';
+import { MinimalistIdleArt } from './skins/MinimalistIdleArt';
+import { MinimalistTrail, useMinimalistShot } from './skins/MinimalistTrail';
+import { quietTrail, trailClearOfFog } from './skins/minimalist-trail-shape';
+import { HorrorficBoardArt, HorrorficFrame, HorrorficPiece } from './HorrorficArt';
+import { HorrorficOutcome, HorrorficPieceEvent, horrorficSprite, useHorrorficPreferences, useHorrorficResult, useHorrorficWarmup, winnerOf,
+  type HorrorficArrival, type HorrorficMatch, type HorrorficSprite } from './horrorfic-fx';
+import { NguyetEvent, NguyetPiece, nguyetCue, useNguyetShot, useNguyetWarmup } from './nguyet-fx';
+import { HorrorficSceneAccent, type HorrorficEnvironmentProps } from './HorrorficEnvironment';
 import './board.css';
 import './board-effects.css';
 
 export type Effect = 'lava' | 'ice' | 'portal' | 'wall' | 'chill' | 'carpet' | 'quake' | 'hole';
-export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null; promote?: boolean };
+export type MoveFx = { id: number; from: string; to: string; capture: boolean; check: string | null; promote?: boolean; sourceSprite?: HorrorficSprite; quiet?: boolean; trailSprite?: PieceCode };
 /** Short text that rises out of a square ("Chặn!", "+1,5 năng lượng"). The parent removes it after ~1.2 s. */
 export type FloatText = { id: number; square: string; text: string; tone?: 'good' | 'bad' | 'info' };
 
@@ -37,6 +45,11 @@ type Props = {
   onAltSquare?: (square: string) => void;
   /** Squares whose piece may be picked up now. */
   canDrag?: (square: string) => boolean;
+  /** A position/context change cancels any held pointer before the next frame. */
+  dragContext?: object;
+  onDragStart?: (square: string) => void;
+  /** Check the actual source and target even when React has not painted target dots yet. */
+  canDrop?: (from: string, to: string) => boolean;
   onSquare?: (square: string) => void;
   onSquareInspect?: (square: string) => void;
   onSquarePreview?: (square: string | null) => void;
@@ -58,6 +71,7 @@ type Props = {
   result?: Outcome | null;
   /** Side the result belongs to; defaults to the side at the bottom of the board. */
   resultSide?: Side;
+  horrorficMatch?: HorrorficMatch;
   /** Side that is checkmated; its King gets the `mate` effect in that side's skin. */
   mated?: Side | null;
   /** Lớp vẽ thêm trong khung bàn, sau lưới ô (VFX của Weird). */
@@ -66,9 +80,13 @@ type Props = {
   fog?: Partial<Record<string, 'thin' | 'thick'>>;
   /** Bóng giả (Lượt Ma của Weird): quân vẽ mờ trên ô trống, chỉ chủ thấy. */
   ghosts?: Partial<Record<string, PieceCode>>;
+  dragGhosts?: boolean;
+  /** Ô bước 1 đã ghim khi đang nhắm lá bài 2 bước. */
+  pickedSquares?: readonly string[];
 };
 
 const FILES = 'abcdefgh';
+const minimalistSprite = pieceSrcFor(SKINS.minimalist);
 const EFFECT_NAME = {
   lava: 'lavaEffect', ice: 'frozen', portal: 'portal',
   wall: 'weather.fx.wall', chill: 'weather.fx.chill', carpet: 'weather.fx.carpet', quake: 'weather.fx.quake', hole: 'weather.fx.hole',
@@ -84,21 +102,67 @@ function coords(square: string, orientation: Side) {
 
 export default function PixelBoard({
   pieces, pieceSrc, orientation = 'w', selected = null, targets = [], captures = [], abilityTargets = [], lastMove = null,
-  effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
-  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {},
+  effects = {}, abilities = {}, badgeStates = {}, onAltSquare, canDrag = () => false, dragContext, onDragStart, canDrop, onSquare, onMove, fx = null, floats = [], tags = {}, showCoords = true,
+  label, onSquareInspect, onSquarePreview, sideSkins, showcaseSkin, zombiePawns, judgement = null, result = null, resultSide = orientation, mated = null, overlay, fog = {}, ghosts = {}, dragGhosts = false, pickedSquares = [], horrorficMatch,
 }: Props) {
   const { t } = useLocale();
-  const equippedSkin = useSkin().skin.id;
-  const own = showcaseSkin ?? equippedSkin;
-  const horrorfic = own === HORRORFIC;
+  const { parts } = useSkin();
+  // Phần bộ quân: hình quân và hiệu ứng của quân. Phần bàn: ô, cảnh bàn, chiến thắng của bàn. Phần khung: khung.
+  const own = showcaseSkin ?? parts.pieces.id;
+  const boardSkin = showcaseSkin ?? parts.board.id;
+  const frameSkin = showcaseSkin ?? parts.frame.id;
+  const boardAttrs = usePartAttrs(showcaseSkin ? parts.background : parts.board);
+  const frameAttrs = usePartAttrs(showcaseSkin ? parts.background : parts.frame);
+  const horrorfic = boardSkin === HORRORFIC;
+  const horrorficPieces = own === HORRORFIC;
+  const horrorficFrame = frameSkin === HORRORFIC;
   const landing = useOneShot(fx?.id);
   const kingOf = (side: Side) => Object.keys(pieces).find((sq) => pieces[sq] === `${side}k`);
   const mover = fx ? pieces[fx.to]?.[0] as Side | undefined : undefined;
   const checkedKing = fx?.check ? pieces[fx.check] : undefined;
-  const resultSquare = result ? kingOf(resultSide) : undefined;
+  const perspectiveKing = kingOf(resultSide);
+  const resultSquare = result ? perspectiveKing : undefined;
+  const whiteSkin = sideSkins?.w ?? own;
+  const blackSkin = sideSkins?.b ?? own;
+  const nguyet = whiteSkin === NGUYET_NHAT || blackSkin === NGUYET_NHAT;
+  const minimalist = whiteSkin === 'minimalist' || blackSkin === 'minimalist';
+  const prefs = useHorrorficPreferences(horrorfic || horrorficPieces || horrorficFrame || sideSkins?.w === HORRORFIC || sideSkins?.b === HORRORFIC || nguyet || minimalist);
+  useNguyetWarmup(nguyet && prefs.motion && !horrorficMatch?.review && !horrorficMatch?.historical);
+  useHorrorficWarmup((horrorfic || horrorficPieces) && prefs.motion && !horrorficMatch?.review);
+  const resultFx = useHorrorficResult({
+    active: horrorfic, contract: horrorficMatch, inferred: winnerOf(result, resultSide), perspective: resultSide,
+    motion: prefs.motion, settleMs: fx?.promote ? 1200 : fx?.capture ? 1180 : fx ? 180 : 0,
+  });
+  const viewing = resultFx.historical || horrorficMatch?.review;
+  const winner = resultFx.winner === null ? 'draw' : resultFx.winner;
+  const landedPiece = fx ? pieces[fx.to] : undefined;
+  const arrival: HorrorficArrival | undefined =
+    prefs.motion && !viewing && landing && fx && landedPiece && mover && fog[fx.to] !== 'thick' &&
+      (sideSkins?.[mover] ?? own) === HORRORFIC
+    ? { token: fx.id, from: fx.from, to: fx.to,
+        sprite: fx.sourceSprite ?? (fx.promote
+          ? horrorficSprite(`${mover}p`, zombiePawns?.has(fx.from) ?? fx.from[0] >= 'e')
+          : horrorficSprite(landedPiece, zombiePawns?.has(fx.to) ?? fx.to[0] >= 'e')),
+        target: fx.promote ? landedPiece : undefined, capture: fx.capture, check: !!fx.check }
+    : undefined;
+  const nguyetShot = useNguyetShot(fx && landedPiece && mover &&
+    (mover === 'w' ? whiteSkin : blackSkin) === NGUYET_NHAT
+    ? nguyetCue({ token: fx.id, from: fx.from, to: fx.to, source: fx.sourceSprite, destination: landedPiece, capture: fx.capture, promote: fx.promote })
+    : undefined, prefs.motion && !viewing && !!fx && fog[fx.to] !== 'thick' && fog[fx.from] !== 'thick');
+  const quietMove = arrival && fx?.quiet !== false && !arrival.capture && !arrival.target && !arrival.check
+    ? { id: `${resultFx.matchKey}:${arrival.token}`, to: arrival.to } : undefined;
+  const env: HorrorficEnvironmentProps = {
+    facing: orientation, mode: prefs.mode, motion: prefs.motion && !viewing, matchKey: resultFx.matchKey,
+    result: prefs.enabled && !viewing && resultFx.phase !== 'waiting' ? winner : undefined,
+    lastMoveId: fx ? `${resultFx.matchKey}:${fx.id}` : undefined,
+    outcome: resultFx.outcome, opening: resultFx.opening, quietMove, busy: !!(landing || fx?.check || viewing),
+  };
+  const renderResult = (under: boolean) => horrorfic && prefs.enabled &&
+    <HorrorficOutcome result={resultFx} square={perspectiveKing} perspective={resultSide} facing={orientation} motion={prefs.motion && !viewing} under={under} />;
   const matedSquare = mated ? kingOf(mated) : undefined;
   const fxBySquare = boardFx({
     own,
+    board: boardSkin,
     sideSkins,
     landed: landing && fx && mover ? { to: fx.to, side: mover, capture: fx.capture, promote: !!fx.promote } : null,
     check: fx?.check && checkedKing ? { square: fx.check, by: checkedKing[0] === 'w' ? 'b' : 'w' } : null,
@@ -119,9 +183,30 @@ export default function PixelBoard({
 
   const [focus, setFocus] = useState(selected ?? (orientation === 'w' ? 'e2' : 'e7'));
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const press = useRef<{ square: string; x: number; y: number; id: number } | null>(null);
-  const [drag, setDrag] = useState<{ square: string; x: number; y: number; size: number } | null>(null);
-  const dragged = useRef(false);
+  const dragDrop = useRef<{ from: string; to: string; before: typeof pieces; at: number } | undefined>(undefined);
+  const drag = usePixelBoardDrag({
+    context: dragContext, orientation, canDrag,
+    canDrop: canDrop ?? ((_from, to) => targets.includes(to) || captures.includes(to) || abilityTargets.includes(to)),
+    onLift: (square) => { if (selected !== square) (onDragStart ?? onSquare)?.(square); },
+    onDrop: (from, to) => {
+      if (minimalist) dragDrop.current = { from, to, before: pieces, at: performance.now() };
+      onMove?.(from, to);
+    },
+    onIllegalDrop: () => playSfx('illegal'),
+  });
+
+  const disclosed = fx?.trailSprite ?? (showcaseSkin ? landedPiece : undefined);
+  const hand = dragDrop.current;
+  const handDrop = !!fx && hand?.from === fx.from && hand.to === fx.to && hand.before[fx.from] === disclosed &&
+    !pieces[fx.from] && performance.now() - hand.at < 700;
+  const miniCandidate = quietTrail(fx && disclosed && trailClearOfFog(fx.from, fx.to, disclosed, fog) ? {
+    id: `${resultFx.matchKey}:${fx.id}`, from: fx.from, to: fx.to, sprite: disclosed, handDrop,
+  } : undefined, !!mover && (mover === 'w' ? whiteSkin : blackSkin) === 'minimalist' &&
+    !!fx && !fx.capture && !fx.promote && !fx.check && fx.quiet !== false && !viewing && !result &&
+    disclosed === landedPiece);
+  const [activeTrail, endTrail] = useMinimalistShot(miniCandidate, prefs.motion && !drag.dragSquare, orientation);
+  const visibleSprite = (piece: PieceCode) =>
+    (piece[0] === 'w' ? whiteSkin : blackSkin) === 'minimalist' ? minimalistSprite(piece) : pieceSrc(piece);
 
   function moveFocus(square: string, event: KeyboardEvent) {
     const { col, row } = coords(square, orientation);
@@ -136,38 +221,11 @@ export default function PixelBoard({
     refs.current[next]?.focus();
   }
 
-  function pointerDown(event: PointerEvent<HTMLButtonElement>, square: string) {
-    if (event.button !== 0 || !canDrag(square)) return;
-    press.current = { square, x: event.clientX, y: event.clientY, id: event.pointerId };
-    dragged.current = false;
-  }
-  function pointerMove(event: PointerEvent<HTMLButtonElement>) {
-    const p = press.current;
-    if (!p || p.id !== event.pointerId) return;
-    if (!drag && Math.hypot(event.clientX - p.x, event.clientY - p.y) < 6) return;
-    if (!drag) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-      if (selected !== p.square) onSquare?.(p.square);
-    }
-    dragged.current = true;
-    setDrag({ square: p.square, x: event.clientX, y: event.clientY, size: event.currentTarget.offsetWidth });
-  }
-  function pointerUp(event: PointerEvent<HTMLButtonElement>) {
-    const p = press.current;
-    press.current = null;
-    if (!p || !drag) return;
-    setDrag(null);
-    const over = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-sq]');
-    const to = over?.dataset.sq;
-    if (to && to !== p.square) {
-      if (targets.includes(to) || captures.includes(to) || abilityTargets.includes(to)) onMove?.(p.square, to);
-      else playSfx('illegal');
-    }
-  }
 
   return (
-    <div className="wcb-frame" data-horrorfic={horrorfic || undefined}>
+    <div className="wcb-frame" {...frameAttrs} data-horrorfic={horrorficFrame || undefined} data-board-horrorfic={horrorfic || undefined} data-minimalist={frameSkin === 'minimalist' || undefined}>
       <div
+        {...boardAttrs}
         className="wcb"
         onPointerLeave={onSquarePreview && (() => onSquarePreview(null))}
         onBlur={onSquarePreview && ((event) => {
@@ -176,16 +234,19 @@ export default function PixelBoard({
         role="grid"
         aria-label={label ?? t('chessboard')}
       >
+        {horrorfic && <HorrorficBoardArt env={env} />}
+        {renderResult(true)}
         {squares.map((sq) => {
           const { col, row } = coords(sq, orientation);
           const light = (col + row) % 2 === 0;
           const piece = pieces[sq];
+          const phantom = ghosts[sq];
           const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
           const isTarget = targets.includes(sq);
           const isCapture = captures.includes(sq);
           const isAbility = abilityTargets.includes(sq);
           const effect = effects[sq];
-          const landingMove = landing && fx?.to === sq ? fx : null;
+          const landingMove = landing && fx?.to === sq && !(miniCandidate?.to === sq && (prefs.motion || miniCandidate.handDrop)) ? fx : null;
           const slide = landingMove ? (() => {
             const from = coords(landingMove.from, orientation);
             return { '--dx': from.col - col, '--dy': from.row - row } as CSSProperties;
@@ -193,8 +254,10 @@ export default function PixelBoard({
           const cls = [
             'wcb-sq', light ? 'l' : 'd', isLast && 'last', selected === sq && 'sel',
             isTarget && 'tgt', isCapture && 'cap', isAbility && 'abt', fx?.check === sq && 'check',
-            drag?.square === sq && 'lifted-away',
+            pickedSquares.includes(sq) && 'card-picked',
+            drag.dragSquare === sq && 'lifted-away',
           ].filter(Boolean).join(' ');
+          const pieceSkin = piece?.[0] === 'w' ? whiteSkin : blackSkin;
           const name = piece ? coloredPiece(piece, t) : '';
           const zombie = zombiePawns?.has(sq) ?? sq[0] >= 'e';
           return (
@@ -206,11 +269,13 @@ export default function PixelBoard({
               className={cls}
               data-sq={sq}
               data-fx={fxAttr(fxBySquare[sq])}
+              data-outcome-king={horrorfic && sq === perspectiveKing || undefined}
               tabIndex={sq === focus ? 0 : -1}
-              aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), fog[sq] && t(fog[sq] === 'thin' ? 'cards.fog' : 'cards.fogThick'), !piece && ghosts[sq] && t('cards.ghostOf', coloredPiece(ghosts[sq]!, t)), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
+              aria-label={[sq, name, effect && t(EFFECT_NAME[effect]), fog[sq] && t(fog[sq] === 'thin' ? 'cards.fog' : 'cards.fogThick'), phantom && t('cards.ghostOf', coloredPiece(phantom, t)), tags[sq]?.label, isTarget && t('legalMove'), isCapture && t('canCapture'), isAbility && t('byAbility'), selected === sq && t('selected')].filter(Boolean).join(', ')}
               aria-selected={selected === sq}
-              onClick={() => {
-                if (dragged.current) return void (dragged.current = false);
+              onClick={(event) => {
+                if (drag.consumeClick(event.detail)) return;
+                dragDrop.current = undefined;
                 setFocus(sq);
                 onSquareInspect?.(sq);
                 onSquare?.(sq);
@@ -227,24 +292,40 @@ export default function PixelBoard({
                 if (event.currentTarget.matches(':focus-visible')) onSquarePreview(sq);
               })}
               onKeyDown={(e) => moveFocus(sq, e)}
-              onPointerDown={(e) => pointerDown(e, sq)}
-              onPointerMove={pointerMove}
-              onPointerUp={pointerUp}
-              onPointerCancel={() => { press.current = null; setDrag(null); }}
+              onPointerDown={(event) => {
+                const moved = dragGhosts ? phantom ?? piece : piece;
+                const image = moved ? visibleSprite(moved) : undefined;
+                drag.onPointerDown(event, sq, image && horrorficPieces && !phantom && piece?.[1] === 'p' && zombie
+                  ? image.replace(/p\.png$/, 'z.png')
+                  : image);
+              }}
             >
               {effect && <span className={`wcb-fx ${effect}`} aria-hidden>{EFFECT_MARK[effect]}</span>}
-              <FxLayers effects={fxBySquare[sq]} moveToken={fx?.id} slide={landingMove ? { ...landingMove, facing: orientation } : undefined} />
+              <FxLayers effects={fxBySquare[sq]} moveToken={fx?.id} />
+              {arrival && sq === arrival.to && <HorrorficPieceEvent key={`shot:${arrival.token}`} arrival={arrival} facing={orientation} />}
+              {arrival && !arrival.capture && !arrival.target && arrival.from !== arrival.to && sq === arrival.from &&
+                <HorrorficPieceEvent key={`origin:${arrival.token}`} arrival={arrival} facing={orientation} origin />}
+              {nguyetShot && sq === nguyetShot.to && <NguyetEvent key={`nguyet:${nguyetShot.token}`} shot={nguyetShot} facing={orientation} />}
+              {nguyetShot?.type === 'move' && sq === nguyetShot.from &&
+                <NguyetEvent key={`nguyet-origin:${nguyetShot.token}`} shot={nguyetShot} facing={orientation} origin />}
               {piece && <IdleLayer skin={sideSkins?.[piece[0] as Side] ?? own} />}
               {piece && (
                 <span data-far={piece[0] !== orientation || undefined} className={`wcb-piece${landingMove ? ' slide' : ''}`} style={slide} key={landingMove?.id ?? 'piece'}>
-                  {horrorfic
-                    ? <HorrorficPiece code={piece} zombie={zombie} className="px" />
+                  {pieceSkin === NGUYET_NHAT
+                    ? <NguyetPiece code={piece} className="px" square={sq}
+                      motion={prefs.motion && !viewing && !result && nguyetShot?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />
+                    : pieceSkin === 'minimalist'
+                    ? <MinimalistIdleArt sprite={piece} src={visibleSprite(piece)} square={sq} className="px"
+                      active={prefs.motion && !viewing && !result && !(landing && (fx?.to === sq || fx?.check === sq)) &&
+                        activeTrail?.to !== sq && drag.dragSquare !== sq && fog[sq] !== 'thick'} />
+                    : horrorficPieces ? <HorrorficPiece code={piece} zombie={zombie} className="px" square={sq} motion={prefs.motion && !viewing && resultFx.outcome === undefined && arrival?.to !== sq} />
                     : <img className="px" src={pieceSrc(piece)} alt="" draggable={false} />}
                   {abilities[sq] && <AbilityBadges abilities={abilities[sq]!} side={piece[0] as Side} states={badgeStates[sq]} />}
                 </span>
               )}
-              {!piece && ghosts[sq] && (
-                <span data-far={ghosts[sq]![0] !== orientation || undefined} className="wcb-piece ghost" aria-hidden><img className="px" src={pieceSrc(ghosts[sq]!)} alt="" draggable={false} /></span>
+              {phantom && (
+                <span data-far={phantom[0] !== orientation || undefined} data-shares-square={!!piece||undefined}
+                  className="wcb-piece ghost" aria-hidden><img className="px" src={visibleSprite(phantom)} alt="" draggable={false} /></span>
               )}
               {fog[sq] && <span className={`wcb-fog ${fog[sq]}`} aria-hidden />}
               {tags[sq] && <span className="wcb-tag" title={tags[sq]!.label} aria-hidden>{tags[sq]!.text}</span>}
@@ -253,11 +334,13 @@ export default function PixelBoard({
             </button>
           );
         })}
-        {horrorfic && <HorrorficBoardArt side={orientation} winner={horrorficWinner(result, resultSide)} />}
+        {activeTrail && <MinimalistTrail key={activeTrail.id} cue={activeTrail} facing={orientation}
+          onDone={endTrail} />}
+        {renderResult(false)}
       </div>
-      {horrorfic && <HorrorficFrame />}
+      {horrorficFrame && <><HorrorficFrame env={env} /><HorrorficSceneAccent {...env} /></>}
       {overlay}
-      <AmbientLayer skin={own} />
+      <AmbientLayer skin={boardSkin} />
       <div className="wcb-floats" aria-hidden>
         {floats.map((f) => {
           const { col, row } = coords(f.square, orientation);
@@ -268,17 +351,7 @@ export default function PixelBoard({
           );
         })}
       </div>
-      {drag && pieces[drag.square] && (
-        <img
-          className="wcb-ghost px"
-          data-far={pieces[drag.square]![0] !== orientation || undefined}
-          src={horrorfic && pieces[drag.square]?.[1] === 'p' && (zombiePawns?.has(drag.square) ?? drag.square[0] >= 'e')
-            ? pieceSrc(pieces[drag.square]!).replace(/p\.png$/, 'z.png')
-            : pieceSrc(pieces[drag.square]!)}
-          alt=""
-          style={{ left: drag.x - drag.size / 2, top: drag.y - drag.size * 0.6, width: drag.size, height: drag.size }}
-        />
-      )}
+
     </div>
   );
 }

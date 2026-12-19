@@ -5,23 +5,26 @@ import {
   advanceWeird,
   DECK_PRESETS,
   type Candidate,
+  chooseBotTurn,
   type CardSide,
-  LEVELS,
   type MoveInput,
   nameOf,
   newWeirdGame,
   parseSquare,
+  playAction,
   playWeird,
   PRESETS,
   presetFor,
   type Played,
   type Weather,
+  viewMoves,
+  weirdCanPass,
   weirdFromFen,
   weirdHintSnapshot,
   type WeirdState,
   weirdStatus,
 } from 'shared';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('shared', async (original) => {
   const actual = await original<typeof import('shared')>();
   return { ...actual, advanceWeird: vi.fn(actual.advanceWeird), playWeird: vi.fn(actual.playWeird) };
@@ -146,9 +149,9 @@ describe('applyBotTurn', () => {
 
 describe('applyBotActions', () => {
   it('áp lần lượt bằng playAction: lá không tính nước rồi nước đi từ ứng viên', () => {
-    const state = carded({ hand: ['supply', 'cool', 'cool'] });
-    const played = applyBotActions(state, [{ card: 'supply', hand: 0 }], [candidate({ from: 'e2', to: 'e4' })]);
-    expect(played.actions).toEqual([{ card: 'supply', hand: 0 }, { from: 'e2', to: 'e4' }]);
+    const state = carded({ hand: ['cool', 'revive', 'fog'] });
+    const played = applyBotActions(state, [{ card: 'cool', hand: 0, targets: ['e2'] }], [candidate({ from: 'e2', to: 'e4' })]);
+    expect(played.actions).toEqual([{ card: 'cool', hand: 0, targets: ['e2'] }, { from: 'e2', to: 'e4' }]);
     expect(played.state.turn).toBe('b');
     expect(played.state.cards!.w.played).toBe(1);
     expect(at(played.state, 'e4')?.type).toBe('p');
@@ -157,27 +160,100 @@ describe('applyBotActions', () => {
   it('hành động không áp được trên ván thật bị bỏ qua, lượt vẫn kết thúc', () => {
     const state = carded({ hand: ['cool', 'cool', 'cool'] });
     // Lá không có trên tay, đổi bài khi không có lá chờ: bỏ qua.
-    const played = applyBotActions(state, [{ card: 'supply', hand: 0 }, { swap: 'drop' }], [candidate({ from: 'd2', to: 'd4' })]);
+    const played = applyBotActions(state, [{ card: 'revive', hand: 0, targets: ['e2'] }, { swap: 'drop' }], [candidate({ from: 'd2', to: 'd4' })]);
     expect(played.actions).toEqual([{ from: 'd2', to: 'd4' }]);
     expect(played.state.turn).toBe('b');
   });
 
+  it('dùng nước bỏ lượt mà người chơi được phép đi nếu mọi nước thấy trong sương đều bị cấm', () => {
+    // Vua Đen ở c1: Hậu b3 (ẩn do sương của Trắng) khoá tất cả ô thoát,
+    // trừ d2 đã có Tốt Đen đang choáng. Không chiếu và Đen chỉ được bỏ lượt.
+    const base = setup('4K3/8/8/8/8/1Q6/3p4/2k5 b - - 0 1');
+    const board = [...base.board];
+    board[sq('d2')] = { ...board[sq('d2')]!, stun: 1 };
+    const state = { ...base, board, cards: { ...carded().cards!, fog: { color: 'w' as const, left: 2 } } };
+    const attempted = { from: 'c1', to: 'd1' };
+    expect(viewMoves(state).some(({ kind }) => kind === 'pass')).toBe(false);
+    expect(weirdCanPass(state)).toBe(true);
+    expect(playAction(state, attempted)).toBe('forbidden');
+
+    const pass = { from: 'c1', to: 'c1' };
+    const played = applyBotActions(state, [attempted], [candidate(attempted)]);
+    expect(played.actions).toEqual([pass]);
+    expect(played.state).toEqual((playAction(state, pass) as Played).state);
+    expect(played.state.turn).toBe('w');
+  });
+
+  it('không đoán nước đi từ bàn thật nếu đường dự phòng không được phép bỏ lượt', () => {
+    const base = setup('4K3/8/8/8/8/1Q6/8/2k5 b - - 0 1');
+    const state = { ...base, cards: { ...carded().cards!, fog: { color: 'w' as const, left: 2 } } };
+    const tried = vi.mocked(playWeird);
+    const real = tried.getMockImplementation()!;
+    // Giả lập luật ẩn từ chối mọi đích công khai ở lượt này.
+    tried.mockClear();
+    tried.mockReturnValue('forbidden');
+    try {
+      expect(weirdCanPass(state)).toBe(false);
+      expect(() => applyBotTurn(state, [])).toThrow(/không có nước đi/);
+      expect(tried).toHaveBeenCalled();
+      const visible = viewMoves(state);
+      for (const [, move] of tried.mock.calls) {
+        expect(move.from).not.toBe(move.to);
+        expect(visible.some(({ from, to, kind }) => nameOf(from) === move.from && nameOf(to) === move.to && kind === move.via)).toBe(true);
+      }
+    } finally {
+      tried.mockImplementation(real);
+    }
+  });
+
   it('lá tính nước kết thúc lượt: không đi thêm nước', () => {
-    const state = carded({ hand: ['reinforce', 'cool', 'cool'] });
-    const card = { card: 'reinforce', hand: 0, targets: ['d3'], piece: 'q' } as const;
+    const state = carded({ hand: ['fog', 'cool', 'cool'] });
+    const card = { card: 'fog', hand: 0 } as const;
     const played = applyBotActions(state, [card], [candidate({ from: 'e2', to: 'e4' })]);
     expect(played.actions).toEqual([card]);
     expect(played.state.turn).toBe('b');
     expect(at(played.state, 'e2')?.type).toBe('p');
   });
 
-  it('trong Lượt Ma của máy mà không có nước giả áp được: đi nước giả rỗng, không bao giờ nước thật', () => {
-    const state = carded({ hand: ['ghost', 'cool', 'cool'] });
-    const ghost = applyBotActions(state, [{ card: 'ghost', hand: 0 }], [candidate({ from: 'e2', to: 'e4' })]);
-    expect(ghost.actions).toEqual([{ card: 'ghost', hand: 0 }, { ghost: null }]);
+  it('trong pha đi giả Trợ Quân của máy mà không có nước giả áp được: đi nước giả rỗng, không bao giờ nước thật', () => {
+    const state = carded({ hand: ['reinforce', 'cool', 'cool'] });
+    const ghost = applyBotActions(state, [{ card: 'reinforce', hand: 0, targets: ['d3'], piece: 'n' }], [candidate({ from: 'e2', to: 'e4' })]);
+    expect(ghost.actions).toEqual([{ card: 'reinforce', hand: 0, targets: ['d3'], piece: 'n' }, { ghost: null }]);
     expect(ghost.state.turn).toBe('b');
-    expect(ghost.state.cards!.ghost).toMatchObject({ color: 'w', turns: 2 });
+    expect(ghost.state.cards!.ghost).toMatchObject({ color: 'w', turns: 1 });
     expect(at(ghost.state, 'e2')?.type).toBe('p');
+  });
+
+  it.each(['easy', 'medium', 'hard'] as const)('Bot %s giải chiếu thật rồi tiếp tục Lượt Ma v3', (level) => {
+    const cards = carded({ hand: ['reinforce'] }).cards;
+    const start = { ...setup('r6k/7p/8/8/8/8/7P/4K3 w - - 0 1'), cards };
+    const cast = { card: 'reinforce', hand: 0, targets: ['d2'], piece: 'q' } as const;
+    let state = applyBotActions(start, [cast, { ghost: { from: 'e1', to: 'e2' } }], []).state;
+    const check = playAction(state, { from: 'a8', to: 'a1' });
+    if (!check || check === 'forbidden') throw new Error('Missing checking move');
+    state = check.state;
+    const answer = chooseBotTurn(weirdHintSnapshot(state), level, { maxNodes: 100, now: () => 0, random: () => 0 });
+    const defense = applyBotActions(state, answer, []);
+    expect(defense.actions[0]).toHaveProperty('from');
+    expect(defense.actions).not.toContainEqual({ ghost: null });
+    expect(defense.state.cards?.ghost).toMatchObject({ turns: 4, paused: true });
+    const safe = playAction(defense.state, { from: 'h8', to: 'g8' });
+    if (!safe || safe === 'forbidden') throw new Error('Missing non-checking reply');
+    const resumed = chooseBotTurn(weirdHintSnapshot(safe.state), level, { maxNodes: 100, now: () => 0, random: () => 0 });
+    const moved = applyBotActions(safe.state, resumed, []);
+    expect(moved.actions.at(-1)).toHaveProperty('ghost');
+    expect(moved.state.cards?.ghost?.turns).toBe(3);
+  });
+
+  it('Tốt vào ngay tính trọn lượt, không ép máy đi thêm khi đối thủ bị bỏ lượt', () => {
+    const base = carded({ hand: ['reinforce'] });
+    const state = { ...base, cards: { ...base.cards!, skipTurns: { w: false, b: true } } };
+    const pawn = { card: 'reinforce', hand: 0, targets: ['d3'], piece: 'p' } as const;
+    const played = applyBotActions(state, [pawn], [candidate({ from: 'e2', to: 'e4' })]);
+    expect(played.actions).toEqual([pawn]);
+    expect(played.state.turn).toBe('w');
+    expect(played.state.cards?.ghost).toBeNull();
+    expect(at(played.state, 'd3')).toMatchObject({ type: 'p', wait: 0 });
   });
 
   it('lá tính nước đã lập hỏng trên ván thật và không còn nước thật: đánh lá tính nước khác đánh được thay vì ném lỗi', () => {
@@ -193,6 +269,22 @@ describe('applyBotActions', () => {
     expect(played.state.turn).toBe('b');
     expect(played.state.cards!.w.played).toBe(1);
   });
+
+  it('sau nước ăn lại kẻ giết quân mang dấu Phục Sinh (mở pendingRevive): máy tự chọn ô phục sinh hợp lệ và kết thúc lượt', () => {
+    const start = newWeirdGame(LOADOUTS, { seed: 1, decks: DECKS });
+    const base = setup('6k1/3r3p/8/8/R2Q4/8/8/4K3 w - - 0 1');
+    let cur: WeirdState = { ...base, weather: start.weather, cards: { ...start.cards!, w: { ...start.cards!.w, hand: ['revive', 'cool', 'cool'] } } };
+    cur = playAction(cur, { card: 'revive', hand: 0, targets: ['d4'] })! as never;
+    const step1 = (cur as unknown as { state: WeirdState }).state;
+    const w1 = (playAction(step1, { from: 'e1', to: 'd1' }) as { state: WeirdState }).state;
+    const b1 = (playAction(w1, { from: 'd7', to: 'd4' }) as { state: WeirdState }).state;
+    const played = applyBotActions(b1, [], [candidate({ from: 'a4', to: 'd4' })]);
+    expect(played.actions).toHaveLength(2);
+    expect(played.actions[0]).toMatchObject({ from: 'a4', to: 'd4' });
+    expect('revive' in played.actions[1] && (played.actions[1] as { revive: string | null }).revive).toBeTruthy();
+    expect(played.state.cards!.pendingRevive).toBeNull();
+    expect(played.state.turn).toBe('b');
+  });
 });
 
 function fakeWorker() {
@@ -207,13 +299,19 @@ function fakeWorker() {
     },
   };
   const reply = (response: BotResponse) =>
-    act(() => worker.onmessage?.({ data: response } as MessageEvent<BotResponse>));
+    act(() => {
+      vi.advanceTimersByTime(500);
+      worker.onmessage?.({ data: response } as MessageEvent<BotResponse>);
+    });
   return { worker, sent, reply };
 }
 
 const KINGS = setup('7k/7p/8/8/8/8/8/K7 w - - 0 1');
 
 describe('useWeirdBot', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it('chỉ gửi snapshot', () => {
     const state = newWeirdGame({ w: presetFor('w', PRESETS[0]), b: presetFor('b', PRESETS[0]) }, { seed: 1 });
     const { worker, sent } = fakeWorker();
@@ -238,14 +336,14 @@ describe('useWeirdBot', () => {
 
   it('snapshot gửi worker không chứa tay bài, hàng chờ, thứ tự bộ của người, cũng không thứ tự bộ của máy', () => {
     const start = newWeirdGame(LOADOUTS, { seed: 3, decks: DECKS });
-    const state = { ...start, cards: { ...start.cards!, b: { ...start.cards!.b, hand: ['stun', 'fog', 'ghost'], queue: ['expose'] } } } as WeirdState;
+    const state = { ...start, cards: { ...start.cards!, b: { ...start.cards!.b, hand: ['stun', 'fog', 'revive'], queue: ['expose'] } } } as WeirdState;
     const { worker, sent } = fakeWorker();
     renderHook(() => useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed: vi.fn(), createWorker: () => worker }));
     const cards = sent[0].snapshot.cards!;
     const human = state.cards!.b;
-    expect(cards.b.hand).toEqual(['supply', 'supply', 'supply']);
-    expect(cards.b.queue).toEqual(['supply']);
-    expect(cards.b.deck).toEqual(human.deck.map(() => 'supply'));
+    expect(cards.b.hand).toEqual(['cool', 'cool', 'cool']);
+    expect(cards.b.queue).toEqual(['cool']);
+    expect(cards.b.deck).toEqual(human.deck.map(() => 'cool'));
     expect(cards.b.played).toBe(human.played);
     expect(cards.rng).toBe(0);
     // Máy biết lá còn trong bộ mình nhưng không biết thứ tự (không đoán được lá rút kế).
@@ -253,15 +351,38 @@ describe('useWeirdBot', () => {
     expect(cards.w.hand).toEqual(state.cards!.w.hand);
   });
 
+  it('không gửi số lượt chờ thật của Trợ Quân người chơi cho worker đối thủ', () => {
+    const start = carded({ hand: ['reinforce'] });
+    function stateFor(piece: 'n' | 'q') {
+      const cast = playAction(start, { card: 'reinforce', hand: 0, piece, targets: ['d3'] });
+      if (!cast || cast === 'forbidden') throw new Error('could not play Reinforce');
+      const ghost = playAction(cast.state, { ghost: null });
+      if (!ghost || ghost === 'forbidden') throw new Error('could not skip ghost move');
+      return ghost.state;
+    }
+    const knight = stateFor('n'), queen = stateFor('q');
+    expect(knight.cards?.ghost?.turns).toBe(1);
+    expect(queen.cards?.ghost?.turns).toBe(4);
+    const { create, workers } = fakeWorkers();
+    const { rerender } = renderHook(({ state }) =>
+      useWeirdBot({ state, botSide: 'b', level: 'medium', onPlayed: vi.fn(), createWorker: create }),
+    { initialProps: { state: knight } });
+    rerender({ state: queen });
+    expect(workers).toHaveLength(2);
+    const first = workers[0].sent[0].snapshot, second = workers[1].sent[0].snapshot;
+    expect(first).toEqual(second);
+    expect(second.cards?.ghost).toEqual({ color: 'w', turns: Infinity, at: {}, pieceId: '' });
+  });
+
   it('phản hồi có chuỗi hành động: áp lần lượt, onPlayed nhận đủ hành động', () => {
-    const state = carded({ hand: ['supply', 'cool', 'cool'] });
+    const state = carded({ hand: ['cool', 'revive', 'fog'] });
     const { worker, sent, reply } = fakeWorker();
     const onPlayed = vi.fn<(played: BotTurnPlayed) => void>();
     renderHook(() => useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: () => worker }));
-    reply({ id: sent[0].id, actions: [{ card: 'supply', hand: 0 }], candidates: [candidate({ from: 'g1', to: 'f3' })] });
+    reply({ id: sent[0].id, actions: [{ card: 'cool', hand: 0, targets: ['e2'] }], candidates: [candidate({ from: 'g1', to: 'f3' })] });
     expect(onPlayed).toHaveBeenCalledTimes(1);
     const played = onPlayed.mock.calls[0][0];
-    expect(played.actions).toEqual([{ card: 'supply', hand: 0 }, { from: 'g1', to: 'f3' }]);
+    expect(played.actions).toEqual([{ card: 'cool', hand: 0, targets: ['e2'] }, { from: 'g1', to: 'f3' }]);
     expect(played.state.turn).toBe('b');
     expect(played.state.cards!.w.played).toBe(1);
   });
@@ -350,6 +471,7 @@ describe('useWeirdBot', () => {
     const onPlayed = vi.fn<(played: Played) => void>();
     renderHook(() => useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: () => worker }));
     act(() => worker.onerror?.(new ErrorEvent('error')));
+    act(() => vi.advanceTimersByTime(500));
     expect(onPlayed).toHaveBeenCalledTimes(1);
     expect(onPlayed.mock.calls[0][0].state.turn).toBe('b');
   });
@@ -360,6 +482,7 @@ describe('useWeirdBot', () => {
     const { rerender } = renderHook(({ state }) =>
       useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: create }), { initialProps: { state: KINGS } });
     act(() => workers[0].onerror?.(new ErrorEvent('error')));
+    act(() => vi.advanceTimersByTime(500));
     expect(onPlayed).toHaveBeenCalledTimes(1);
     expect(workers[0].terminated).toBe(true);
     const afterBot = onPlayed.mock.calls[0][0].state;
@@ -414,6 +537,7 @@ describe('useWeirdBot', () => {
       hook = renderHook(({ state }) =>
         useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: flaky }), { initialProps: { state: KINGS } });
     });
+    act(() => vi.advanceTimersByTime(500));
     expect(onPlayed).toHaveBeenCalledTimes(1);
     const afterBot = onPlayed.mock.calls[0][0].state;
     expect(afterBot.turn).toBe('b');
@@ -464,16 +588,33 @@ describe('useWeirdBot', () => {
   });
 
   describe('hẹn giờ canh worker', () => {
-    afterEach(() => {
-      vi.useRealTimers();
+    it('đợi đủ 500 ms, bỏ phản hồi trùng; Đi lại cũng huỷ được nước đã tính xong', () => {
+      const { create, workers, reply } = fakeWorkers();
+      const onPlayed = vi.fn<(played: Played) => void>();
+      const { rerender } = renderHook(({ state }) =>
+        useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed, createWorker: create }), { initialProps: { state: KINGS } });
+      const send = () => {
+        const worker = workers.at(-1)!;
+        const id = worker.sent.at(-1)!.id;
+        reply(worker, { id, candidates: [candidate({ from: 'a1', to: 'b1' })] }, 0);
+        reply(worker, { id, candidates: [candidate({ from: 'a1', to: 'a2' })] }, 499);
+        expect(onPlayed).not.toHaveBeenCalled();
+      };
+      send();
+      rerender({ state: { ...KINGS, turn: 'b' } });
+      act(() => vi.advanceTimersByTime(8000));
+      rerender({ state: KINGS });
+      send();
+      act(() => vi.advanceTimersByTime(1));
+      expect(onPlayed).toHaveBeenCalledTimes(1);
+      expect(at(onPlayed.mock.calls[0][0].state, 'b1')?.type).toBe('k');
     });
 
-    it('không có phản hồi trong ms + 5000 → bỏ worker, đi nước dự phòng', () => {
-      vi.useFakeTimers();
+    it('không có phản hồi trong 8 giây → bỏ worker, đi nước dự phòng', () => {
       const { create, workers, reply } = fakeWorkers();
       const onPlayed = vi.fn<(played: Played) => void>();
       renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'medium', onPlayed, createWorker: create }));
-      act(() => vi.advanceTimersByTime(LEVELS.medium.ms + 4999));
+      act(() => vi.advanceTimersByTime(7999));
       expect(onPlayed).not.toHaveBeenCalled();
       expect(workers[0].terminated).toBe(false);
       act(() => vi.advanceTimersByTime(1));
@@ -487,7 +628,6 @@ describe('useWeirdBot', () => {
     });
 
     it('xoá hẹn giờ khi có phản hồi', () => {
-      vi.useFakeTimers();
       const { create, workers, reply } = fakeWorkers();
       const onPlayed = vi.fn();
       renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'easy', onPlayed, createWorker: create }));
@@ -500,18 +640,17 @@ describe('useWeirdBot', () => {
     });
 
     it('xoá hẹn giờ khi worker lỗi', () => {
-      vi.useFakeTimers();
       const { create, workers } = fakeWorkers();
       const onPlayed = vi.fn();
       renderHook(() => useWeirdBot({ state: KINGS, botSide: 'w', level: 'easy', onPlayed, createWorker: create }));
       act(() => workers[0].onerror?.(new ErrorEvent('error')));
+      act(() => vi.advanceTimersByTime(500));
       expect(vi.getTimerCount()).toBe(0);
       act(() => vi.advanceTimersByTime(60_000));
       expect(onPlayed).toHaveBeenCalledTimes(1);
     });
 
     it('xoá hẹn giờ khi yêu cầu cũ (tới lượt người) và khi unmount', () => {
-      vi.useFakeTimers();
       const { create } = fakeWorkers();
       const onPlayed = vi.fn();
       const { rerender, unmount } = renderHook(({ state }) =>
@@ -534,5 +673,27 @@ describe('useWeirdBot', () => {
       useWeirdBot({ state, botSide: 'w', level: 'easy', onPlayed: vi.fn(), createWorker: () => worker }));
     unmount();
     expect(worker.terminated).toBe(true);
+  });
+});
+
+describe('applyBotActions, bộ tính nước không trả kế hoạch (ruleset 4)', () => {
+  const v4 = (fen: string, abilities: Record<string, AbilityCode[]>, patch: Partial<WeirdState> = {}): WeirdState =>
+    ({ ...setup(fen, abilities), ruleset: 4 as const, ...patch });
+
+  it('vẫn đặt quân Nghỉ Cái Đã tới hạn về rồi đi nước', () => {
+    const full = v4('4k3/8/8/8/8/8/4P3/1N2K3 w - - 0 1', { b1: ['rest'] });
+    const piece = { ...at(full, 'b1')!, spent: ['rest'] as AbilityCode[], shown: ['rest'] as AbilityCode[] };
+    const state = { ...full, board: full.board.map((p, i) => (i === sq('b1') ? null : p)), resting: [{ piece, left: 0 }] };
+    const played = applyBotActions(state, [], []);
+    expect(played.actions[0]).toMatchObject({ returnId: 'b1' });
+    expect(played.state.turn).toBe('b');
+  });
+
+  it('vẫn dùng Ban Phước khi quanh quân mang có hai quân mình dính hiệu ứng xấu', () => {
+    const state = v4('4k3/8/8/8/8/8/3PP3/4K3 w - - 0 1', { e2: ['bless'] });
+    const board = state.board.map((p, i) => (p && (i === sq('d2') || i === sq('e1')) ? { ...p, weak: 2 } : p));
+    const played = applyBotActions({ ...state, board }, [], []);
+    expect(played.actions[0]).toEqual({ bless: 'e2' });
+    expect(played.state.turn).toBe('b');
   });
 });

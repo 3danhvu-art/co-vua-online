@@ -66,16 +66,16 @@ describe('Sương Mù: góc nhìn', () => {
     const s = withHand(g, 'w', ['stun', 'fog'], { queue: ['cool'] });
     const v = weirdView(s, 'b');
     const real = s.cards!;
-    expect(v.cards!.w.hand).toEqual(['supply', 'supply']);
-    expect(v.cards!.w.queue).toEqual(['supply']);
-    expect(v.cards!.w.deck).toEqual(real.w.deck.map(() => 'supply'));
+    expect(v.cards!.w.hand).toEqual(['cool', 'cool']);
+    expect(v.cards!.w.queue).toEqual(['cool']);
+    expect(v.cards!.w.deck).toEqual(real.w.deck.map(() => 'cool'));
     // Bài của chính mình: đủ, trừ thứ tự bộ (xếp theo tên).
     expect(v.cards!.b).toEqual({ ...real.b, deck: [...real.b.deck].sort() });
     expect(v.cards!.lists).toEqual(real.lists);
     expect(v.cards!.rng).toBe(0);
     // Worker gợi ý của Trắng: không thấy bài Đen, thấy bài mình.
     const hint = weirdHintSnapshot(s);
-    expect(hint.cards!.b.hand.every((c) => c === 'supply')).toBe(true);
+    expect(hint.cards!.b.hand.every((c) => c === 'cool')).toBe(true);
     expect(hint.cards!.b.hand).toHaveLength(real.b.hand.length);
     expect(hint.cards!.w.hand).toEqual(['stun', 'fog']);
     expect(hint.cards!.rng).toBe(0);
@@ -152,17 +152,17 @@ describe('luật va chạm với quân ẩn', () => {
 });
 
 describe('chồng hiệu ứng ẩn', () => {
-  it('đang có Sương Mù thì Lượt Ma (bất kỳ bên) bị chặn hiddenActive', () => {
+  it('đang có Sương Mù thì Trợ Quân (bất kỳ bên) bị chặn hiddenActive', () => {
     const base = setup('7k/p7/8/8/8/8/P7/7K w - - 0 1');
-    const w = withHand(fogged(base, 'w'), 'w', ['ghost', 'fog']);
-    expect(cardBlocked(w, 'ghost')).toBe('hiddenActive');
+    const w = withHand(fogged(base, 'w'), 'w', ['reinforce', 'fog']);
+    expect(cardBlocked(w, 'reinforce')).toBe('hiddenActive');
     // Gia hạn sương của chính mình thì được.
     expect(cardBlocked(w, 'fog')).toBeNull();
-    const b = withHand(fogged(setup('7k/p7/8/8/8/8/P7/7K b - - 0 1'), 'w'), 'b', ['ghost', 'fog']);
-    expect(cardBlocked(b, 'ghost')).toBe('hiddenActive');
+    const b = withHand(fogged(setup('7k/p7/8/8/8/8/P7/7K b - - 0 1'), 'w'), 'b', ['reinforce', 'fog']);
+    expect(cardBlocked(b, 'reinforce')).toBe('hiddenActive');
     expect(cardBlocked(b, 'fog')).toBe('hiddenActive');
-    // Đang có Lượt Ma thì không đánh Sương Mù.
-    const ghosted = withCards(withHand(base, 'w', ['fog']), (c) => ({ ...c, ghost: { color: 'b', turns: 2, at: {} } }));
+    // Đang có Trợ Quân đi giả thì không đánh Sương Mù.
+    const ghosted = withCards(withHand(base, 'w', ['fog']), (c) => ({ ...c, ghost: { color: 'b', turns: 2, at: {}, pieceId: '' } }));
     expect(cardBlocked(ghosted, 'fog')).toBe('hiddenActive');
   });
 });

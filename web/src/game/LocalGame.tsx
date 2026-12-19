@@ -1,19 +1,18 @@
 import { chessStatus } from '../i18n/chessStatus';
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useState } from 'react';
-import { getStatus } from 'shared';
-import MoveCard from '../analysis/MoveCard';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { getStatus, replay } from 'shared';
 import type { Book } from '../analysis/openings';
-import { EngineError, EvalBar } from '../analysis/parts';
 import Review from '../analysis/Review';
-import { loadShowEval, saveShowEval } from '../analysis/settings';
 import { useAnalysis } from '../analysis/useAnalysis';
 import type { Engine } from '../bot/engine';
 import { useMoveSfx } from '../audio/chessSfx';
 import { playSfx } from '../audio/soundManager';
-import FacingToggle from '../ui/FacingToggle';
+import FacingToggle, { useLocalFacing } from '../ui/FacingToggle';
 import GameBoard from './GameBoard';
+import { couldBeLiveBrilliant } from './liveBrilliant';
 import { guestLocalStore } from './guestStorage';
+import { TURN_FLIP_DELAY_MS, useTurnOrientation } from './useTurnOrientation';
 import { clearMoves, loadMoves, saveMoves } from './storage';
 import ClassicMatch from '../ui/ClassicMatch';
 import GuestResultDialog from '../ui/GuestResultDialog';
@@ -23,14 +22,16 @@ type Props = { createEngine?: () => Engine; loadBook?: () => Promise<Book>; move
 
 export default function LocalGame({ createEngine, loadBook, moveEffects = false, guest = false }: Props) {
   const { t } = useLocale();
+  const gameId = useId();
+  const [round, setRound] = useState(0);
   const [moves, setMoves] = useState(() => loadMoves(guest ? guestLocalStore : localStorage));
   const [played, setPlayed] = useState(false);
-  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
-  const [evalPreference, setShowEval] = useState(() => !guest && loadShowEval(localStorage));
   const [reviewing, setReviewing] = useState(false);
-  const showEval = !guest && evalPreference;
   const showMoveEffects = !guest && moveEffects;
-  const analysis = useAnalysis(moves, (showEval || (showMoveEffects && played)) && !reviewing, { createEngine, loadBook, latestOnly: !showEval });
+  const liveRating = useMemo(() => showMoveEffects && played && !reviewing &&
+    couldBeLiveBrilliant(replay(moves).history({ verbose: true }).at(-1)), [showMoveEffects, played, moves, reviewing]);
+  const analysis = useAnalysis(moves, liveRating, { createEngine, loadBook, range: 'lastMove' });
+  const brilliant = liveRating && analysis.reviewed.at(-1)?.kind === 'brilliant';
 
   useEffect(() => {
     if (!guest) saveMoves(localStorage, moves);
@@ -39,6 +40,10 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
   }, [guest, moves]);
 
   const status = getStatus(moves);
+  const facing = useLocalFacing();
+  // Hai người chung máy: bàn quay về bên tới lượt, trừ khi đang ngồi đối diện hoặc ván đã xong.
+  const [orientation, flipBoard] = useTurnOrientation(moves.length % 2 ? 'b' : 'w', !facing && !status.over, TURN_FLIP_DELAY_MS);
+  const horrorficMatch = { key: `${gameId}:${round}`, winner: status.over ? status.winner : undefined };
   const statusLabel = chessStatus(status, t);
   useMoveSfx(moves);
 
@@ -46,12 +51,13 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
     if (moves.length && !status.over && !window.confirm(t('abandonTheCurrentGame'))) return;
     playSfx('game-start');
     setMoves([]);
+    setRound((n) => n + 1);
     setPlayed(false);
   }
 
   if (!guest && reviewing) {
     return (
-      <Review moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
+      <Review horrorficMatch={horrorficMatch} moves={moves} orientation={orientation} createEngine={createEngine} loadBook={loadBook} onBack={() => setReviewing(false)} />
     );
   }
 
@@ -61,48 +67,27 @@ export default function LocalGame({ createEngine, loadBook, moveEffects = false,
       status={statusLabel}
       tone={status.over ? 'over' : status.check ? 'check' : undefined}
       moves={moves}
-      moveKinds={showEval ? analysis.reviewed.map((move) => move?.kind) : undefined}
-      evaluation={guest ? undefined : showEval ? (
-        <EvalBar evals={analysis.evals} step={moves.length} orientation={orientation} failed={analysis.failed} />
-      ) : null}
       board={
         <GameBoard
           moves={moves}
+          horrorficMatch={horrorficMatch}
           orientation={orientation}
+          animateOrientation
           enabled={!status.over}
           onMove={(next) => { setPlayed(true); setMoves(next); }}
-          lastMoveKind={showEval ? analysis.reviewed.at(-1)?.kind : undefined}
-          celebrateLastMove={showMoveEffects && played && analysis.reviewed.at(-1)?.kind === 'brilliant'}
+          lastMoveKind={brilliant ? 'brilliant' : undefined}
+          celebrateLastMove={brilliant}
         />
       }
       controls={
         <>
           <div className="wcc-actions">
-            <button className="wc-btn" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>
+            <button className="wc-btn" onClick={flipBoard}>
               <Icon name="flip" />{t('flipBoard')}
             </button>
             <button className="wc-btn" data-sfx={!moves.length || status.over ? 'game-start' : undefined} onClick={newGame}><Icon name="plus" />{t('newGame')}</button>
           </div>
           <FacingToggle />
-          {!guest && (
-            <label className="wcc-eval">
-              <input
-                type="checkbox"
-                checked={showEval}
-                onChange={(e) => {
-                  setShowEval(e.target.checked);
-                  saveShowEval(localStorage, e.target.checked);
-                }}
-              />
-              {t('showEvaluation')}
-            </label>
-          )}
-          {showEval && analysis.failed && <EngineError onRetry={analysis.retry} />}
-          {showEval && moves.length > 0 && (
-            <div className="wcc-eval-feedback">
-              <MoveCard san={moves.at(-1)} reviewed={analysis.reviewed.at(-1)} failed={analysis.failed} />
-            </div>
-          )}
           {!guest && status.over && <button className="wc-btn primary" onClick={() => setReviewing(true)}>{t('analyzeGame')}</button>}
         </>
       }

@@ -8,7 +8,7 @@ export type BotRequest = { id: number; snapshot: WeirdHintSnapshot; level: BotLe
 export type BotResponse = { id: number; candidates: Candidate[]; actions?: WeirdAction[] };
 
 self.onmessage = ({ data }: MessageEvent<BotRequest>) => {
-  const { actions, candidates } = planBotTurn(data.snapshot, data.level);
+  const { actions, candidates } = planBotTurn(data.snapshot, data.level, { now: () => performance.now() });
   const response: BotResponse = { id: data.id, candidates, actions };
   self.postMessage(response);
 };

@@ -1,6 +1,7 @@
 import { useLocale } from '../i18n/LocaleProvider';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { replay } from 'shared';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { getStatus, replay } from 'shared';
+import type { HorrorficMatch } from '../ui/horrorfic-fx';
 import { useMoveSfx } from '../audio/chessSfx';
 import GameBoard from '../game/GameBoard';
 import type { Engine } from '../bot/engine';
@@ -12,6 +13,7 @@ import MoveIcon from './MoveIcon';
 import type { Book } from './openings';
 import { Chart, EngineError, EvalBar } from './parts';
 import ReviewSummary from './ReviewSummary';
+import { loadShowArrows, saveShowArrows } from './settings';
 import { useAnalysis } from './useAnalysis';
 import { tokenColor } from '../ui/token';
 
@@ -23,6 +25,7 @@ type Props = {
   loadBook?: () => Promise<Book>;
   onBack?: () => void;
   backLabel?: string;
+  horrorficMatch?: HorrorficMatch;
 };
 
 const STEP_MS = 600;
@@ -32,13 +35,18 @@ function Credit() {
 }
 
 /** Xem lại một ván đã chơi, kèm đánh giá. Không dùng cho ván online đang đấu. */
-export default function Review({ moves, fen, orientation, createEngine, loadBook, onBack, backLabel }: Props) {
+export default function Review({ moves, fen, orientation, createEngine, loadBook, onBack, backLabel, horrorficMatch }: Props) {
   const { t } = useLocale();
   // null: màn tóm tắt; số: đang xem nước thứ `step`.
   const [step, setStep] = useState<number | null>(null);
   // Số nước của đường tốt hơn đã hiện; null: không phát.
   const [played, setPlayed] = useState<number | null>(null);
+  const [showArrows, setShowArrows] = useState(() => loadShowArrows(localStorage));
   const moveList = useRef<HTMLOListElement>(null);
+  const reviewId = useId();
+  const end = useMemo(() => getStatus(moves, fen), [moves, fen]);
+  const resultMatch = { key: reviewId, winner: end.over ? end.winner : undefined, ...horrorficMatch,
+    review: true, historical: played !== null || step !== moves.length };
   const start = useMemo(() => replay([], fen), [fen]);
   const startColor = start.turn();
   const startTurn = start.moveNumber();
@@ -119,7 +127,7 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
 
   const lastPly = turnOffset + step - 1;
   const last = step > 0 ? `${startTurn + Math.floor(lastPly / 2)}${lastPly % 2 ? '…' : '.'} ${moves[step - 1]}` : t('start');
-  const arrow = !playing && current?.better && current.betterLan ? current.betterLan : null;
+  const arrow = showArrows && !playing && current?.better && current.betterLan ? current.betterLan : null;
   const turns = Array.from({ length: moves.length ? Math.ceil((moves.length + turnOffset) / 2) : 0 }, (_, row) => row * 2 - turnOffset);
 
   return (
@@ -128,9 +136,11 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
       {failed && <EngineError onRetry={retry} />}
       <div className="wcr-review-grid">
         <div className="wcc-board wcr-board-frame" data-evaluation>
-          <EvalBar evals={evals} step={step} orientation={orientation} variation={playing} failed={failed} />
+          <EvalBar evals={evals} step={step} orientation={orientation} variation={playing} failed={failed}
+            book={current?.kind === 'book' || (step === 0 && !!opening)} />
           <GameBoard
             moves={shown}
+            horrorficMatch={resultMatch}
             fen={fen}
             orientation={orientation}
             enabled={false}
@@ -157,6 +167,14 @@ export default function Review({ moves, fen, orientation, createEngine, loadBook
               <>
                 <h2 className="wc-panel-title">{t('moveEvaluation')}</h2>
                 <MoveCard san={moves[step - 1]} reviewed={current} failed={failed} />
+                <label className="wc-switch">
+                  <span>{t('analysisBoard.showArrows')}</span>
+                  <input type="checkbox" role="switch" checked={showArrows} onChange={(e) => {
+                    setShowArrows(e.target.checked);
+                    saveShowArrows(localStorage, e.target.checked);
+                  }} />
+                  <span className="track" aria-hidden />
+                </label>
                 {current?.better && line.length > 0 && (
                   <button className="wc-btn" onClick={() => setPlayed(playing ? null : 0)}>{playing ? t('stop') : t('showLine')}</button>
                 )}

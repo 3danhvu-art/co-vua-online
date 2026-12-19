@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import './horrorfic-ambience.css';
+import { isBoardPieceDragging } from './boardDrag';
 
 /**
  * Hoạt ảnh nền Horrorfic Chess. Ảnh nền là một cảnh pixel 640x360 phủ kín khung nhìn (cover, neo đáy; máy tính
@@ -102,7 +103,7 @@ function usePokes(mode: HorrorMode, light: React.RefObject<HTMLElement | null>) 
     const timers: number[] = [];
     const run = () => {
       frame = 0;
-      if (!last) return;
+      if (!last || isBoardPieceDragging()) return;
       const { clientX, clientY } = last;
       if (light.current) {
         light.current.style.transform = `translate(${clientX}px, ${clientY}px)`;
@@ -122,10 +123,14 @@ function usePokes(mode: HorrorMode, light: React.RefObject<HTMLElement | null>) 
       }, POKE_MS));
     };
     const move = (e: PointerEvent) => {
+      if (isBoardPieceDragging()) return;
       last = e;
       if (!frame) frame = window.requestAnimationFrame(run);
     };
-    const leave = () => { inside = null; if (light.current) delete light.current.dataset.on; };
+    const leave = () => {
+      inside = null;
+      if (!isBoardPieceDragging() && light.current) delete light.current.dataset.on;
+    };
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('pointerdown', move, { passive: true });
     document.documentElement.addEventListener('pointerleave', leave);
@@ -148,7 +153,7 @@ function Poke({ id, pokes, children }: { id: string; pokes: Record<string, numbe
 }
 
 const glow = (x: number, y: number, r: number, cls: string, extra: Record<string, string | number> = {}) => (
-  <i className={`wch-glow ${cls}`} style={at(x, y, { '--r': r, ...extra })} />
+  <i key={`${cls}-${x}-${y}`} className={`wch-glow ${cls}`} style={at(x, y, { '--r': r, ...extra })} />
 );
 
 const WISPS: [number, number][] = [[132, 296], [214, 286], [430, 292], [530, 296], [300, 330], [600, 330]];

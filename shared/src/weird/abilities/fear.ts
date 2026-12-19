@@ -1,4 +1,5 @@
 import { nameOf, spend, step } from '../board';
+import { blessGuard } from './bless';
 import { shieldAbsorbs } from './shield';
 import type { AbilityModule } from './types';
 
@@ -16,8 +17,11 @@ export const fear: AbilityModule = {
         const hit = t >= 0 ? draft.board[t] : null;
         if (!hit || draft.walls.has(t) || hit.color !== draft.mover || hit.type === 'k' || hit.type === 'z') continue;
         if (shieldAbsorbs(draft, t, victim.id, 'fear')) continue;
-        draft.board[t] = { ...draft.board[t]!, fear: 2 };
-        affected.push(hit.id);
+        // C7: sau Khiên là Ban Phước (chỉ ruleset 4 mới có `blessed`).
+        const feared = { ...hit, fear: 2 };
+        const after = blessGuard(hit, feared);
+        draft.board[t] = after;
+        if (after === feared) affected.push(hit.id);
       }
     }
     draft.events.push({ type: 'fear', piece: victim.id, affected });

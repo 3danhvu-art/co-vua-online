@@ -76,9 +76,9 @@
   text-transform: none;
   letter-spacing: 0;
   transition: transform 80ms var(--step);
-  animation: card-draw 240ms var(--step) both;
+  animation: card-draw 240ms steps(6, end) both;
 }
-.wc-card img, .wc-card-blank { display: block; width: 100%; height: 100%; }
+.wc-card:not(.wcw-gesture-card) img, .wc-card-blank { display: block; width: 100%; height: 100%; }
 .wc-card-blank { background: var(--panel-raised); outline: var(--u) solid var(--accent); outline-offset: calc(var(--u) * -3); }
 /* Name sits on the empty title plate (7,46)-(40,52) of the 48x64 art */
 .wc-card-name {
@@ -107,7 +107,7 @@
   font-size: var(--fs-s);
 }
 .wc-card[aria-pressed='true']::before { content: none; }
-.wc-card.selected img { outline: var(--u) solid var(--accent-hi); }
+.wc-card:not(.wcw-gesture-card).selected img { outline: var(--u) solid var(--accent-hi); }
 .wc-card:disabled { filter: grayscale(0.7) brightness(0.7); background: none; border: 0; }
 .wc-card:focus-visible { outline: var(--u) dashed var(--accent-hi); outline-offset: var(--u); box-shadow: none; }
 
@@ -186,7 +186,7 @@
 }
 .wc-log li { display: flex; gap: 6px; padding: 2px 0; border-bottom: 1px solid var(--line); }
 .wc-log li:last-child { border-bottom: 0; }
-.wc-log li:first-child { animation: log-in 200ms var(--step) both; }
+.wc-log li:first-child { animation: log-in 200ms steps(5, end) both; }
 .wc-log-mark { width: 1ch; color: var(--accent-hi); }
 .wc-log-turn { color: var(--text-dim); min-width: 3ch; }
 .wc-log b { font-weight: 400; color: var(--text); }
@@ -198,7 +198,7 @@
 .wc-pick > * { width: 100%; }
 .wc-pick-weather { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .wc-timer { position: relative; height: 20px; background: var(--outline); padding: var(--u); }
-.wc-timer span { display: block; height: 100%; background: var(--accent); transition: width 1s steps(4, end); }
+.wc-timer span { display: block; height: 100%; background: var(--accent); transition: width 1s steps(25, end); }
 .wc-timer b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 400; color: var(--text); text-shadow: 1px 1px 0 var(--outline); }
 .wc-pick-list { display: flex; flex-direction: column; gap: var(--gap); }
 

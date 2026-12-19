@@ -1,0 +1,4743 @@
+[
+  {
+    "id": "x05a418f237a3",
+    "source": "Hướng dẫn đơn giản",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:78"
+    ]
+  },
+  {
+    "id": "x9d15860c8641",
+    "source": "Chơi Weird trong 3 bước",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:82"
+    ]
+  },
+  {
+    "id": "x375a5f4455e7",
+    "source": "Đọc nhanh 30 giây",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:83"
+    ]
+  },
+  {
+    "id": "x1eca55d49bb3",
+    "source": "11 Kỹ năng (Ability) — mỗi cái dùng 1 lần",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:111"
+    ]
+  },
+  {
+    "id": "x5b4f887d61f0",
+    "source": "Đều ẩn với đối thủ tới khi dùng",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:112"
+    ]
+  },
+  {
+    "id": "xc753dd5e4e55",
+    "source": "11 Thẻ bài phép — ăn quân rút bài (3đ = 1 lá)",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:130"
+    ]
+  },
+  {
+    "id": "x2ce86b8dc4a5",
+    "source": "Tối đa 1 lá/lượt · 10 lá/trận",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:131"
+    ]
+  },
+  {
+    "id": "x63bf2ac724cd",
+    "source": "Không tính nước",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:136",
+      "web/src/guide/GuidePage.tsx:326",
+      "web/src/guide/QuickHelpModal.tsx:134"
+    ]
+  },
+  {
+    "id": "x47b6ceef5017",
+    "source": "Đánh xong vẫn đi cờ",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:136"
+    ]
+  },
+  {
+    "id": "x9d5e5c5fbec2",
+    "source": "Tính nước",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:149",
+      "web/src/guide/GuidePage.tsx:326",
+      "web/src/guide/QuickHelpModal.tsx:134"
+    ]
+  },
+  {
+    "id": "x8c28b439defd",
+    "source": "Đánh thay cho nước đi",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:149"
+    ]
+  },
+  {
+    "id": "x31f878b0e755",
+    "source": "3 Thời tiết — báo trước bằng dấu !",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:166"
+    ]
+  },
+  {
+    "id": "xa3d6a4726b34",
+    "source": "Vua cháy 5🔥 hoặc rơi hố = thua ngay",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:167"
+    ]
+  },
+  {
+    "id": "xccf4aa77ba6f",
+    "source": "6 Ký hiệu cần nhớ trên bàn cờ",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:192"
+    ]
+  },
+  {
+    "id": "x6df90eb48171",
+    "source": "Muốn xem luật chi tiết từng ability, bảng năng lượng, 10 mức đánh giá Stockfish và tất cả các chế độ khác trên web?",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:203"
+    ]
+  },
+  {
+    "id": "x3435455a4402",
+    "source": "Chuyển sang bản Đầy đủ",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:205"
+    ]
+  },
+  {
+    "id": "x5f179aefcc72",
+    "source": "Hướng dẫn đầy đủ",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:215"
+    ]
+  },
+  {
+    "id": "xd9e0b6e15f5d",
+    "source": "Mục lục hướng dẫn",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:216"
+    ]
+  },
+  {
+    "id": "x923ae7c9bf90",
+    "source": "Mục lục:",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:217"
+    ]
+  },
+  {
+    "id": "x621bf6094898",
+    "source": "1. Luật Weird &amp; Cơ chế ẩn thông tin",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:229"
+    ]
+  },
+  {
+    "id": "x767d67bb4d43",
+    "source": "Đang hoạt động",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:230",
+      "web/src/guide/GuidePage.tsx:252",
+      "web/src/guide/GuidePage.tsx:290",
+      "web/src/guide/GuidePage.tsx:343",
+      "web/src/guide/GuidePage.tsx:460"
+    ]
+  },
+  {
+    "id": "x637a0716b1c9",
+    "source": "Luật lắp bộ kỹ năng trước ván",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:240"
+    ]
+  },
+  {
+    "id": "x60e403fb295f",
+    "source": "2. Mười một Kỹ năng quân cờ (Ability)",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:251"
+    ]
+  },
+  {
+    "id": "x07a6f9c3c4a1",
+    "source": "Mỗi ability chỉ lắp cho 1 quân và kích hoạt tối đa",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:255"
+    ]
+  },
+  {
+    "id": "x136f2e876b16",
+    "source": "1 lần/trận",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:255",
+      "web/src/guide/QuickHelpModal.tsx:96"
+    ]
+  },
+  {
+    "id": "xb6888e4cb9e4",
+    "source": ". Khi vào ván, bạn luôn thấy đủ ability phe mình, còn đối thủ chỉ thấy sau khi ability kích hoạt.",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:255"
+    ]
+  },
+  {
+    "id": "x8cfe701015b4",
+    "source": "Vua lắp được",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:262"
+    ]
+  },
+  {
+    "id": "x51a636e12b79",
+    "source": "Vua không lắp được",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:262"
+    ]
+  },
+  {
+    "id": "x19b94f1ede36",
+    "source": "Ký hiệu:",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:273"
+    ]
+  },
+  {
+    "id": "x9c8a077f80bb",
+    "source": "3. Mười một Thẻ bài phép &amp; Thanh năng lượng",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:289"
+    ]
+  },
+  {
+    "id": "x3920c55f06fd",
+    "source": "Năng lượng nhận khi ăn quân",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:300"
+    ]
+  },
+  {
+    "id": "x18b0a086cc2e",
+    "source": "(cứ",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:300"
+    ]
+  },
+  {
+    "id": "xefd1d38adfe6",
+    "source": "3 điểm",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:300"
+    ]
+  },
+  {
+    "id": "x80390b50c63d",
+    "source": "tự rút 1 lá, điểm thừa giữ lại):",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:300"
+    ]
+  },
+  {
+    "id": "x2b93666f2943",
+    "source": "4. Thời tiết bàn cờ (3 loại × 2 kỹ năng)",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:342"
+    ]
+  },
+  {
+    "id": "xc7c9fc5a18c7",
+    "source": "Thời lượng:",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:368"
+    ]
+  },
+  {
+    "id": "xfd21ff9ed2af",
+    "source": "Số ô:",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:369"
+    ]
+  },
+  {
+    "id": "x36c00d8b5d00",
+    "source": "Mẹo sống còn:",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:379"
+    ]
+  },
+  {
+    "id": "x9c40ae32bd6b",
+    "source": "Ability",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:379"
+    ]
+  },
+  {
+    "id": "x480d4be7d61f",
+    "source": "Shield",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:379",
+      "web/src/guide/content.ts:96",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x24274162b5b1",
+    "source": "chưa dùng có thể đỡ 1 lần chết do bị thiêu hoặc rơi hố (tiêu Shield, đứng yên 1 lượt, xóa cháy bỏng / lấp hố). Nếu tất cả quân đều bị choáng hoặc đóng băng, hãy dùng nút",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:379"
+    ]
+  },
+  {
+    "id": "x8b1f6a3fcc38",
+    "source": "Bỏ lượt (bị khống chế)",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:379"
+    ]
+  },
+  {
+    "id": "x37beeaa7d411",
+    "source": "5. Ký hiệu giao diện, Trạng thái &amp; Đánh giá nước đi",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:386"
+    ]
+  },
+  {
+    "id": "x690dca251ffd",
+    "source": "Toàn bộ web",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:387"
+    ]
+  },
+  {
+    "id": "x497548eeb870",
+    "source": "3 trạng thái huy hiệu Ability trên quân cờ",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:390"
+    ]
+  },
+  {
+    "id": "x8de0b3c47f11",
+    "source": "S",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:399"
+    ]
+  },
+  {
+    "id": "x40469e977467",
+    "source": "Nhãn trạng thái góc trên phải ô / quân cờ",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:408"
+    ]
+  },
+  {
+    "id": "xc16078243f89",
+    "source": "Màu ô &amp; Dấu hiệu trên bàn cờ",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:421"
+    ]
+  },
+  {
+    "id": "xf2dc263a466f",
+    "source": "10 mức phân loại nước đi (Phân tích, Xem lại ván &amp; HLV)",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:434"
+    ]
+  },
+  {
+    "id": "xd5d11cc9786d",
+    "source": "Hệ thống đánh giá bằng Stockfish quy đổi điểm thế cờ sang xác suất thắng (0–100%). Độ chính xác ván đấu (0–100%) được tính từ phần xác suất thắng bị mất ở mỗi nước đi. Thanh đánh giá cạnh bàn cờ hiển thị lợi thế theo Trắng (",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:436"
+    ]
+  },
+  {
+    "id": "x9292f3590fc0",
+    "source": "lợi Trắng,",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:438"
+    ]
+  },
+  {
+    "id": "x2f9c1e82ca06",
+    "source": "lợi Đen,",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:438"
+    ]
+  },
+  {
+    "id": "x67629a19d082",
+    "source": "M3",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:438"
+    ]
+  },
+  {
+    "id": "x83543583081a",
+    "source": "chiếu hết sau 3 nước).",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:438"
+    ]
+  },
+  {
+    "id": "x4f84e9778553",
+    "source": "6. Các chế độ chơi &amp; Tính năng khác trên web",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:459"
+    ]
+  },
+  {
+    "id": "x54efd57101a7",
+    "source": "Ngoài chế độ Weird, WeirdChess tích hợp đầy đủ hệ sinh thái luyện tập và thi đấu Cờ Cổ điển — từ đấu máy Stockfish, Huấn luyện viên, Puzzle, Khóa học cho đến Cửa hàng Skin &amp; VFX.",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:463"
+    ]
+  },
+  {
+    "id": "xb71257a0aed7",
+    "source": "7. Sắp ra mắt",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:494"
+    ]
+  },
+  {
+    "id": "xe07fb53c28a4",
+    "source": "Đang phát triển",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:495"
+    ]
+  },
+  {
+    "id": "x0384babc43da",
+    "source": "Muốn xem bản tóm tắt gọn nhẹ để nhớ nhanh trước khi vào trận?",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:506"
+    ]
+  },
+  {
+    "id": "x9f8130384e29",
+    "source": "Quay về bản Đơn giản",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:508"
+    ]
+  },
+  {
+    "id": "xe7178013a1f2",
+    "source": "11 Ability · 11 Thẻ bài · 3 Thời tiết",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:537"
+    ]
+  },
+  {
+    "id": "x68c8ea0d6b69",
+    "source": "Hướng dẫn chơi WeirdChess",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:539"
+    ]
+  },
+  {
+    "id": "xa7a39b72f297",
+    "source": "simple",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:541",
+      "web/src/guide/GuidePage.tsx:581"
+    ]
+  },
+  {
+    "id": "x7aeb9a954579",
+    "source": "Bản tóm tắt ngắn gọn để hiểu ngay cách chơi WeirdChess trong 30 giây. Chuyển sang bản Đầy đủ nếu bạn cần tra cứu luật chi tiết.",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:542"
+    ]
+  },
+  {
+    "id": "x45d09b491e22",
+    "source": "Tài liệu tra cứu chi tiết toàn bộ luật Weird, 11 Ability, 11 Thẻ bài, 3 Thời tiết, ký hiệu UI, 10 mức đánh giá nước đi và các chế độ web.",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:543"
+    ]
+  },
+  {
+    "id": "xc0ff93ea8927",
+    "source": "vi",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:545",
+      "web/src/ui/pages.tsx:244"
+    ]
+  },
+  {
+    "id": "x69c7cd6e8548",
+    "source": "Trang hướng dẫn hiện ưu tiên bản Tiếng Việt đầy đủ trước; các ngôn ngữ khác sẽ được bổ sung ở bản tiếp theo.",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:547"
+    ]
+  },
+  {
+    "id": "x5e32906bf892",
+    "source": "Chế độ xem hướng dẫn",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:551"
+    ]
+  },
+  {
+    "id": "x6482927e0293",
+    "source": "Đơn giản hóa",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:559"
+    ]
+  },
+  {
+    "id": "xfae68d8115eb",
+    "source": "Đọc nhanh 30 giây · ít chữ, dễ hiểu",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:560"
+    ]
+  },
+  {
+    "id": "x56f1d5910bfb",
+    "source": "Đầy đủ (Chi tiết)",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:569"
+    ]
+  },
+  {
+    "id": "x7f2ec3912403",
+    "source": "Mọi thông số, ngoại lệ &amp; tính năng web",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:570"
+    ]
+  },
+  {
+    "id": "x9d0b980e5e86",
+    "source": "Đấu Bot Weird ngay",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:575"
+    ]
+  },
+  {
+    "id": "xd332feaf8471",
+    "source": "Chơi Weird chung máy",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:576"
+    ]
+  },
+  {
+    "id": "x98cba22039c6",
+    "source": "Mở bàn phân tích",
+    "locations": [
+      "web/src/guide/GuidePage.tsx:577"
+    ]
+  },
+  {
+    "id": "xdb8123a4d074",
+    "source": "11 Thẻ bài",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:24"
+    ]
+  },
+  {
+    "id": "xf41b58a48b4e",
+    "source": "Thời tiết",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:25"
+    ]
+  },
+  {
+    "id": "xcba9984f4e93",
+    "source": "Ký hiệu",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:26"
+    ]
+  },
+  {
+    "id": "x9272256a3a68",
+    "source": "Đánh giá nước",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:27"
+    ]
+  },
+  {
+    "id": "xbcffaab67df4",
+    "source": "ability",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:93"
+    ]
+  },
+  {
+    "id": "xa310aca225b2",
+    "source": "Mỗi ability dùng",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:96"
+    ]
+  },
+  {
+    "id": "x723c2079d49c",
+    "source": ". Chuột trái = đi thường ·",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:96"
+    ]
+  },
+  {
+    "id": "x38d04b0803b3",
+    "source": "chuột phải (giữ lâu)",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:96"
+    ]
+  },
+  {
+    "id": "xb980cdbf0d2d",
+    "source": "vào ô đích = đi bằng ability.",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:96"
+    ]
+  },
+  {
+    "id": "x6ac9a32c0ca8",
+    "source": "cards",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:112"
+    ]
+  },
+  {
+    "id": "x8babdbdd778a",
+    "source": "Bộ 20 lá · tối đa 1 lá/lượt · ăn quân tích điểm (",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:115"
+    ]
+  },
+  {
+    "id": "x1d85388b0397",
+    "source": "3đ = 1 lá",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:115"
+    ]
+  },
+  {
+    "id": "xe5e72beb4e3c",
+    "source": "weather",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:145"
+    ]
+  },
+  {
+    "id": "x94dc02f92374",
+    "source": "Báo trước",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:148"
+    ]
+  },
+  {
+    "id": "xaef21c8f7d07",
+    "source": "8–10 nước",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:148"
+    ]
+  },
+  {
+    "id": "xd488dd08c27a",
+    "source": "bằng dấu",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:148"
+    ]
+  },
+  {
+    "id": "xc97e4dc41cca",
+    "source": ". Vua cháy đủ 5 🔥 hoặc rơi hố là",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:148"
+    ]
+  },
+  {
+    "id": "x96fd03329d62",
+    "source": "thua ngay",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:148"
+    ]
+  },
+  {
+    "id": "xe0cc62f7c3cc",
+    "source": "(Shield đỡ được 1 lần).",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:148"
+    ]
+  },
+  {
+    "id": "x0c72058cb79c",
+    "source": "markers",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:172"
+    ]
+  },
+  {
+    "id": "x6140cfa10586",
+    "source": "Huy hiệu ability trên quân phe mình:",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:175"
+    ]
+  },
+  {
+    "id": "xebfc2b9d13d6",
+    "source": "mờ",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:175"
+    ]
+  },
+  {
+    "id": "xe8003b2bd586",
+    "source": "= chưa lộ,",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:175"
+    ]
+  },
+  {
+    "id": "x14d584ebebf4",
+    "source": "sáng",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:175"
+    ]
+  },
+  {
+    "id": "xf0743eca070f",
+    "source": "= đã lộ,",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:175"
+    ]
+  },
+  {
+    "id": "xb8161b2690fe",
+    "source": "gạch chéo đỏ",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:175"
+    ]
+  },
+  {
+    "id": "xdf85e9daff13",
+    "source": "= đã dùng.",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:175"
+    ]
+  },
+  {
+    "id": "x8aca04ab6ee7",
+    "source": "moves",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:202"
+    ]
+  },
+  {
+    "id": "x2e2cb50f8fc3",
+    "source": "Phân loại nước đi dựa trên phần xác suất thắng bị mất theo đánh giá của Stockfish (0–100%).",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:205"
+    ]
+  },
+  {
+    "id": "x25bfb81e07be",
+    "source": "Xem lại tour Weird",
+    "locations": [
+      "web/src/guide/QuickHelpModal.tsx:245"
+    ]
+  },
+  {
+    "id": "xc081489ecd05",
+    "source": "Tổng quan Sự kiện & Thông báo",
+    "locations": [
+      "web/src/events/EventsModal.tsx:118"
+    ]
+  },
+  {
+    "id": "xdd0535cabdd7",
+    "source": "Chuyên mục",
+    "locations": [
+      "web/src/events/EventsModal.tsx:121"
+    ]
+  },
+  {
+    "id": "x32835f1ad479",
+    "source": "✦ Sự kiện",
+    "locations": [
+      "web/src/events/EventsModal.tsx:129"
+    ]
+  },
+  {
+    "id": "xcb7bd47baab7",
+    "source": "✉ Thông báo & Cập nhật",
+    "locations": [
+      "web/src/events/EventsModal.tsx:143"
+    ]
+  },
+  {
+    "id": "x5d54c2a1a341",
+    "source": "Đóng",
+    "locations": [
+      "web/src/events/EventsModal.tsx:154"
+    ]
+  },
+  {
+    "id": "x862417b9e7c3",
+    "source": "events",
+    "locations": [
+      "web/src/events/EventsModal.tsx:162",
+      "web/src/events/EventsModal.tsx:163",
+      "web/src/events/EventsModal.tsx:233",
+      "web/src/events/EventsPage.tsx:308"
+    ]
+  },
+  {
+    "id": "x6f889a6a0ea9",
+    "source": "Danh sách sự kiện",
+    "locations": [
+      "web/src/events/EventsModal.tsx:162"
+    ]
+  },
+  {
+    "id": "x56d393f092dc",
+    "source": "Danh sách thông báo",
+    "locations": [
+      "web/src/events/EventsModal.tsx:162"
+    ]
+  },
+  {
+    "id": "x2eb3a611cac2",
+    "source": "Chưa đọc",
+    "locations": [
+      "web/src/events/EventsModal.tsx:189",
+      "web/src/events/EventsModal.tsx:222",
+      "web/src/events/LobbyEventsPanel.tsx:105",
+      "web/src/events/LobbyEventsPanel.tsx:134"
+    ]
+  },
+  {
+    "id": "xa0e4807db970",
+    "source": "Tiến độ thử thách của bạn",
+    "locations": [
+      "web/src/events/EventsModal.tsx:260",
+      "web/src/events/EventsPage.tsx:130"
+    ]
+  },
+  {
+    "id": "xdb61e6face8f",
+    "source": "Điểm nổi bật & Phần thưởng",
+    "locations": [
+      "web/src/events/EventsModal.tsx:283",
+      "web/src/events/EventsPage.tsx:164"
+    ]
+  },
+  {
+    "id": "xa801ef695e82",
+    "source": "Xem trang sự kiện",
+    "locations": [
+      "web/src/events/EventsModal.tsx:304"
+    ]
+  },
+  {
+    "id": "x7367ab9a4545",
+    "source": "notices",
+    "locations": [
+      "web/src/events/EventsModal.tsx:328",
+      "web/src/events/EventsPage.tsx:284"
+    ]
+  },
+  {
+    "id": "xeba366d51f52",
+    "source": "Ngày đăng:",
+    "locations": [
+      "web/src/events/EventsModal.tsx:346"
+    ]
+  },
+  {
+    "id": "xc22f8a5dc8af",
+    "source": "Tóm tắt nhanh",
+    "locations": [
+      "web/src/events/EventsModal.tsx:353"
+    ]
+  },
+  {
+    "id": "x5245d0412ccd",
+    "source": "Chi tiết thay đổi",
+    "locations": [
+      "web/src/events/EventsModal.tsx:362"
+    ]
+  },
+  {
+    "id": "x4b9436745c03",
+    "source": "Đánh dấu tất cả đã đọc",
+    "locations": [
+      "web/src/events/EventsModal.tsx:381"
+    ]
+  },
+  {
+    "id": "x21115cfa5c67",
+    "source": "Xem trang Tin tức",
+    "locations": [
+      "web/src/events/EventsModal.tsx:389"
+    ]
+  },
+  {
+    "id": "x905774be25c3",
+    "source": "← Tất cả Sự kiện",
+    "locations": [
+      "web/src/events/EventsPage.tsx:48"
+    ]
+  },
+  {
+    "id": "xdec8a34c3513",
+    "source": "Mở Popup tổng quan",
+    "locations": [
+      "web/src/events/EventsPage.tsx:84"
+    ]
+  },
+  {
+    "id": "x9cc9052e9bbc",
+    "source": "Thể lệ & Hướng dẫn tham gia",
+    "locations": [
+      "web/src/events/EventsPage.tsx:153"
+    ]
+  },
+  {
+    "id": "xb5b4560bd28a",
+    "source": "Sự kiện khác",
+    "locations": [
+      "web/src/events/EventsPage.tsx:189"
+    ]
+  },
+  {
+    "id": "x14307c8570b6",
+    "source": "Trung tâm Sự kiện & Cập nhật",
+    "locations": [
+      "web/src/events/EventsPage.tsx:235"
+    ]
+  },
+  {
+    "id": "x1023633d7f81",
+    "source": "Theo dõi các sự kiện đang mở, phần thưởng skin và nhật ký cập nhật WeirdChess.",
+    "locations": [
+      "web/src/events/EventsPage.tsx:236"
+    ]
+  },
+  {
+    "id": "xfe26c52e40c9",
+    "source": "✦ Mở Popup tổng quan",
+    "locations": [
+      "web/src/events/EventsPage.tsx:250"
+    ]
+  },
+  {
+    "id": "x2901b0788023",
+    "source": "Đánh dấu đã đọc",
+    "locations": [
+      "web/src/events/EventsPage.tsx:257"
+    ]
+  },
+  {
+    "id": "xa20c21a2c940",
+    "source": "Chế độ xem",
+    "locations": [
+      "web/src/events/EventsPage.tsx:263"
+    ]
+  },
+  {
+    "id": "x44ba936861a9",
+    "source": "✦ Sự kiện (",
+    "locations": [
+      "web/src/events/EventsPage.tsx:271"
+    ]
+  },
+  {
+    "id": "x5293fb494eb9",
+    "source": "✉ Thông báo & Bản cập nhật (",
+    "locations": [
+      "web/src/events/EventsPage.tsx:280"
+    ]
+  },
+  {
+    "id": "x3694490fee99",
+    "source": "Lọc thông báo",
+    "locations": [
+      "web/src/events/EventsPage.tsx:285"
+    ]
+  },
+  {
+    "id": "x1d4385f959a6",
+    "source": "Xem nhanh",
+    "locations": [
+      "web/src/events/EventsPage.tsx:351"
+    ]
+  },
+  {
+    "id": "x0f9981b67c39",
+    "source": "Vào trang sự kiện →",
+    "locations": [
+      "web/src/events/EventsPage.tsx:361"
+    ]
+  },
+  {
+    "id": "xe79dd797e8ce",
+    "source": "Mở trong Popup",
+    "locations": [
+      "web/src/events/EventsPage.tsx:427"
+    ]
+  },
+  {
+    "id": "x865a6a314e1c",
+    "source": "Sự kiện & Thông báo",
+    "locations": [
+      "web/src/events/LobbyEventsPanel.tsx:27"
+    ]
+  },
+  {
+    "id": "xbdcc1fe57085",
+    "source": "Sự kiện",
+    "locations": [
+      "web/src/events/LobbyEventsPanel.tsx:31"
+    ]
+  },
+  {
+    "id": "x81c494a63bd7",
+    "source": "Tổng quan Sự kiện",
+    "locations": [
+      "web/src/events/LobbyEventsPanel.tsx:71"
+    ]
+  },
+  {
+    "id": "x2bd76f41c0f2",
+    "source": "Thanh sự kiện nhanh",
+    "locations": [
+      "web/src/events/LobbyEventsPanel.tsx:81"
+    ]
+  },
+  {
+    "id": "x3ea8f5614649",
+    "source": "Trang Sự kiện & Tin tức →",
+    "locations": [
+      "web/src/events/LobbyEventsPanel.tsx:145"
+    ]
+  },
+  {
+    "id": "xc2d4b446a44c",
+    "source": "icon",
+    "locations": [
+      "web/src/ui/pages.tsx:138"
+    ]
+  },
+  {
+    "id": "x99a7026172d4",
+    "source": "light",
+    "locations": [
+      "web/src/ui/pages.tsx:187",
+      "web/src/ui/pages.tsx:216"
+    ]
+  },
+  {
+    "id": "x42bdc3c76134",
+    "source": "Pháp lý & Quy tắc",
+    "locations": [
+      "web/src/ui/pages.tsx:249"
+    ]
+  },
+  {
+    "id": "x455acaef94cc",
+    "source": "Pháp lý",
+    "locations": [
+      "web/src/ui/pages.tsx:261"
+    ]
+  },
+  {
+    "id": "x55034b836d59",
+    "source": "Điều khoản",
+    "locations": [
+      "web/src/ui/pages.tsx:262"
+    ]
+  },
+  {
+    "id": "x58d096a44166",
+    "source": "Quy tắc công bằng",
+    "locations": [
+      "web/src/ui/pages.tsx:264",
+      "web/src/ui/pages.tsx:512"
+    ]
+  },
+  {
+    "id": "xcb2457ac61fb",
+    "source": "Bảo mật",
+    "locations": [
+      "web/src/ui/pages.tsx:266"
+    ]
+  },
+  {
+    "id": "x950410c1c048",
+    "source": "Điều khoản và Quy tắc",
+    "locations": [
+      "web/src/ui/pages.tsx:321"
+    ]
+  },
+  {
+    "id": "x18315686217e",
+    "source": "Shield!",
+    "locations": [
+      "web/src/ui/pages.tsx:407"
+    ]
+  },
+  {
+    "id": "x7b98ce6b5ad8",
+    "source": "Khi tạo tài khoản, bạn đồng ý với",
+    "locations": [
+      "web/src/ui/pages.tsx:510"
+    ]
+  },
+  {
+    "id": "x1d48104f6621",
+    "source": "Điều khoản sử dụng",
+    "locations": [
+      "web/src/ui/pages.tsx:511"
+    ]
+  },
+  {
+    "id": "x7617549a6498",
+    "source": "Weird",
+    "locations": [
+      "web/src/ui/pages.tsx:592",
+      "web/src/ui/pages.tsx:613",
+      "web/src/ui/pages.tsx:622"
+    ]
+  },
+  {
+    "id": "x6bc0392a4c45",
+    "source": "Sự kiện & Tin tức",
+    "locations": [
+      "web/src/ui/pages.tsx:666"
+    ]
+  },
+  {
+    "id": "xeb045d78d273",
+    "source": "undefined",
+    "locations": [
+      "web/src/ui/pages.tsx:691"
+    ]
+  },
+  {
+    "id": "xb5d26e391ffe",
+    "source": "Điều khoản, Quy tắc & Pháp lý",
+    "locations": [
+      "web/src/ui/pages.tsx:796"
+    ]
+  },
+  {
+    "id": "x87b6f9e4d636",
+    "source": "Phiên bản điều khoản",
+    "locations": [
+      "web/src/ui/pages.tsx:805"
+    ]
+  },
+  {
+    "id": "x8329f198fedc",
+    "source": "· Cập nhật",
+    "locations": [
+      "web/src/ui/pages.tsx:805"
+    ]
+  },
+  {
+    "id": "x7999b9f18740",
+    "source": "Hướng dẫn & Tour tương tác",
+    "locations": [
+      "web/src/ui/pages.tsx:841"
+    ]
+  },
+  {
+    "id": "x6b6dc2820aa5",
+    "source": "Mở lại phần giới thiệu tính năng ở Sảnh hoặc đặt lại tour hướng dẫn từng bước cho chế độ Weird.",
+    "locations": [
+      "web/src/ui/pages.tsx:842"
+    ]
+  },
+  {
+    "id": "xc64296edf041",
+    "source": "Xem lại giới thiệu tài khoản",
+    "locations": [
+      "web/src/ui/pages.tsx:846"
+    ]
+  },
+  {
+    "id": "x0d1ea7687ce2",
+    "source": "Đặt lại tour chế độ Weird",
+    "locations": [
+      "web/src/ui/pages.tsx:858"
+    ]
+  },
+  {
+    "id": "xe795a2c72228",
+    "source": "Đã đặt lại — tour tương tác sẽ tự bật ở lần tới bạn vào chế độ Weird.",
+    "locations": [
+      "web/src/ui/pages.tsx:865"
+    ]
+  },
+  {
+    "id": "xcfae417a8bcd",
+    "source": "abilities",
+    "locations": [
+      "web/src/ui/SetupPage.tsx:210"
+    ]
+  },
+  {
+    "id": "xa1a5e3335d81",
+    "source": "Luật Weird & Ẩn thông tin",
+    "locations": [
+      "web/src/guide/content.ts:12"
+    ]
+  },
+  {
+    "id": "x247610f4dedd",
+    "source": "live",
+    "locations": [
+      "web/src/guide/content.ts:12",
+      "web/src/guide/content.ts:13",
+      "web/src/guide/content.ts:14",
+      "web/src/guide/content.ts:15",
+      "web/src/guide/content.ts:16",
+      "web/src/guide/content.ts:17"
+    ]
+  },
+  {
+    "id": "xbceda66d94f1",
+    "source": "11 Kỹ năng (Ability)",
+    "locations": [
+      "web/src/guide/content.ts:13"
+    ]
+  },
+  {
+    "id": "x0914ae63f620",
+    "source": "11 Thẻ bài & Năng lượng",
+    "locations": [
+      "web/src/guide/content.ts:14"
+    ]
+  },
+  {
+    "id": "x69de5e25d20a",
+    "source": "3 Thời tiết & 6 Kỹ năng",
+    "locations": [
+      "web/src/guide/content.ts:15"
+    ]
+  },
+  {
+    "id": "x938709cf2e37",
+    "source": "Ký hiệu UI & Đánh giá nước đi",
+    "locations": [
+      "web/src/guide/content.ts:16"
+    ]
+  },
+  {
+    "id": "xbb818bef7d92",
+    "source": "Các chế độ & Tính năng web",
+    "locations": [
+      "web/src/guide/content.ts:17"
+    ]
+  },
+  {
+    "id": "x35410c5443a0",
+    "source": "Sắp ra mắt",
+    "locations": [
+      "web/src/guide/content.ts:18"
+    ]
+  },
+  {
+    "id": "x4a754148b88a",
+    "source": "soon",
+    "locations": [
+      "web/src/guide/content.ts:18"
+    ]
+  },
+  {
+    "id": "xa4c1a3c61f16",
+    "source": "Luật cờ vua + Ẩn thông tin",
+    "locations": [
+      "web/src/guide/content.ts:23"
+    ]
+  },
+  {
+    "id": "x0ba22a6384aa",
+    "source": "Mỗi bên chọn 8 ability khác nhau từ 11 loại và lắp bí mật lên quân cờ. Đối thủ chỉ biết tên 8 ability bạn mang, không biết quân nào mang — ability chỉ lộ khi kích hoạt hoặc bị lá Lộ Diện.",
+    "locations": [
+      "web/src/guide/content.ts:24"
+    ]
+  },
+  {
+    "id": "x1acd28531d47",
+    "source": "Mỗi ability dùng tối đa 1 lần/trận",
+    "locations": [
+      "web/src/guide/content.ts:27"
+    ]
+  },
+  {
+    "id": "xf5fd6f7b2136",
+    "source": "Sau khi kích hoạt (hoặc bị Break bỏ qua), huy hiệu ability chuyển sang trạng thái mờ có gạch chéo đỏ. Tốt phong cấp vẫn giữ ability chưa dùng.",
+    "locations": [
+      "web/src/guide/content.ts:28"
+    ]
+  },
+  {
+    "id": "xf5b15cc643f7",
+    "source": "Thao tác đi bằng Ability",
+    "locations": [
+      "web/src/guide/content.ts:31"
+    ]
+  },
+  {
+    "id": "xb75d0acbb4ad",
+    "source": "Chuột trái vào ô đích = đi nước thường (không tốn ability). Khi một ô đến được bằng cả nước thường lẫn ability, bấm chuột phải (hoặc giữ lâu trên điện thoại) vào ô đích để chọn kiểu đi bằng ability.",
+    "locations": [
+      "web/src/guide/content.ts:32"
+    ]
+  },
+  {
+    "id": "x9bb3e81947a0",
+    "source": "Điều kiện thắng & cảnh báo cấm ăn",
+    "locations": [
+      "web/src/guide/content.ts:35"
+    ]
+  },
+  {
+    "id": "xb4d340b91116",
+    "source": "Thắng bằng chiếu hết — hoặc khi Vua đối phương bị thiêu đủ 5 cháy bỏng hay rơi xuống hố Sụp Đổ. Nếu một nước ăn sẽ kích hoạt hiệu ứng làm lộ chiếu Vua của chính bạn, nước ăn đó bị cấm và hiện cảnh báo.",
+    "locations": [
+      "web/src/guide/content.ts:36"
+    ]
+  },
+  {
+    "id": "xba6f24281ef4",
+    "source": "Đúng 8 ability khác nhau mỗi bên (chọn từ 11 ability), mỗi ability chỉ 1 quân mang.",
+    "locations": [
+      "web/src/guide/content.ts:41"
+    ]
+  },
+  {
+    "id": "x1565577884ce",
+    "source": "Ít nhất 4 Tốt có ability. Tối đa 2 ability khác nhau trên một quân thường.",
+    "locations": [
+      "web/src/guide/content.ts:42"
+    ]
+  },
+  {
+    "id": "xa7cfbdd8bbfc",
+    "source": "Vua mang tối đa 1 ability và chỉ được lắp nhóm Buff hoặc Range (Pushing Confident, Fear Sacrifice, Jump, Quick Feet).",
+    "locations": [
+      "web/src/guide/content.ts:43"
+    ]
+  },
+  {
+    "id": "x05fea53c5147",
+    "source": "Có 3 bộ trang bị dựng sẵn (Cân bằng, Tấn công, Phòng thủ) hoặc tự kéo-thả biểu tượng kỹ năng lên từng quân.",
+    "locations": [
+      "web/src/guide/content.ts:44"
+    ]
+  },
+  {
+    "id": "xe74a3eb15ac6",
+    "source": "Buff / Debuff",
+    "locations": [
+      "web/src/guide/content.ts:65"
+    ]
+  },
+  {
+    "id": "xbbb5aaba9e17",
+    "source": "Kiểm soát lượt (Turn control)",
+    "locations": [
+      "web/src/guide/content.ts:66"
+    ]
+  },
+  {
+    "id": "x38dc1476d2ca",
+    "source": "Tấn công / Hy sinh (Attack)",
+    "locations": [
+      "web/src/guide/content.ts:67"
+    ]
+  },
+  {
+    "id": "xf8bf22c92474",
+    "source": "Kiểm soát tầm (Range)",
+    "locations": [
+      "web/src/guide/content.ts:68"
+    ]
+  },
+  {
+    "id": "xaff6d2e49fd7",
+    "source": "Pushing Confident",
+    "locations": [
+      "web/src/guide/content.ts:74",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x66eaa3ba7dcb",
+    "source": "Buff",
+    "locations": [
+      "web/src/guide/content.ts:77",
+      "web/src/guide/content.ts:88",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x8828b2212bc5",
+    "source": "Ăn quân xong: buff +1 tầm cho quân mình quanh đó",
+    "locations": [
+      "web/src/guide/content.ts:79"
+    ]
+  },
+  {
+    "id": "x080d413b7f49",
+    "source": "Khi ăn quân: mọi quân mình trong 8 ô quanh ô vừa đến nhận buff +1 tầm cho 1 lần đi (hết hạn sau 3 lượt).",
+    "locations": [
+      "web/src/guide/content.ts:80"
+    ]
+  },
+  {
+    "id": "x95e9101144f1",
+    "source": "Tốt đi/ăn xa 2 ô; Mã nhảy (1,3); Vua đi 2 ô theo 8 hướng (ô giữa trống & an toàn). Xe, Tượng, Hậu không đổi.",
+    "locations": [
+      "web/src/guide/content.ts:81"
+    ]
+  },
+  {
+    "id": "xf3f3f87c28f0",
+    "source": "Fear Sacrifice",
+    "locations": [
+      "web/src/guide/content.ts:85",
+      "web/src/guide/content.ts:477",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x83723fb67d32",
+    "source": "Bị ăn: giảm tầm quân địch xung quanh 2 nước",
+    "locations": [
+      "web/src/guide/content.ts:90"
+    ]
+  },
+  {
+    "id": "xf6aaee2fc3d9",
+    "source": "Khi bị ăn: mọi quân địch trong 8 ô xung quanh bị giảm tầm trong 2 nước đi kế tiếp của chính chúng.",
+    "locations": [
+      "web/src/guide/content.ts:91"
+    ]
+  },
+  {
+    "id": "xc92c7469767c",
+    "source": "Xe, Tượng, Hậu trượt tối đa 5 ô; Mã chỉ đi 1 ô chéo tiến; Tốt đứng yên. Vua và Zombie miễn nhiễm.",
+    "locations": [
+      "web/src/guide/content.ts:92"
+    ]
+  },
+  {
+    "id": "x1be00005a998",
+    "source": "Turn control",
+    "locations": [
+      "web/src/guide/content.ts:99",
+      "web/src/guide/content.ts:110",
+      "web/src/guide/content.ts:121",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "xd3c382049fcc",
+    "source": "Chặn 1 lần bị ăn hoặc đỡ 1 lần chết thời tiết",
+    "locations": [
+      "web/src/guide/content.ts:101"
+    ]
+  },
+  {
+    "id": "x34891d722cde",
+    "source": "Chặn 1 lần bị ăn (cả hai quân đứng yên, bên tấn công mất lượt) — hoặc đỡ 1 lần chết vì Thời tiết!",
+    "locations": [
+      "web/src/guide/content.ts:102"
+    ]
+  },
+  {
+    "id": "x493606f6ca47",
+    "source": "Không chặn khi đối thủ đang giải chiếu. Khi đỡ chết do thời tiết: tiêu Shield, đứng yên 1 lượt, xóa cháy bỏng hoặc lấp hố ở ô đó.",
+    "locations": [
+      "web/src/guide/content.ts:103"
+    ]
+  },
+  {
+    "id": "x1a20a92f56b9",
+    "source": "Force Castle",
+    "locations": [
+      "web/src/guide/content.ts:107",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "xb24fbb29af7c",
+    "source": "Xe nhập thành xuyên ô bị chiếu + đi thêm 1 nước",
+    "locations": [
+      "web/src/guide/content.ts:112"
+    ]
+  },
+  {
+    "id": "xd79736a958c7",
+    "source": "Lắp cho Xe: cho phép nhập thành ngay cả khi ô Vua đi qua bị khống chế, rồi chính Xe đi thêm 1 nước.",
+    "locations": [
+      "web/src/guide/content.ts:113"
+    ]
+  },
+  {
+    "id": "x347686a15482",
+    "source": "Vua không được đang bị chiếu và không dừng ở ô bị chiếu. Nước thêm của Xe không được ăn quân, không được chiếu (có thể bỏ qua).",
+    "locations": [
+      "web/src/guide/content.ts:114"
+    ]
+  },
+  {
+    "id": "x92eaeb08c7f2",
+    "source": "Struggle Round",
+    "locations": [
+      "web/src/guide/content.ts:118",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x8f0437e2ff6f",
+    "source": "Vua bị chiếu hết → quân này lên làm Vua mới",
+    "locations": [
+      "web/src/guide/content.ts:123"
+    ]
+  },
+  {
+    "id": "xf5339144a00b",
+    "source": "Vua dự phòng: khi Vua mình bị chiếu hết lần đầu, quân này lên làm Vua mới nếu đang không bị tấn công.",
+    "locations": [
+      "web/src/guide/content.ts:124"
+    ]
+  },
+  {
+    "id": "x1843b55da673",
+    "source": "Vua cũ biến mất, quân mang Struggle Round đổi thành Vua mới (mất quyền nhập thành) và ván đấu tiếp tục.",
+    "locations": [
+      "web/src/guide/content.ts:125"
+    ]
+  },
+  {
+    "id": "xf71081fb0af4",
+    "source": "Break",
+    "locations": [
+      "web/src/guide/content.ts:129",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x4cd548f3cc29",
+    "source": "Attack",
+    "locations": [
+      "web/src/guide/content.ts:132",
+      "web/src/guide/content.ts:143",
+      "web/src/guide/content.ts:154",
+      "web/src/guide/content.ts:165",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x4060504236a4",
+    "source": "Ăn xuyên qua mọi hiệu ứng (Shield, Boom, Zombie...)",
+    "locations": [
+      "web/src/guide/content.ts:134"
+    ]
+  },
+  {
+    "id": "x2b91f8316fd0",
+    "source": "Lần ăn đầu tiên có hiệu ứng bị bỏ qua: xuyên qua toàn bộ Shield, Pawn Boom, Zombie, Fear của mục tiêu.",
+    "locations": [
+      "web/src/guide/content.ts:135"
+    ]
+  },
+  {
+    "id": "x688d484f9af9",
+    "source": "Chỉ tiêu hao khi thật sự bỏ qua ít nhất một hiệu ứng của quân bị ăn. Không bao giờ bị cảnh báo cấm ăn.",
+    "locations": [
+      "web/src/guide/content.ts:136"
+    ]
+  },
+  {
+    "id": "xceea08b3ce5a",
+    "source": "Pawn Boom",
+    "locations": [
+      "web/src/guide/content.ts:140",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x1cf9dacebc6c",
+    "source": "Bị ăn: nổ diệt quân địch ở 2 ô chéo phía trước",
+    "locations": [
+      "web/src/guide/content.ts:145"
+    ]
+  },
+  {
+    "id": "xb1c9c7fc06b9",
+    "source": "Khi bị ăn: loại luôn quân địch đang đứng ở 2 ô chéo phía trước (theo hướng tiến của chủ quân).",
+    "locations": [
+      "web/src/guide/content.ts:146"
+    ]
+  },
+  {
+    "id": "x7791ba40e3c4",
+    "source": "Không bao giờ loại được Vua. Quân bị loại do Pawn Boom không kích hoạt ability của chính nó.",
+    "locations": [
+      "web/src/guide/content.ts:147"
+    ]
+  },
+  {
+    "id": "x4c876e938c74",
+    "source": "Zombie",
+    "locations": [
+      "web/src/guide/content.ts:151",
+      "web/src/guide/content.ts:478",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "xdbb82ba6afe0",
+    "source": "Bị ăn: hồi sinh thành Zombie ở ô trống kề bên",
+    "locations": [
+      "web/src/guide/content.ts:156"
+    ]
+  },
+  {
+    "id": "x85887762159b",
+    "source": "Khi bị ăn: tự hiện lại ở 1 ô trống kề bên thành quân Zombie (đứng yên 1 lượt sau khi hồi sinh).",
+    "locations": [
+      "web/src/guide/content.ts:157"
+    ]
+  },
+  {
+    "id": "x838fa8dd7ab0",
+    "source": "Zombie đi hoặc ăn 1 ô thẳng phía trước, sang trái hoặc sang phải; không lùi, không phong cấp, không mang ability.",
+    "locations": [
+      "web/src/guide/content.ts:158"
+    ]
+  },
+  {
+    "id": "xa226da9d944c",
+    "source": "Bash Push",
+    "locations": [
+      "web/src/guide/content.ts:162",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x0c7c0a5fa428",
+    "source": "Bước lên 1 ô và đẩy lùi quân địch phía trước",
+    "locations": [
+      "web/src/guide/content.ts:167"
+    ]
+  },
+  {
+    "id": "x60868108bac5",
+    "source": "Một lần, bước lên 1 trong 3 ô phía trước; nếu có quân địch (trừ Vua) thì đẩy lùi nó 1 ô theo đúng hướng.",
+    "locations": [
+      "web/src/guide/content.ts:168"
+    ]
+  },
+  {
+    "id": "x828d836bb11b",
+    "source": "Không đẩy được nếu ô phía sau bị chặn hoặc ngoài bàn. Đẩy không tính là ăn quân nên không kích hoạt hiệu ứng bị ăn.",
+    "locations": [
+      "web/src/guide/content.ts:169"
+    ]
+  },
+  {
+    "id": "x9ee0ca3e24d6",
+    "source": "Jump",
+    "locations": [
+      "web/src/guide/content.ts:173",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x5de74a81b192",
+    "source": "Range",
+    "locations": [
+      "web/src/guide/content.ts:176",
+      "web/src/guide/content.ts:187",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "xf6f4038047e0",
+    "source": "Xe/Tượng/Hậu nhảy qua 1 quân chắn đường",
+    "locations": [
+      "web/src/guide/content.ts:178"
+    ]
+  },
+  {
+    "id": "x5a884a03d001",
+    "source": "Cho Xe, Tượng, Hậu 1 lần trượt nhảy qua đúng 1 quân chắn đường (bất kỳ màu, không nhảy qua Vua).",
+    "locations": [
+      "web/src/guide/content.ts:179"
+    ]
+  },
+  {
+    "id": "xfbe85927beec",
+    "source": "Sau khi qua quân chắn, có thể dừng ở các ô trống phía sau hoặc ăn quân địch đầu tiên gặp trên tia đó.",
+    "locations": [
+      "web/src/guide/content.ts:180"
+    ]
+  },
+  {
+    "id": "x7f761d209981",
+    "source": "Quick Feet",
+    "locations": [
+      "web/src/guide/content.ts:184",
+      "ability metadata:1"
+    ]
+  },
+  {
+    "id": "x18c0fd61f3e7",
+    "source": "Đi hoặc ăn sang 1 ô bất kỳ trong 8 ô xung quanh",
+    "locations": [
+      "web/src/guide/content.ts:189"
+    ]
+  },
+  {
+    "id": "x854c508a7eed",
+    "source": "Một lần duy nhất, đi hoặc ăn sang bất kỳ ô nào trong 8 ô xung quanh vị trí hiện tại.",
+    "locations": [
+      "web/src/guide/content.ts:190"
+    ]
+  },
+  {
+    "id": "xe1971ed96fe7",
+    "source": "Hữu ích để Tượng đổi màu ô, Xe tránh bẫy hoặc Vua/quân chủ lực né ô thời tiết nguy hiểm.",
+    "locations": [
+      "web/src/guide/content.ts:191"
+    ]
+  },
+  {
+    "id": "x315e18ff6e24",
+    "source": "Bộ bài 20 lá chọn trước trận (tối đa 3 bản mỗi loại). Vào trận rút sẵn 3 lá, cầm tối đa 5 lá trên tay.",
+    "locations": [
+      "web/src/guide/content.ts:198"
+    ]
+  },
+  {
+    "id": "x17e37781fb51",
+    "source": "Khi rút thêm mà tay đã đủ 5 lá, lá mới vào Hàng chờ đổi bài: chọn bỏ 1 lá trên tay để lấy hoặc bỏ lá mới.",
+    "locations": [
+      "web/src/guide/content.ts:199"
+    ]
+  },
+  {
+    "id": "xf93923737b53",
+    "source": "Mỗi lượt chỉ được đánh tối đa 1 lá, cả trận đánh tối đa 10 lá. Từ nước thứ 100 (và mỗi 20 nước sau đó), mỗi bên được thưởng thêm 1 lá.",
+    "locations": [
+      "web/src/guide/content.ts:200"
+    ]
+  },
+  {
+    "id": "x2af2543e2ca1",
+    "source": "Lá \"Không tính nước\": đánh trước khi đi cờ và vẫn đi cờ bình thường trong lượt. Lá \"Tính nước\": thay cho nước đi cờ (không được tạo chiếu Vua đối thủ; khi đang bị chiếu phải giải chiếu).",
+    "locations": [
+      "web/src/guide/content.ts:201"
+    ]
+  },
+  {
+    "id": "x0872ee766a62",
+    "source": "Trên bàn chỉ được có tối đa 1 hiệu ứng ẩn lớn (Sương Mù hoặc pha đi giả Trợ Quân) cùng lúc.",
+    "locations": [
+      "web/src/guide/content.ts:202"
+    ]
+  },
+  {
+    "id": "x6741dee11cd1",
+    "source": "Tốt",
+    "locations": [
+      "web/src/guide/content.ts:206",
+      "web/src/guide/content.ts:539"
+    ]
+  },
+  {
+    "id": "xc4e8f73865eb",
+    "source": "Mã",
+    "locations": [
+      "web/src/guide/content.ts:207"
+    ]
+  },
+  {
+    "id": "x3d38a06099b7",
+    "source": "Tượng",
+    "locations": [
+      "web/src/guide/content.ts:208"
+    ]
+  },
+  {
+    "id": "x530bd4a277bc",
+    "source": "Xe",
+    "locations": [
+      "web/src/guide/content.ts:209"
+    ]
+  },
+  {
+    "id": "x0f1a733a1461",
+    "source": "Hậu",
+    "locations": [
+      "web/src/guide/content.ts:210"
+    ]
+  },
+  {
+    "id": "xb5d0310850a2",
+    "source": "Vua / Zombie",
+    "locations": [
+      "web/src/guide/content.ts:211"
+    ]
+  },
+  {
+    "id": "xae13116ecd7b",
+    "source": "Hạ Nhiệt",
+    "locations": [
+      "web/src/guide/content.ts:229"
+    ]
+  },
+  {
+    "id": "x5e2eadc755f8",
+    "source": "Giảm 2 cháy bỏng hoặc gây Băng Lạnh 3 lượt",
+    "locations": [
+      "web/src/guide/content.ts:233"
+    ]
+  },
+  {
+    "id": "x026b88bd674c",
+    "source": "Chọn 1 quân bất kỳ trên hai phe (trừ quân đóng băng): đang cháy thì giảm 2 tầng cháy bỏng; không cháy sẽ bị Băng Lạnh 3 lượt (tầm đi tối đa 2 ô).",
+    "locations": [
+      "web/src/guide/content.ts:234"
+    ]
+  },
+  {
+    "id": "x6b059565d28e",
+    "source": "Rút Ngắn",
+    "locations": [
+      "web/src/guide/content.ts:238"
+    ]
+  },
+  {
+    "id": "xf3c75dcbae00",
+    "source": "Bớt 4 nước cho 1 ô thời tiết",
+    "locations": [
+      "web/src/guide/content.ts:242"
+    ]
+  },
+  {
+    "id": "x0ca19e322f33",
+    "source": "Chọn 1 ô thời tiết: toàn bộ kỹ năng thời tiết đang phủ ô đó giảm 4 nước tồn tại.",
+    "locations": [
+      "web/src/guide/content.ts:243"
+    ]
+  },
+  {
+    "id": "x31f33706e410",
+    "source": "Thanh Tẩy",
+    "locations": [
+      "web/src/guide/content.ts:247"
+    ]
+  },
+  {
+    "id": "x633527ccfee2",
+    "source": "Xóa sạch choáng, yếu, Fear, cháy, băng lạnh của 1 quân",
+    "locations": [
+      "web/src/guide/content.ts:251"
+    ]
+  },
+  {
+    "id": "xabd746b11a3a",
+    "source": "Chọn 1 quân mình: xóa toàn bộ choáng, suy yếu, Fear, cháy bỏng và Băng Lạnh.",
+    "locations": [
+      "web/src/guide/content.ts:252"
+    ]
+  },
+  {
+    "id": "xfc9d71d48369",
+    "source": "Lộ Diện",
+    "locations": [
+      "web/src/guide/content.ts:256"
+    ]
+  },
+  {
+    "id": "xc9bfb91fbef1",
+    "source": "Soi ability ẩn của 2 quân địch",
+    "locations": [
+      "web/src/guide/content.ts:260"
+    ]
+  },
+  {
+    "id": "x1e4018ec941b",
+    "source": "Chọn 2 quân địch: làm lộ mọi ability chưa lộ (và lộ số lượt chờ của quân Trợ Quân).",
+    "locations": [
+      "web/src/guide/content.ts:261"
+    ]
+  },
+  {
+    "id": "x9bfda172b7e2",
+    "source": "Tiếp Tế",
+    "locations": [
+      "web/src/guide/content.ts:265"
+    ]
+  },
+  {
+    "id": "xb1a367755c9e",
+    "source": "Rút ngay thêm 1 lá bài",
+    "locations": [
+      "web/src/guide/content.ts:269"
+    ]
+  },
+  {
+    "id": "x8d558641edc4",
+    "source": "Rút ngay 1 lá từ bộ bài của bạn.",
+    "locations": [
+      "web/src/guide/content.ts:270"
+    ]
+  },
+  {
+    "id": "x1a36d20aed21",
+    "source": "Suy Giảm",
+    "locations": [
+      "web/src/guide/content.ts:274"
+    ]
+  },
+  {
+    "id": "x8ad1364fd190",
+    "source": "Giảm buff địch, tăng debuff địch",
+    "locations": [
+      "web/src/guide/content.ts:278"
+    ]
+  },
+  {
+    "id": "xebf41e28078e",
+    "source": "Tác động mọi quân địch: hiệu ứng có lợi −1, hiệu ứng bất lợi +1.",
+    "locations": [
+      "web/src/guide/content.ts:279"
+    ]
+  },
+  {
+    "id": "x988129b99eac",
+    "source": "Phá Ô",
+    "locations": [
+      "web/src/guide/content.ts:283"
+    ]
+  },
+  {
+    "id": "x17804e3394c9",
+    "source": "Xóa hẳn 1 ô thời tiết trên bàn",
+    "locations": [
+      "web/src/guide/content.ts:287"
+    ]
+  },
+  {
+    "id": "xd28b8e5c7e5f",
+    "source": "Xóa 1 ô thời tiết ra khỏi kỹ năng thời tiết đang phủ lên nó.",
+    "locations": [
+      "web/src/guide/content.ts:288"
+    ]
+  },
+  {
+    "id": "x678b5c75e91d",
+    "source": "Dời Ô",
+    "locations": [
+      "web/src/guide/content.ts:292"
+    ]
+  },
+  {
+    "id": "x96e9fd5f20a5",
+    "source": "Đẩy 1 ô thời tiết đi xa tối đa 2 ô",
+    "locations": [
+      "web/src/guide/content.ts:296"
+    ]
+  },
+  {
+    "id": "x2554fbef8fcc",
+    "source": "Dời 1 ô thời tiết sang một ô mới cách tối đa 2 ô.",
+    "locations": [
+      "web/src/guide/content.ts:297"
+    ]
+  },
+  {
+    "id": "x9df199144f3d",
+    "source": "Choáng",
+    "locations": [
+      "web/src/guide/content.ts:301",
+      "web/src/guide/content.ts:473"
+    ]
+  },
+  {
+    "id": "x2738faeade2c",
+    "source": "Khóa 1 quân địch (trừ Vua) trong 2 lượt",
+    "locations": [
+      "web/src/guide/content.ts:306"
+    ]
+  },
+  {
+    "id": "xbbd9f0c48d3c",
+    "source": "Làm choáng 1 quân địch (không phải Vua) trong 2 lượt.",
+    "locations": [
+      "web/src/guide/content.ts:307"
+    ]
+  },
+  {
+    "id": "x0e146ec6bf28",
+    "source": "Trợ Quân",
+    "locations": [
+      "web/src/guide/content.ts:311"
+    ]
+  },
+  {
+    "id": "xfed3b4354272",
+    "source": "Thả 1 quân mới (ẩn Tốt chờ) và đi nước giả toàn bàn",
+    "locations": [
+      "web/src/guide/content.ts:315"
+    ]
+  },
+  {
+    "id": "xa4135b5ee252",
+    "source": "Đặt 1 quân mới vào ô trống trong 3 hàng phía mình (đối thủ thấy như Tốt đang chờ) và đi nước giả toàn bàn suốt thời gian chờ. Nếu Vua bị chiếu ở đầu lượt, pha đi giả tạm ngắt để giải chiếu; quân Trợ Quân chết sẽ kết thúc ngay pha đi giả.",
+    "locations": [
+      "web/src/guide/content.ts:316"
+    ]
+  },
+  {
+    "id": "x3c77ffea57f9",
+    "source": "Lượt Ma",
+    "locations": [
+      "web/src/guide/content.ts:321"
+    ]
+  },
+  {
+    "id": "x62bccc76a424",
+    "source": "Đi nước giả suốt 3 lượt đánh lừa đối thủ",
+    "locations": [
+      "web/src/guide/content.ts:325"
+    ]
+  },
+  {
+    "id": "x6d288d1986eb",
+    "source": "Trong 3 lượt liên tiếp bạn đi các nước giả (quân thật đứng yên). Đối thủ nhìn thấy quân ở vị trí giả cho tới khi hết 3 lượt hoặc bị đụng trúng.",
+    "locations": [
+      "web/src/guide/content.ts:326"
+    ]
+  },
+  {
+    "id": "xff9780a54e2c",
+    "source": "Sương Mù",
+    "locations": [
+      "web/src/guide/content.ts:331"
+    ]
+  },
+  {
+    "id": "x36a4af8a9f03",
+    "source": "Che 4 hàng phía mình suốt 3 lượt",
+    "locations": [
+      "web/src/guide/content.ts:335"
+    ]
+  },
+  {
+    "id": "x13aac03d25c9",
+    "source": "Phủ sương 4 hàng phía mình suốt 3 lượt (6 nước): đối thủ không thấy quân của bạn nằm trong vùng sương dày.",
+    "locations": [
+      "web/src/guide/content.ts:336"
+    ]
+  },
+  {
+    "id": "xfb8d87a6a128",
+    "source": "Mỗi ván Weird chọn ngẫu nhiên 1 trong 3 kiểu Thời tiết: Kỷ Băng Hà, Dung Nham hoặc Thảm Hoạ.",
+    "locations": [
+      "web/src/guide/content.ts:344"
+    ]
+  },
+  {
+    "id": "x992a73521cd2",
+    "source": "Các đợt thời tiết cách nhau 14–21 nước (từ nước 60 trở đi dày hơn, chỉ còn 10–16 nước).",
+    "locations": [
+      "web/src/guide/content.ts:345"
+    ]
+  },
+  {
+    "id": "x3a3f0cc78b6a",
+    "source": "Từ 8–10 nước trước khi đợt bắt đầu, game công khai kỹ năng đầu tiên và gắn dấu cảnh báo (!) lên chính xác các ô sắp bị đánh trúng.",
+    "locations": [
+      "web/src/guide/content.ts:346"
+    ]
+  },
+  {
+    "id": "x6a869bc7274a",
+    "source": "Khi đợt mở màn, kỹ năng đầu phát động trước, kỹ năng thứ hai của cùng loại thời tiết phát động sau đó 1–4 nước. Ô đang có Vua lúc phát động được tự động bốc lại sang ô khác.",
+    "locations": [
+      "web/src/guide/content.ts:347"
+    ]
+  },
+  {
+    "id": "x57ebb06cc401",
+    "source": "Bấm vào bất kỳ ô nào trên bàn cờ để xem bảng \"Ô [tọa độ]\" giải thích rõ kỹ năng đang hoạt động hoặc sắp rơi xuống ô đó.",
+    "locations": [
+      "web/src/guide/content.ts:348"
+    ]
+  },
+  {
+    "id": "x3827f4c7f561",
+    "source": "Kỷ Băng Hà",
+    "locations": [
+      "web/src/guide/content.ts:372"
+    ]
+  },
+  {
+    "id": "x0cac4cf7931f",
+    "source": "Khóa đường di chuyển bằng tường băng và thu hẹp tầm hoạt động của các quân trượt.",
+    "locations": [
+      "web/src/guide/content.ts:374"
+    ]
+  },
+  {
+    "id": "xfe20953014f2",
+    "source": "Tường Băng",
+    "locations": [
+      "web/src/guide/content.ts:378"
+    ]
+  },
+  {
+    "id": "x2ebe32e1dc14",
+    "source": "8 nước",
+    "locations": [
+      "web/src/guide/content.ts:380",
+      "web/src/guide/content.ts:406"
+    ]
+  },
+  {
+    "id": "x3bc1ddf2fa29",
+    "source": "Chặn đường đi & đóng băng quân đứng trên ô",
+    "locations": [
+      "web/src/guide/content.ts:382"
+    ]
+  },
+  {
+    "id": "x243189b7386e",
+    "source": "Biến ô thành tường băng: không thể đi vào hay đi qua. Quân đang đứng trên đó bị Đóng băng (❄), đứng yên nhưng miễn nhiễm hiệu ứng khác.",
+    "locations": [
+      "web/src/guide/content.ts:383"
+    ]
+  },
+  {
+    "id": "x10292906b3b3",
+    "source": "Băng Lạnh",
+    "locations": [
+      "web/src/guide/content.ts:387"
+    ]
+  },
+  {
+    "id": "xe61c71f700bf",
+    "source": "10 nước",
+    "locations": [
+      "web/src/guide/content.ts:389"
+    ]
+  },
+  {
+    "id": "xaed875eb8b55",
+    "source": "Quân đứng trên ô chỉ đi & chiếu tối đa 2 ô",
+    "locations": [
+      "web/src/guide/content.ts:391"
+    ]
+  },
+  {
+    "id": "x7cfc470d9698",
+    "source": "Quân đứng trên ô Băng Lạnh chỉ có thể đi và chiếu tối đa 2 ô (khoảng cách Vua).",
+    "locations": [
+      "web/src/guide/content.ts:392"
+    ]
+  },
+  {
+    "id": "x6f58b1811148",
+    "source": "Dung Nham",
+    "locations": [
+      "web/src/guide/content.ts:398"
+    ]
+  },
+  {
+    "id": "xb7e787e9dd5c",
+    "source": "Tích cộng dồn Cháy bỏng (🔥) — chạm mốc 5 tầng là bị thiêu chết (Vua chết là thua ngay!).",
+    "locations": [
+      "web/src/guide/content.ts:400"
+    ]
+  },
+  {
+    "id": "x37d6ce353453",
+    "source": "Thảm Lửa",
+    "locations": [
+      "web/src/guide/content.ts:404"
+    ]
+  },
+  {
+    "id": "xf6124a9645b3",
+    "source": "Đứng trên thảm +1 🔥/lượt, đủ 5 là chết cháy",
+    "locations": [
+      "web/src/guide/content.ts:408"
+    ]
+  },
+  {
+    "id": "x6b05d7013ce1",
+    "source": "Quân đứng trên Thảm Lửa nhận +1 cháy bỏng mỗi lượt (rời thảm tự giảm 1/lượt). Đủ 5 tầng cháy bỏng là bị thiêu.",
+    "locations": [
+      "web/src/guide/content.ts:409"
+    ]
+  },
+  {
+    "id": "xc31a53165bcf",
+    "source": "Đá Lửa",
+    "locations": [
+      "web/src/guide/content.ts:413"
+    ]
+  },
+  {
+    "id": "x599ece33432c",
+    "source": "Tức thời",
+    "locations": [
+      "web/src/guide/content.ts:415"
+    ]
+  },
+  {
+    "id": "xc54ea42f6f80",
+    "source": "Rơi trúng: choáng 2 lượt + 2 🔥 cháy bỏng",
+    "locations": [
+      "web/src/guide/content.ts:417"
+    ]
+  },
+  {
+    "id": "xe1c87831d8db",
+    "source": "Đá lửa rơi xuống ô đã báo: quân trúng bị Choáng 2 lượt (⚡) và cộng ngay +2 cháy bỏng (🔥).",
+    "locations": [
+      "web/src/guide/content.ts:418"
+    ]
+  },
+  {
+    "id": "xdba845037b30",
+    "source": "Thảm Hoạ",
+    "locations": [
+      "web/src/guide/content.ts:424"
+    ]
+  },
+  {
+    "id": "x1cc94a260353",
+    "source": "Gây choáng, làm suy yếu tầm đi và mở hố tử thần trực tiếp trên mặt bàn.",
+    "locations": [
+      "web/src/guide/content.ts:426"
+    ]
+  },
+  {
+    "id": "x7710bd9aeb83",
+    "source": "Động Đất",
+    "locations": [
+      "web/src/guide/content.ts:430"
+    ]
+  },
+  {
+    "id": "xe4fb0fbb7260",
+    "source": "5 nước",
+    "locations": [
+      "web/src/guide/content.ts:432"
+    ]
+  },
+  {
+    "id": "x7e37f05b267e",
+    "source": "Choáng lượt này, lượt sau yếu còn đi 1 ô",
+    "locations": [
+      "web/src/guide/content.ts:434"
+    ]
+  },
+  {
+    "id": "x0ee357f741ec",
+    "source": "Quân đứng trên ô rung bị Choáng (⚡) lượt này, sau đó Suy yếu (↓ — tầm tối đa 1 ô) ở lượt tiếp theo.",
+    "locations": [
+      "web/src/guide/content.ts:435"
+    ]
+  },
+  {
+    "id": "x1ad34ee372bb",
+    "source": "Sụp Đổ",
+    "locations": [
+      "web/src/guide/content.ts:439"
+    ]
+  },
+  {
+    "id": "xcce76a3be689",
+    "source": "6 nước",
+    "locations": [
+      "web/src/guide/content.ts:441"
+    ]
+  },
+  {
+    "id": "xab87d3ab68e1",
+    "source": "Mở hố tử thần — đứng hoặc dừng là rơi chết",
+    "locations": [
+      "web/src/guide/content.ts:443"
+    ]
+  },
+  {
+    "id": "x9b3e9241411d",
+    "source": "Mở hố sụp đổ: quân đứng hoặc dừng trên hố sẽ rơi chết ngay lập tức. Vua rơi xuống hố là thua ván!",
+    "locations": [
+      "web/src/guide/content.ts:444"
+    ]
+  },
+  {
+    "id": "x10a99e59a475",
+    "source": "Sáng đủ màu (Đã lộ)",
+    "locations": [
+      "web/src/guide/content.ts:459"
+    ]
+  },
+  {
+    "id": "x70fd050b4e1b",
+    "source": "Ability đã lộ diện — cả hai bên đều nhìn thấy trên quân cờ.",
+    "locations": [
+      "web/src/guide/content.ts:459"
+    ]
+  },
+  {
+    "id": "x0f93286ef39e",
+    "source": "Mờ nửa độ sáng (Chưa lộ)",
+    "locations": [
+      "web/src/guide/content.ts:460"
+    ]
+  },
+  {
+    "id": "x9b32100a5082",
+    "source": "Chỉ phe bạn nhìn thấy để nhớ quân mình mang gì; đối thủ hoàn toàn không thấy.",
+    "locations": [
+      "web/src/guide/content.ts:460"
+    ]
+  },
+  {
+    "id": "x3a9a72fb9d02",
+    "source": "Mờ + gạch chéo đỏ (Đã dùng)",
+    "locations": [
+      "web/src/guide/content.ts:461"
+    ]
+  },
+  {
+    "id": "x1dac567874cf",
+    "source": "Ability đã kích hoạt xong hoặc bị Break bỏ qua, không còn tác dụng trong trận.",
+    "locations": [
+      "web/src/guide/content.ts:461"
+    ]
+  },
+  {
+    "id": "xecea7f7e0d03",
+    "source": "Cảnh báo thời tiết",
+    "locations": [
+      "web/src/guide/content.ts:471"
+    ]
+  },
+  {
+    "id": "x313197c6fcba",
+    "source": "Ô sắp dính kỹ năng thời tiết trong 1–10 nước tới. Bấm vào ô để xem chi tiết.",
+    "locations": [
+      "web/src/guide/content.ts:471"
+    ]
+  },
+  {
+    "id": "x8cbbfc09b812",
+    "source": "Cháy bỏng (1–5)",
+    "locations": [
+      "web/src/guide/content.ts:472"
+    ]
+  },
+  {
+    "id": "x764932e9abbc",
+    "source": "Số tầng cháy bỏng hiện tại; chạm 5 sẽ bị thiêu chết (rời Thảm Lửa tự giảm 1/lượt).",
+    "locations": [
+      "web/src/guide/content.ts:472"
+    ]
+  },
+  {
+    "id": "xbda82e3ea196",
+    "source": "Quân bị choáng không thể di chuyển trong số lượt hiển thị.",
+    "locations": [
+      "web/src/guide/content.ts:473"
+    ]
+  },
+  {
+    "id": "x3d5711127aea",
+    "source": "Suy yếu",
+    "locations": [
+      "web/src/guide/content.ts:474"
+    ]
+  },
+  {
+    "id": "x979815a96841",
+    "source": "Tầm đi của quân bị giảm xuống tối đa 1 ô.",
+    "locations": [
+      "web/src/guide/content.ts:474"
+    ]
+  },
+  {
+    "id": "x7c8c32f94077",
+    "source": "Đóng băng",
+    "locations": [
+      "web/src/guide/content.ts:475"
+    ]
+  },
+  {
+    "id": "xfd7286abe044",
+    "source": "Bị kẹt trong Tường Băng: đứng yên, không thể bị ăn và miễn nhiễm hiệu ứng khác.",
+    "locations": [
+      "web/src/guide/content.ts:475"
+    ]
+  },
+  {
+    "id": "x2a2ea81cd491",
+    "source": "Buff Pushing Confident",
+    "locations": [
+      "web/src/guide/content.ts:476"
+    ]
+  },
+  {
+    "id": "x66618ade30ff",
+    "source": "Đang giữ buff +1 tầm di chuyển cho một lần đi nâng cao.",
+    "locations": [
+      "web/src/guide/content.ts:476"
+    ]
+  },
+  {
+    "id": "x5a295d54ba85",
+    "source": "Bị giảm tầm di chuyển trong n nước kế tiếp của chính quân đó.",
+    "locations": [
+      "web/src/guide/content.ts:477"
+    ]
+  },
+  {
+    "id": "x8667547e2766",
+    "source": "Quân hồi sinh từ ability Zombie (đi/ăn 1 ô tiến, trái hoặc phải).",
+    "locations": [
+      "web/src/guide/content.ts:478"
+    ]
+  },
+  {
+    "id": "x1cdfb159211a",
+    "source": "Trợ Quân đang chờ",
+    "locations": [
+      "web/src/guide/content.ts:479"
+    ]
+  },
+  {
+    "id": "x085ae278c8e2",
+    "source": "Quân mới đặt từ lá Trợ Quân cần chờ thêm n lượt mới đi được.",
+    "locations": [
+      "web/src/guide/content.ts:479"
+    ]
+  },
+  {
+    "id": "x7d007951b565",
+    "source": "Đang nghỉ",
+    "locations": [
+      "web/src/guide/content.ts:480"
+    ]
+  },
+  {
+    "id": "xe0a6d8f925f8",
+    "source": "Quân đứng yên 1 lượt (ví dụ sau khi Shield đỡ chết do thời tiết).",
+    "locations": [
+      "web/src/guide/content.ts:480"
+    ]
+  },
+  {
+    "id": "x486d72566e39",
+    "source": "Bóng giả Trợ Quân",
+    "locations": [
+      "web/src/guide/content.ts:481"
+    ]
+  },
+  {
+    "id": "x50f3f4a2eb89",
+    "source": "Chỉ chủ Trợ Quân thấy: đánh dấu vị trí giả mà đối thủ đang nhìn thấy quân bạn.",
+    "locations": [
+      "web/src/guide/content.ts:481"
+    ]
+  },
+  {
+    "id": "x48eef3aa9c38",
+    "source": "Ô đang chọn",
+    "locations": [
+      "web/src/guide/content.ts:491"
+    ]
+  },
+  {
+    "id": "x8d5ab29a787b",
+    "source": "Tô màu nổi, quân cờ nhấc lên kèm bóng pixel phía dưới.",
+    "locations": [
+      "web/src/guide/content.ts:491"
+    ]
+  },
+  {
+    "id": "x7e39e916f2bd",
+    "source": "Nước đi hợp lệ",
+    "locations": [
+      "web/src/guide/content.ts:492"
+    ]
+  },
+  {
+    "id": "x1ee549ffeca2",
+    "source": "Chấm vuông ở chính giữa ô trống quân đang chọn có thể đi tới.",
+    "locations": [
+      "web/src/guide/content.ts:492"
+    ]
+  },
+  {
+    "id": "x20109b079026",
+    "source": "Nước ăn quân",
+    "locations": [
+      "web/src/guide/content.ts:493"
+    ]
+  },
+  {
+    "id": "x557c1a89c00d",
+    "source": "Khung viền đỏ quanh quân địch ăn được (nét liền ở Giao diện Tối, nét đứt ở Giao diện Sáng).",
+    "locations": [
+      "web/src/guide/content.ts:493"
+    ]
+  },
+  {
+    "id": "xd31ed85073f8",
+    "source": "Nước vừa đi",
+    "locations": [
+      "web/src/guide/content.ts:494"
+    ]
+  },
+  {
+    "id": "x2d6073be4ef3",
+    "source": "Hai ô sáng dịu đánh dấu điểm xuất phát và đích của nước gần nhất.",
+    "locations": [
+      "web/src/guide/content.ts:494"
+    ]
+  },
+  {
+    "id": "x5ecf04853ca6",
+    "source": "Đang bị chiếu",
+    "locations": [
+      "web/src/guide/content.ts:495"
+    ]
+  },
+  {
+    "id": "x254ac8f34145",
+    "source": "Ô chứa Vua nhấp nháy đỏ kèm âm báo khi Vua bị đe dọa.",
+    "locations": [
+      "web/src/guide/content.ts:495"
+    ]
+  },
+  {
+    "id": "x90622cdf5000",
+    "source": "Sương Mù (mỏng / dày)",
+    "locations": [
+      "web/src/guide/content.ts:496"
+    ]
+  },
+  {
+    "id": "x9f1db44494df",
+    "source": "Chủ sương thấy sương mỏng trong suốt; đối thủ thấy sương dày che khuất quân bên trong.",
+    "locations": [
+      "web/src/guide/content.ts:496"
+    ]
+  },
+  {
+    "id": "xccbaa5adb259",
+    "source": "Tuyệt đỉnh",
+    "locations": [
+      "web/src/guide/content.ts:509"
+    ]
+  },
+  {
+    "id": "x8cb56258f1b2",
+    "source": "Nước hy sinh quân thật sự ăn được nhưng vẫn giữ thế cân bằng hoặc ưu thế (từ 50% cơ hội thắng, chưa thắng áp đảo).",
+    "locations": [
+      "web/src/guide/content.ts:511"
+    ]
+  },
+  {
+    "id": "xa7f69e152d3c",
+    "source": "Xuất sắc",
+    "locations": [
+      "web/src/guide/content.ts:515"
+    ]
+  },
+  {
+    "id": "xe9d392a0bc77",
+    "source": "Nước duy nhất mạnh vượt trội trong thế cờ còn giằng co (10%–90% cơ hội thắng).",
+    "locations": [
+      "web/src/guide/content.ts:517"
+    ]
+  },
+  {
+    "id": "x56b79f714bf2",
+    "source": "Sách khai cuộc",
+    "locations": [
+      "web/src/guide/content.ts:521"
+    ]
+  },
+  {
+    "id": "x88d6ececff4a",
+    "source": "Nước đi theo lý thuyết khai cuộc chuẩn có trong thư viện khai cuộc của game.",
+    "locations": [
+      "web/src/guide/content.ts:523"
+    ]
+  },
+  {
+    "id": "x25a4fc607004",
+    "source": "Tốt nhất",
+    "locations": [
+      "web/src/guide/content.ts:527"
+    ]
+  },
+  {
+    "id": "xb795b077afa6",
+    "source": "Khớp chính xác lựa chọn tối ưu mà engine đánh giá.",
+    "locations": [
+      "web/src/guide/content.ts:529"
+    ]
+  },
+  {
+    "id": "xfa0b7cc55f8c",
+    "source": "Rất tốt",
+    "locations": [
+      "web/src/guide/content.ts:533"
+    ]
+  },
+  {
+    "id": "xe6c6df43852b",
+    "source": "Gần tương đương nước tốt nhất, giữ vững lợi thế.",
+    "locations": [
+      "web/src/guide/content.ts:535"
+    ]
+  },
+  {
+    "id": "x556d019d56be",
+    "source": "Nước đi hợp lý, chỉ hụt nhẹ so với lựa chọn tối ưu.",
+    "locations": [
+      "web/src/guide/content.ts:541"
+    ]
+  },
+  {
+    "id": "x54cc9665626b",
+    "source": "Chưa chính xác",
+    "locations": [
+      "web/src/guide/content.ts:545"
+    ]
+  },
+  {
+    "id": "xfc7c3b758baa",
+    "source": "Tạo kẽ hở nhỏ để đối thủ cải thiện thế trận.",
+    "locations": [
+      "web/src/guide/content.ts:547"
+    ]
+  },
+  {
+    "id": "xff019c357a92",
+    "source": "Sai lầm",
+    "locations": [
+      "web/src/guide/content.ts:551"
+    ]
+  },
+  {
+    "id": "x13f457a2e1cc",
+    "source": "Làm giảm rõ rệt cơ hội thắng hoặc tự rơi vào thế bất lợi.",
+    "locations": [
+      "web/src/guide/content.ts:553"
+    ]
+  },
+  {
+    "id": "xf8cf8f2158c8",
+    "source": "Bỏ lỡ",
+    "locations": [
+      "web/src/guide/content.ts:557"
+    ]
+  },
+  {
+    "id": "xf13730a6c827",
+    "source": "Không tự mất quân ngay nhưng bỏ lỡ cơ hội chiếu hết hoặc đòn chiến thuật ăn hơn quân.",
+    "locations": [
+      "web/src/guide/content.ts:559"
+    ]
+  },
+  {
+    "id": "xc5b974dc335c",
+    "source": "Sai nghiêm trọng",
+    "locations": [
+      "web/src/guide/content.ts:563"
+    ]
+  },
+  {
+    "id": "x7e36499e7729",
+    "source": "Mất quân lớn, đảo ngược hoàn toàn cục diện hoặc để đối thủ chiếu hết.",
+    "locations": [
+      "web/src/guide/content.ts:565"
+    ]
+  },
+  {
+    "id": "xa4565986121e",
+    "source": "Đấu với Máy (Stockfish 13 mức Elo)",
+    "locations": [
+      "web/src/guide/content.ts:585"
+    ]
+  },
+  {
+    "id": "x1e76f13f50d8",
+    "source": "Luyện Cờ Cổ điển trực tiếp trên trình duyệt với Stockfish từ người mới đến Siêu Kiện Tướng.",
+    "locations": [
+      "web/src/guide/content.ts:590"
+    ]
+  },
+  {
+    "id": "xfb17825b5075",
+    "source": "13 mức sức mạnh từ 400 đến 3600 Elo (Khách chơi thử các mức cơ bản; Tài khoản mở đủ 13 mức).",
+    "locations": [
+      "web/src/guide/content.ts:592"
+    ]
+  },
+  {
+    "id": "xf963cc174a50",
+    "source": "Hỗ trợ chọn đồng hồ cờ chớp, cờ nhanh, cờ tiêu chuẩn hoặc không giới hạn thời gian.",
+    "locations": [
+      "web/src/guide/content.ts:593"
+    ]
+  },
+  {
+    "id": "xba6885eb5c45",
+    "source": "Đấu cùng Huấn luyện viên (Coach Mode)",
+    "locations": [
+      "web/src/guide/content.ts:598"
+    ]
+  },
+  {
+    "id": "xf1b4772ce880",
+    "source": "Huấn luyện viên chạy hoàn toàn trên trình duyệt, phân tích từng nước đi và cảnh báo đòn hiểm ngay trong trận.",
+    "locations": [
+      "web/src/guide/content.ts:603"
+    ]
+  },
+  {
+    "id": "x65f7e9627a54",
+    "source": "3 mức đồng hành: Tắt · Chỉ nhắc khi sai lớn · Đồng hành toàn trận.",
+    "locations": [
+      "web/src/guide/content.ts:605"
+    ]
+  },
+  {
+    "id": "xa3bad57b4b9b",
+    "source": "Radar cảnh báo mối đe dọa, Gợi ý 2 nấc (khoanh quân → vẽ mũi tên tối ưu), Thử nước khác ngay khi mắc sai lầm và Báo cáo cuối trận.",
+    "locations": [
+      "web/src/guide/content.ts:606"
+    ]
+  },
+  {
+    "id": "xb60d54bcb328",
+    "source": "Bài tập chiến thuật (Puzzles & Streak)",
+    "locations": [
+      "web/src/guide/content.ts:611"
+    ]
+  },
+  {
+    "id": "x6e55bbb8e18c",
+    "source": "Rèn luyện nhãn quan chiến thuật với 26+ bài tập kiểm chứng theo luật FIDE.",
+    "locations": [
+      "web/src/guide/content.ts:616"
+    ]
+  },
+  {
+    "id": "xdbdeee0be090",
+    "source": "Lọc nhanh theo chủ đề chiến thuật (Đòn đôi, Ghim, Đánh lạc hướng, Chiếu hết...) và 3 dải Elo.",
+    "locations": [
+      "web/src/guide/content.ts:618"
+    ]
+  },
+  {
+    "id": "x66feb601b977",
+    "source": "Chế độ Puzzle Streak tăng dần độ khó, lưu kỷ lục chuỗi bất bại và đồng bộ tiến độ lên tài khoản.",
+    "locations": [
+      "web/src/guide/content.ts:619"
+    ]
+  },
+  {
+    "id": "xcf2d081e0ca7",
+    "source": "Khóa học Khai cuộc, Phòng thủ & Tàn cuộc",
+    "locations": [
+      "web/src/guide/content.ts:624"
+    ]
+  },
+  {
+    "id": "xe8a401feeff0",
+    "source": "Học bài bản từng chặng có hướng dẫn trực tiếp trên bàn cờ, nối thẳng với kho khai cuộc ECO.",
+    "locations": [
+      "web/src/guide/content.ts:629"
+    ]
+  },
+  {
+    "id": "x0403dc9ff1fe",
+    "source": "Khai cuộc Cầm Trắng (Italian, Ruy Lopez, Scotch, Queen’s Gambit, London) & Phòng thủ Cầm Đen (Sicilian, French, Caro-Kann, QGD, Slav, KID).",
+    "locations": [
+      "web/src/guide/content.ts:631"
+    ]
+  },
+  {
+    "id": "xcccd0df1685e",
+    "source": "Tàn cuộc căn bản (Vua + Xe, Đối vua, Quy tắc ô vuông, Tốt thông) có bài thực hành dứt điểm trực tiếp với Stockfish.",
+    "locations": [
+      "web/src/guide/content.ts:632"
+    ]
+  },
+  {
+    "id": "x778b2d043860",
+    "source": "Bàn phân tích & Xem lại ván đấu",
+    "locations": [
+      "web/src/guide/content.ts:637"
+    ]
+  },
+  {
+    "id": "x958cecaa5fd5",
+    "source": "Mổ xẻ mọi thế cờ và tự đánh giá lại toàn bộ các ván bạn đã chơi.",
+    "locations": [
+      "web/src/guide/content.ts:642"
+    ]
+  },
+  {
+    "id": "xd7a8ec93d75e",
+    "source": "Phân tích MultiPV bằng Stockfish, hiển thị thanh đánh giá, đồ thị cục diện và 10 mức phân loại nước đi.",
+    "locations": [
+      "web/src/guide/content.ts:644"
+    ]
+  },
+  {
+    "id": "xcced5f64dfc2",
+    "source": "Nhận diện tự động tên khai cuộc + mã ECO, tính độ chính xác (%) và lưu lịch sử tại mục Lịch sử (/history).",
+    "locations": [
+      "web/src/guide/content.ts:645"
+    ]
+  },
+  {
+    "id": "x017946a24955",
+    "source": "Xếp bàn cờ (FEN Editor)",
+    "locations": [
+      "web/src/guide/content.ts:650"
+    ]
+  },
+  {
+    "id": "x1e424daf188c",
+    "source": "Dựng bất kỳ thế cờ nào để tự nghiên cứu hoặc gửi sang bàn phân tích / đấu máy.",
+    "locations": [
+      "web/src/guide/content.ts:655"
+    ]
+  },
+  {
+    "id": "x33947d5f6966",
+    "source": "Kéo-thả quân tự do, chọn lượt đi và quyền nhập thành, tự động kiểm tra hợp lệ của thế cờ.",
+    "locations": [
+      "web/src/guide/content.ts:657"
+    ]
+  },
+  {
+    "id": "xa511f653cdea",
+    "source": "Hỗ trợ dán/sao chép chuỗi FEN và chuyển thẳng sang Bàn phân tích hoặc Đấu máy chỉ với 1 bấm.",
+    "locations": [
+      "web/src/guide/content.ts:658"
+    ]
+  },
+  {
+    "id": "xa7bc056bbaa3",
+    "source": "Cửa hàng Skin, VFX & Wpoint",
+    "locations": [
+      "web/src/guide/content.ts:663"
+    ]
+  },
+  {
+    "id": "x5c23c7c8c082",
+    "source": "Cá nhân hóa giao diện bàn cờ, bộ quân và hiệu ứng nước đi bằng Wpoint kiếm được khi chơi.",
+    "locations": [
+      "web/src/guide/content.ts:668"
+    ]
+  },
+  {
+    "id": "x7fc5b2b07aed",
+    "source": "Kiếm Wpoint tự động sau mỗi trận xếp hạng Online.",
+    "locations": [
+      "web/src/guide/content.ts:670"
+    ]
+  },
+  {
+    "id": "x2e22b9115ef5",
+    "source": "Dùng thử trực tiếp hoặc mở khóa các bộ skin đặc biệt (Anh Đào, Royal Crimson, Pet Board, Horrorfic Chess...) kèm VFX và gói âm thanh riêng.",
+    "locations": [
+      "web/src/guide/content.ts:671"
+    ]
+  },
+  {
+    "id": "xb20246ccc319",
+    "source": "Sảnh Xếp hạng Online & Chơi chung máy",
+    "locations": [
+      "web/src/guide/content.ts:676"
+    ]
+  },
+  {
+    "id": "xda7c88ad2fac",
+    "source": "Thi đấu trực tuyến tính điểm Elo hoặc chơi nhanh 2 người trên cùng một thiết bị.",
+    "locations": [
+      "web/src/guide/content.ts:681"
+    ]
+  },
+  {
+    "id": "x8279939f0b55",
+    "source": "Sảnh xếp hạng (/menu): ghép trận Cờ Cổ điển trực tuyến, tính Elo và ghi lịch sử ván đấu.",
+    "locations": [
+      "web/src/guide/content.ts:683"
+    ]
+  },
+  {
+    "id": "xc714ec6b3141",
+    "source": "Chế độ Khách (/guest) và Chung máy (/local): vào chơi ngay Cờ thường chung máy hoặc Đấu máy mà không cần tạo tài khoản.",
+    "locations": [
+      "web/src/guide/content.ts:684"
+    ]
+  },
+  {
+    "id": "x88c34c335827",
+    "source": "Gắn 8 kỹ năng ẩn",
+    "locations": [
+      "web/src/guide/content.ts:695"
+    ]
+  },
+  {
+    "id": "x0152abf5603e",
+    "source": "Mang 20 thẻ bài",
+    "locations": [
+      "web/src/guide/content.ts:701"
+    ]
+  },
+  {
+    "id": "x57cceb724d6f",
+    "source": "Đi cờ & né Thời tiết",
+    "locations": [
+      "web/src/guide/content.ts:707"
+    ]
+  },
+  {
+    "id": "x47f848e8c8c9",
+    "source": "Đi cờ vs Ability",
+    "locations": [
+      "web/src/guide/content.ts:713"
+    ]
+  },
+  {
+    "id": "x92626cc5d36a",
+    "source": "Chuột trái = đi thường · Chuột phải (hoặc giữ lâu trên điện thoại) vào ô đích = đi bằng ability.",
+    "locations": [
+      "web/src/guide/content.ts:713"
+    ]
+  },
+  {
+    "id": "x03ea9b696b22",
+    "source": "Màu huy hiệu mình",
+    "locations": [
+      "web/src/guide/content.ts:714"
+    ]
+  },
+  {
+    "id": "xe974e4ad776f",
+    "source": "Mờ = chưa lộ · Sáng = đã lộ · Gạch chéo đỏ = đã dùng hết (mỗi ability dùng 1 lần/trận).",
+    "locations": [
+      "web/src/guide/content.ts:714"
+    ]
+  },
+  {
+    "id": "xa04e953ad8e8",
+    "source": "Cách thắng / thua",
+    "locations": [
+      "web/src/guide/content.ts:715"
+    ]
+  },
+  {
+    "id": "xab5b1ca59a41",
+    "source": "Chiếu hết Vua — hoặc Vua cháy đủ 5 tầng 🔥 hay rơi hố Sụp Đổ là thua ngay (Shield đỡ được 1 lần!).",
+    "locations": [
+      "web/src/guide/content.ts:715"
+    ]
+  },
+  {
+    "id": "xed075c1eadb4",
+    "source": "Xem nhanh trong trận",
+    "locations": [
+      "web/src/guide/content.ts:716"
+    ]
+  },
+  {
+    "id": "x8008330e5c03",
+    "source": "Bấm bất kỳ quân hoặc ô nào để xem chi tiết; bấm nút ? trên đầu bàn để tra cứu nhanh.",
+    "locations": [
+      "web/src/guide/content.ts:716"
+    ]
+  },
+  {
+    "id": "xa3ddf0eae69a",
+    "source": "Ô sắp dính thời tiết (báo trước 8–10 nước)",
+    "locations": [
+      "web/src/guide/content.ts:720"
+    ]
+  },
+  {
+    "id": "xdf5088cb5eb0",
+    "source": "Cháy bỏng — đủ 5 là chết cháy",
+    "locations": [
+      "web/src/guide/content.ts:721"
+    ]
+  },
+  {
+    "id": "xaf6b4ffdfd1c",
+    "source": "Choáng — không đi được lượt này",
+    "locations": [
+      "web/src/guide/content.ts:722"
+    ]
+  },
+  {
+    "id": "x25de898607aa",
+    "source": "Đóng băng — kẹt trong Tường Băng",
+    "locations": [
+      "web/src/guide/content.ts:723"
+    ]
+  },
+  {
+    "id": "xd3b71fee788b",
+    "source": "Suy yếu — chỉ đi tối đa 1 ô",
+    "locations": [
+      "web/src/guide/content.ts:724"
+    ]
+  },
+  {
+    "id": "xccf78b8d166b",
+    "source": "Buff tầm đi từ Pushing Confident",
+    "locations": [
+      "web/src/guide/content.ts:725"
+    ]
+  },
+  {
+    "id": "xe2773b199682",
+    "source": "Weird Xếp hạng Online (Elo riêng)",
+    "locations": [
+      "web/src/guide/content.ts:732"
+    ]
+  },
+  {
+    "id": "xa4bde8b805d2",
+    "source": "Đấu chế độ Weird trực tuyến hai người qua máy chủ với hệ thống ẩn thông tin thực thụ phía server và bảng điểm Elo tách biệt với Cờ Cổ điển. Hiện bạn có thể luyện tập trước ở Weird Chung máy (/weird) và Đấu Bot Weird (/weird-bot).",
+    "locations": [
+      "web/src/guide/content.ts:733"
+    ]
+  },
+  {
+    "id": "x5701c0218ad8",
+    "source": "Grimoire & Hệ thống mở khóa trang bị",
+    "locations": [
+      "web/src/guide/content.ts:736"
+    ]
+  },
+  {
+    "id": "x14a0f31625a2",
+    "source": "Kho phép thuật cá nhân để lưu nhiều bộ trang bị ability + bộ bài yêu thích và mở khóa vật phẩm bằng xu kiếm từ trận đấu.",
+    "locations": [
+      "web/src/guide/content.ts:737"
+    ]
+  },
+  {
+    "id": "xe764171c3640",
+    "source": "Đa ngôn ngữ cho trang Hướng dẫn",
+    "locations": [
+      "web/src/guide/content.ts:740"
+    ]
+  },
+  {
+    "id": "x843fe1f2fe6d",
+    "source": "Bổ sung đầy đủ bản dịch Tiếng Anh, Tiếng Đức, Tiếng Trung Giản thể & Phồn thể cho toàn bộ nội dung hướng dẫn chi tiết.",
+    "locations": [
+      "web/src/guide/content.ts:741"
+    ]
+  },
+  {
+    "id": "xb84fb6a7a7f3",
+    "source": "Giải đúng 10 bài Puzzle chiến thuật",
+    "locations": [
+      "web/src/events/data.ts:115"
+    ]
+  },
+  {
+    "id": "x58f3e4c5b79c",
+    "source": "Huy hiệu Chiến thuật",
+    "locations": [
+      "web/src/events/data.ts:118"
+    ]
+  },
+  {
+    "id": "xe3147f0af857",
+    "source": "Đạt chuỗi Puzzle Streak 5 bài liên tiếp",
+    "locations": [
+      "web/src/events/data.ts:122"
+    ]
+  },
+  {
+    "id": "x6136566228d9",
+    "source": "Mốc Bất bại",
+    "locations": [
+      "web/src/events/data.ts:125"
+    ]
+  },
+  {
+    "id": "x9434a77e44e6",
+    "source": "Hoàn thành 5 bài học Khai cuộc / Phòng thủ",
+    "locations": [
+      "web/src/events/data.ts:129"
+    ]
+  },
+  {
+    "id": "xfdb107c91117",
+    "source": "Chứng chỉ Học viện",
+    "locations": [
+      "web/src/events/data.ts:132"
+    ]
+  },
+  {
+    "id": "xbd55b3e90701",
+    "source": "SKIN HUYỀN THOẠI",
+    "locations": [
+      "web/src/events/data.ts:151"
+    ]
+  },
+  {
+    "id": "x1c359335d726",
+    "source": "Đang diễn ra",
+    "locations": [
+      "web/src/events/data.ts:153",
+      "web/src/events/data.ts:199"
+    ]
+  },
+  {
+    "id": "xf7c12f90c9c4",
+    "source": "Bộ skin Ngày & Đêm",
+    "locations": [
+      "web/src/events/data.ts:159"
+    ]
+  },
+  {
+    "id": "x72c5879e9b87",
+    "source": "Nhật Nguyệt Thần Điện",
+    "locations": [
+      "web/src/events/data.ts:158"
+    ]
+  },
+  {
+    "id": "x69aec3bdfb93",
+    "source": "Sự kiện Ra mắt — Nhật Nguyệt Thần Điện",
+    "locations": [
+      "web/src/events/data.ts:159"
+    ]
+  },
+  {
+    "id": "x17a7bae683ad",
+    "source": "Bộ skin Huyền thoại tự động đổi 2 giao diện Nhật Điện (Ngày) và Nguyệt Điện (Đêm) theo theme, kèm bộ quân ánh dương – ánh nguyệt riêng.",
+    "locations": [
+      "web/src/events/data.ts:161"
+    ]
+  },
+  {
+    "id": "xfd4e2b225532",
+    "source": "Nhật Điện (Ngày)",
+    "locations": [
+      "web/src/events/data.ts:165"
+    ]
+  },
+  {
+    "id": "x84749f2f031c",
+    "source": "Nguyệt Điện (Đêm)",
+    "locations": [
+      "web/src/events/data.ts:170"
+    ]
+  },
+  {
+    "id": "x54abdf91bf68",
+    "source": "Hạng Skin",
+    "locations": [
+      "web/src/events/data.ts:175"
+    ]
+  },
+  {
+    "id": "x026b142c6197",
+    "source": "Mở bán Shop",
+    "locations": [
+      "web/src/events/data.ts:180"
+    ]
+  },
+  {
+    "id": "xe0cc384b9206",
+    "source": "Vào Shop Skin để xem trước trực tiếp cả 2 chế độ Ngày (Nhật Điện) và Đêm (Nguyệt Điện) trước khi mở khóa.",
+    "locations": [
+      "web/src/events/data.ts:185"
+    ]
+  },
+  {
+    "id": "x4662bc6a6cd8",
+    "source": "Sau khi sở hữu, nhấn trang bị trong Shop: giao diện Sảnh, bàn cờ và toàn bộ bộ quân sẽ đổi ngay lập tức.",
+    "locations": [
+      "web/src/events/data.ts:186"
+    ]
+  },
+  {
+    "id": "x06d544274203",
+    "source": "Đổi nút Ngày/Đêm ở góc phải trên cùng để chuyển nhanh giữa Nhật Điện và Nguyệt Điện bất cứ lúc nào.",
+    "locations": [
+      "web/src/events/data.ts:187"
+    ]
+  },
+  {
+    "id": "xa40b92b12023",
+    "source": "Mở Shop Skin →",
+    "locations": [
+      "web/src/events/data.ts:189"
+    ]
+  },
+  {
+    "id": "xb5fb79cdaa00",
+    "source": "Thử trên bàn cờ",
+    "locations": [
+      "web/src/events/data.ts:190"
+    ]
+  },
+  {
+    "id": "xe3de2328cd3c",
+    "source": "SỰ KIỆN SKIN",
+    "locations": [
+      "web/src/events/data.ts:197"
+    ]
+  },
+  {
+    "id": "xb9ee282ab253",
+    "source": "Đang mở tại Shop",
+    "locations": [
+      "web/src/events/data.ts:200"
+    ]
+  },
+  {
+    "id": "x38b3321eecbf",
+    "source": "Tử Địa Horrorfic Chess",
+    "locations": [
+      "web/src/events/data.ts:204"
+    ]
+  },
+  {
+    "id": "x25e46bb1ca32",
+    "source": "Khám phá Tử Địa — Skin Horrorfic Chess",
+    "locations": [
+      "web/src/events/data.ts:205"
+    ]
+  },
+  {
+    "id": "x4b3d6aadcd2f",
+    "source": "Hai thế giới Xương Trắng (Ngày) và Bóng Đêm Tử Địa (Đêm) cùng bàn cờ ấn đá cổ, hiệu ứng nghi thức hồi sinh và đom đóm ma mị.",
+    "locations": [
+      "web/src/events/data.ts:207"
+    ]
+  },
+  {
+    "id": "xafb801ca361d",
+    "source": "Phe Xương Trắng",
+    "locations": [
+      "web/src/events/data.ts:211"
+    ]
+  },
+  {
+    "id": "x475acb5a4c43",
+    "source": "Phe Hồn Ma",
+    "locations": [
+      "web/src/events/data.ts:216"
+    ]
+  },
+  {
+    "id": "xe9f034b5253e",
+    "source": "Hiệu ứng riêng",
+    "locations": [
+      "web/src/events/data.ts:221"
+    ]
+  },
+  {
+    "id": "x0718a2dcc584",
+    "source": "Mở Shop Skin và chọn thẻ Horrorfic Chess để xem trình diễn hiệu ứng di chuyển và ăn quân riêng biệt.",
+    "locations": [
+      "web/src/events/data.ts:226"
+    ]
+  },
+  {
+    "id": "x51da8777960d",
+    "source": "Skin hỗ trợ đồng thời cả Cờ Cổ điển và chế độ WeirdChess (hiển thị đầy đủ huy hiệu kỹ năng ẩn).",
+    "locations": [
+      "web/src/events/data.ts:227"
+    ]
+  },
+  {
+    "id": "xbdc71a3d1805",
+    "source": "Xem tại Shop →",
+    "locations": [
+      "web/src/events/data.ts:229"
+    ]
+  },
+  {
+    "id": "x3b9b87bb7cbd",
+    "source": "Đọc hướng dẫn Skin",
+    "locations": [
+      "web/src/events/data.ts:230"
+    ]
+  },
+  {
+    "id": "x7c79a56d1aa0",
+    "source": "CHẾ ĐỘ MỚI",
+    "locations": [
+      "web/src/events/data.ts:237"
+    ]
+  },
+  {
+    "id": "x63bbae28ba4c",
+    "source": "Mở thường trực",
+    "locations": [
+      "web/src/events/data.ts:239"
+    ]
+  },
+  {
+    "id": "x3bd7676dc7d0",
+    "source": "Thực chiến WeirdChess",
+    "locations": [
+      "web/src/events/data.ts:240"
+    ]
+  },
+  {
+    "id": "x463551312f6e",
+    "source": "Thử thách WeirdChess",
+    "locations": [
+      "web/src/events/data.ts:244"
+    ]
+  },
+  {
+    "id": "x479642b18236",
+    "source": "Thực chiến WeirdChess — 11 Kỹ năng & 12 Thẻ bài",
+    "locations": [
+      "web/src/events/data.ts:245"
+    ]
+  },
+  {
+    "id": "xc1cdb48348cc",
+    "source": "Tự thiết lập 8 kỹ năng ẩn trước ván tại mục Set up Weird, tích năng lượng rút thẻ phép và làm chủ 3 thời tiết Băng · Dung Nham · Thảm Họa.",
+    "locations": [
+      "web/src/events/data.ts:247"
+    ]
+  },
+  {
+    "id": "xf1901ba548d4",
+    "source": "Kỹ năng ẩn",
+    "locations": [
+      "web/src/events/data.ts:251"
+    ]
+  },
+  {
+    "id": "x8b1dd0950a2e",
+    "source": "Kho thẻ phép",
+    "locations": [
+      "web/src/events/data.ts:256"
+    ]
+  },
+  {
+    "id": "x2fbd9d94b4f8",
+    "source": "Biến đổi sân",
+    "locations": [
+      "web/src/events/data.ts:261"
+    ]
+  },
+  {
+    "id": "x7bcedb5f70d0",
+    "source": "Bộ Set up",
+    "locations": [
+      "web/src/events/data.ts:266"
+    ]
+  },
+  {
+    "id": "xc83091447b55",
+    "source": "Bước 1: Mở Set up Weird để lắp đúng 8 kỹ năng khác nhau (ít nhất 4 Tốt mang kỹ năng) và chọn bộ bài.",
+    "locations": [
+      "web/src/events/data.ts:271"
+    ]
+  },
+  {
+    "id": "x7e0185986b0e",
+    "source": "Bước 2: Vào Weird với máy để thực chiến — chuột trái đi thường giữ kín kỹ năng, chuột phải (hoặc giữ lâu trên điện thoại) để kích hoạt kỹ năng.",
+    "locations": [
+      "web/src/events/data.ts:272"
+    ]
+  },
+  {
+    "id": "x376b0b9b13c0",
+    "source": "Bước 3: Theo dõi thanh thời tiết và năng lượng để tung thẻ bài lật ngược thế cờ.",
+    "locations": [
+      "web/src/events/data.ts:273"
+    ]
+  },
+  {
+    "id": "x03acca15eee4",
+    "source": "Đấu Bot Weird ngay →",
+    "locations": [
+      "web/src/events/data.ts:275"
+    ]
+  },
+  {
+    "id": "x71b22625b10b",
+    "source": "Mở Set up Weird",
+    "locations": [
+      "web/src/events/data.ts:276"
+    ]
+  },
+  {
+    "id": "x44c9b5404887",
+    "source": "THỬ THÁCH",
+    "locations": [
+      "web/src/events/data.ts:283"
+    ]
+  },
+  {
+    "id": "x81bfc7510864",
+    "source": "Đang theo dõi tiến độ",
+    "locations": [
+      "web/src/events/data.ts:285"
+    ]
+  },
+  {
+    "id": "x0d3eb1966935",
+    "source": "Cập nhật tự động theo tài khoản",
+    "locations": [
+      "web/src/events/data.ts:286"
+    ]
+  },
+  {
+    "id": "x4ba22191096f",
+    "source": "Puzzle Streak & Khóa học",
+    "locations": [
+      "web/src/events/data.ts:290"
+    ]
+  },
+  {
+    "id": "x3708c5bb61f7",
+    "source": "Đua chuỗi Puzzle Streak & Học viện Khai cuộc",
+    "locations": [
+      "web/src/events/data.ts:291"
+    ]
+  },
+  {
+    "id": "x42ab912676fb",
+    "source": "Chinh phục chuỗi Puzzle bất bại tăng dần Elo từ 400 đến 1900 và hoàn thành các chặng Khai cuộc Trắng, Phòng thủ Đen, Tàn cuộc cơ bản.",
+    "locations": [
+      "web/src/events/data.ts:293"
+    ]
+  },
+  {
+    "id": "x4c66983c535d",
+    "source": "Kho bài tập",
+    "locations": [
+      "web/src/events/data.ts:297"
+    ]
+  },
+  {
+    "id": "x0466ce3d9edf",
+    "source": "Học viện",
+    "locations": [
+      "web/src/events/data.ts:302"
+    ]
+  },
+  {
+    "id": "x03b0873a749f",
+    "source": "Đồng bộ đám mây",
+    "locations": [
+      "web/src/events/data.ts:307"
+    ]
+  },
+  {
+    "id": "xb447f773070a",
+    "source": "Giải đúng liên tiếp trong chế độ Puzzle Streak để nâng kỷ lục cá nhân — sai 1 nước sẽ chốt điểm chuỗi.",
+    "locations": [
+      "web/src/events/data.ts:312"
+    ]
+  },
+  {
+    "id": "x98029a9438d2",
+    "source": "Các chặng Khóa học kết nối trực tiếp sách khai cuộc ECO và engine Stockfish để cảnh báo nước lệch sách.",
+    "locations": [
+      "web/src/events/data.ts:313"
+    ]
+  },
+  {
+    "id": "x69c73f0ba552",
+    "source": "Tiến độ của bạn được tự động đồng bộ lên tài khoản và hiển thị trực tiếp ngay trong bảng sự kiện này.",
+    "locations": [
+      "web/src/events/data.ts:314"
+    ]
+  },
+  {
+    "id": "xb655c538280c",
+    "source": "Vào luyện Puzzle →",
+    "locations": [
+      "web/src/events/data.ts:316"
+    ]
+  },
+  {
+    "id": "x1dbe5dc58042",
+    "source": "Mở Khóa học",
+    "locations": [
+      "web/src/events/data.ts:317"
+    ]
+  },
+  {
+    "id": "x00fde29cb175",
+    "source": "CẬP NHẬT v1.4",
+    "locations": [
+      "web/src/events/data.ts:330"
+    ]
+  },
+  {
+    "id": "x8cd83ce5c0a1",
+    "source": "Bản cập nhật v1.4 — Sảnh & Skin mới",
+    "locations": [
+      "web/src/events/data.ts:336"
+    ]
+  },
+  {
+    "id": "xf3a5ec6f1bc5",
+    "source": "Bản cập nhật v1.4 — Nhật Nguyệt Thần Điện & Trung tâm Sự kiện",
+    "locations": [
+      "web/src/events/data.ts:337"
+    ]
+  },
+  {
+    "id": "x6c9cd286727d",
+    "source": "Ra mắt skin Huyền thoại Nhật Nguyệt Thần Điện, làm mới toàn bộ banner pixel-art chuẩn game và mở Trung tâm Sự kiện kiểu mới tại Sảnh.",
+    "locations": [
+      "web/src/events/data.ts:339"
+    ]
+  },
+  {
+    "id": "xa12b8a5c748e",
+    "source": "Mở bán skin Huyền thoại Nhật Nguyệt Thần Điện (15.000 Wpoint, 2 giao diện Ngày & Đêm).",
+    "locations": [
+      "web/src/events/data.ts:341"
+    ]
+  },
+  {
+    "id": "x65cb09bcfdeb",
+    "source": "Làm lại 4 banner sảnh bằng sprite pixel thật của game, tự co giãn vừa gọn 1 màn hình laptop.",
+    "locations": [
+      "web/src/events/data.ts:342"
+    ]
+  },
+  {
+    "id": "x88272e7e0e12",
+    "source": "Ra mắt Popup Tổng quan Sự kiện & Thông báo và trang chi tiết /events.",
+    "locations": [
+      "web/src/events/data.ts:343"
+    ]
+  },
+  {
+    "id": "x2f56717f443d",
+    "source": "Bổ sung skin Huyền thoại Nhật Nguyệt Thần Điện vào Shop với đầy đủ bàn cờ, quân cờ và 2 theme Ngày/Đêm.",
+    "locations": [
+      "web/src/events/data.ts:349"
+    ]
+  },
+  {
+    "id": "xeba0f4995a74",
+    "source": "Cột Sự kiện & Cập nhật tại Sảnh mở Popup 2 cột trực quan và trang Sự kiện riêng.",
+    "locations": [
+      "web/src/events/data.ts:354"
+    ]
+  },
+  {
+    "id": "x75633bcdb6e8",
+    "source": "Tinh chỉnh chiều cao sảnh /menu giúp các máy màn hình 768p và 1080p scale 125–150% không bị cắt khung banner.",
+    "locations": [
+      "web/src/events/data.ts:359"
+    ]
+  },
+  {
+    "id": "x49cbd2770f16",
+    "source": "Mở Shop xem Skin →",
+    "locations": [
+      "web/src/events/data.ts:362"
+    ]
+  },
+  {
+    "id": "x55f038cb2d20",
+    "source": "TÍNH NĂNG",
+    "locations": [
+      "web/src/events/data.ts:369"
+    ]
+  },
+  {
+    "id": "x2d123f6a656c",
+    "source": "Set up Weird & Shop Skin nâng cấp",
+    "locations": [
+      "web/src/events/data.ts:374"
+    ]
+  },
+  {
+    "id": "x0727bf446d2d",
+    "source": "Ra mắt trang Set up Weird & Nâng cấp giao diện Shop Skin",
+    "locations": [
+      "web/src/events/data.ts:375"
+    ]
+  },
+  {
+    "id": "x52440e7028a5",
+    "source": "Tách riêng mục Set up Weird giúp tùy chỉnh bộ 8 kỹ năng nhanh hơn, làm mới skin Royal Crimson và nâng cấp chỉ báo ô đi pixel cho từng skin.",
+    "locations": [
+      "web/src/events/data.ts:377"
+    ]
+  },
+  {
+    "id": "xdfc2992424d5",
+    "source": "Thêm mục Set up Weird ngay trong thanh điều hướng Sảnh.",
+    "locations": [
+      "web/src/events/data.ts:379"
+    ]
+  },
+  {
+    "id": "x1d32a937494e",
+    "source": "Làm lại toàn bộ bộ quân & hiệu ứng của skin Royal Crimson.",
+    "locations": [
+      "web/src/events/data.ts:380"
+    ]
+  },
+  {
+    "id": "xd2de31f74cbb",
+    "source": "Nâng cấp icon chỉ báo nước đi 16×16 riêng cho từng bộ skin.",
+    "locations": [
+      "web/src/events/data.ts:381"
+    ]
+  },
+  {
+    "id": "x4e5590a5327e",
+    "source": "Trang /setup hỗ trợ chọn preset nhanh hoặc kéo–thả từng kỹ năng lên quân cờ rõ ràng hơn trên cả máy tính lẫn điện thoại.",
+    "locations": [
+      "web/src/events/data.ts:387"
+    ]
+  },
+  {
+    "id": "x381d9f6b45b2",
+    "source": "Rework đồ họa và hiệu ứng di chuyển của bộ skin Royal Crimson.",
+    "locations": [
+      "web/src/events/data.ts:392"
+    ]
+  },
+  {
+    "id": "xbf96da61d29a",
+    "source": "Tối ưu thao tác kéo–thả và chuyển tab trên màn hình cảm ứng.",
+    "locations": [
+      "web/src/events/data.ts:397"
+    ]
+  },
+  {
+    "id": "x2a43a2bdf288",
+    "source": "Mở Set up Weird →",
+    "locations": [
+      "web/src/events/data.ts:400"
+    ]
+  },
+  {
+    "id": "x1beae08eb43f",
+    "source": "HỆ THỐNG",
+    "locations": [
+      "web/src/events/data.ts:407"
+    ]
+  },
+  {
+    "id": "x04c24bfda1c2",
+    "source": "Hướng dẫn 2 chế độ & Chế độ HLV",
+    "locations": [
+      "web/src/events/data.ts:412"
+    ]
+  },
+  {
+    "id": "x517ae0a5e50b",
+    "source": "Hướng dẫn nhanh 30 giây, Tour người mới & 12 mức Bot Stockfish",
+    "locations": [
+      "web/src/events/data.ts:413"
+    ]
+  },
+  {
+    "id": "x04fed678487d",
+    "source": "Chia trang Hướng dẫn thành 2 chế độ Đơn giản hóa và Đầy đủ, thêm Tour tương tác trong WeirdChess và mở rộng Bot lên tới 3600 Elo.",
+    "locations": [
+      "web/src/events/data.ts:415"
+    ]
+  },
+  {
+    "id": "xc95b41f7c736",
+    "source": "Trang /guide có nút chuyển giữa bản Đơn giản hóa (đọc 30s) và bản Đầy đủ chi tiết.",
+    "locations": [
+      "web/src/events/data.ts:417"
+    ]
+  },
+  {
+    "id": "x9ce3bee99e85",
+    "source": "Thêm chế độ Đấu cùng HLV nhắc lỗi sai, gợi ý 2 nấc và cảnh báo đe dọa.",
+    "locations": [
+      "web/src/events/data.ts:418"
+    ]
+  },
+  {
+    "id": "x9f3cddf7ca00",
+    "source": "Mở rộng 12 mức Bot Stockfish từ người mới tới Siêu Kiện Tướng 3600 Elo.",
+    "locations": [
+      "web/src/events/data.ts:419"
+    ]
+  },
+  {
+    "id": "x6048e1ee6795",
+    "source": "Chế độ Đơn giản hóa mặc định tại /guide giúp người mới nắm nhanh luật WeirdChess trong 3 bước.",
+    "locations": [
+      "web/src/events/data.ts:425"
+    ]
+  },
+  {
+    "id": "x6b34add26133",
+    "source": "Phân nhóm 12 mức Elo Bot gọn gàng, bổ sung âm thanh SFX không trễ.",
+    "locations": [
+      "web/src/events/data.ts:430"
+    ]
+  },
+  {
+    "id": "x3f760a330848",
+    "source": "Xem trang Hướng dẫn →",
+    "locations": [
+      "web/src/events/data.ts:433"
+    ]
+  },
+  {
+    "id": "xede31f96b289",
+    "source": "Giới thiệu tính năng cho tài khoản mới",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:77"
+    ]
+  },
+  {
+    "id": "x43d445afab12",
+    "source": "Banner nổi bật WeirdChess",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:138"
+    ]
+  },
+  {
+    "id": "xf144f18def3d",
+    "source": "Ảnh trước",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:177"
+    ]
+  },
+  {
+    "id": "x3374dcae11fb",
+    "source": "Ảnh tiếp theo",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:185"
+    ]
+  },
+  {
+    "id": "xce69d4fe160e",
+    "source": "Chọn ảnh banner",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:191"
+    ]
+  },
+  {
+    "id": "x6acd2db3e8d1",
+    "source": "Bước",
+    "locations": [
+      "web/src/guide/SpotlightTour.tsx:228"
+    ]
+  },
+  {
+    "id": "x9be0a7abc0a3",
+    "source": "Để sau",
+    "locations": [
+      "web/src/guide/SpotlightTour.tsx:231"
+    ]
+  },
+  {
+    "id": "x6339f24d13fc",
+    "source": "Trước",
+    "locations": [
+      "web/src/guide/SpotlightTour.tsx:266"
+    ]
+  },
+  {
+    "id": "x1c33a9e7f5fb",
+    "source": "Tiếp theo",
+    "locations": [
+      "web/src/guide/SpotlightTour.tsx:271"
+    ]
+  },
+  {
+    "id": "x9bb829684063",
+    "source": "Đã hiểu",
+    "locations": [
+      "web/src/guide/SpotlightTour.tsx:275"
+    ]
+  },
+  {
+    "id": "x1578dcd5d26f",
+    "source": "Hướng dẫn tương tác chế độ Weird",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:102"
+    ]
+  },
+  {
+    "id": "x4cc215f21497",
+    "source": "Giảm hiệu ứng",
+    "locations": [
+      "web/src/guide/content.ts:232"
+    ]
+  },
+  {
+    "id": "xf3eae64a2aa3",
+    "source": "Gỡ hiệu ứng",
+    "locations": [
+      "web/src/guide/content.ts:250"
+    ]
+  },
+  {
+    "id": "x689472b6741c",
+    "source": "Kiểm soát",
+    "locations": [
+      "web/src/guide/content.ts:259"
+    ]
+  },
+  {
+    "id": "xff22f2b8dc7a",
+    "source": "Rút bài",
+    "locations": [
+      "web/src/guide/content.ts:268"
+    ]
+  },
+  {
+    "id": "x7ab39218937d",
+    "source": "Gỡ thời tiết",
+    "locations": [
+      "web/src/guide/content.ts:286"
+    ]
+  },
+  {
+    "id": "xeee6e2f13637",
+    "source": "Chuyển thời tiết",
+    "locations": [
+      "web/src/guide/content.ts:295"
+    ]
+  },
+  {
+    "id": "x40aafbffa5a0",
+    "source": "Tăng viện",
+    "locations": [
+      "web/src/guide/content.ts:314"
+    ]
+  },
+  {
+    "id": "x7613855332b5",
+    "source": "Thời gian chờ & đi giả: Tốt 1 · Mã 3 · Tượng 5 · Xe 5 · Hậu 8 lượt (Tốt không đặt ở hàng cuối).",
+    "locations": [
+      "web/src/guide/content.ts:317"
+    ]
+  },
+  {
+    "id": "x8b2bf09d47f1",
+    "source": "Ẩn thông tin",
+    "locations": [
+      "web/src/guide/content.ts:324"
+    ]
+  },
+  {
+    "id": "x7e3f83f20553",
+    "source": "Không đánh được khi đang bị chiếu. Trong Lượt Ma chỉ đánh thêm được lá Không tính nước.",
+    "locations": [
+      "web/src/guide/content.ts:327"
+    ]
+  },
+  {
+    "id": "x0ac74e92d50a",
+    "source": "Đánh thêm Sương Mù khi sương mình đang chạy sẽ đặt lại thời hạn 3 lượt.",
+    "locations": [
+      "web/src/guide/content.ts:337"
+    ]
+  },
+  {
+    "id": "xd9dc7e737197",
+    "source": "3 → 6 ô (tăng ở nước 40, 90, 140)",
+    "locations": [
+      "web/src/guide/content.ts:381"
+    ]
+  },
+  {
+    "id": "x08b152362157",
+    "source": "3 → 6 ô (tăng theo số quân đã bị thiêu)",
+    "locations": [
+      "web/src/guide/content.ts:407"
+    ]
+  },
+  {
+    "id": "x8b4279c64eb1",
+    "source": "2 → 5 ô (tăng theo số quân đã bị thiêu)",
+    "locations": [
+      "web/src/guide/content.ts:416"
+    ]
+  },
+  {
+    "id": "x291a69bc6e5c",
+    "source": "2 → 5 ô (tăng ở nước 40, 70, 100)",
+    "locations": [
+      "web/src/guide/content.ts:433"
+    ]
+  },
+  {
+    "id": "x426b03467ec1",
+    "source": "2 → 4 ô (tăng theo số quân rơi hố)",
+    "locations": [
+      "web/src/guide/content.ts:442"
+    ]
+  },
+  {
+    "id": "x493c669e0316",
+    "source": "Tối ưu (mất < 2%) + hy sinh quân ≥ 3đ",
+    "locations": [
+      "web/src/guide/content.ts:510"
+    ]
+  },
+  {
+    "id": "x291069e58868",
+    "source": "Tốt nhất, bỏ xa nước thứ 2 ≥ 10%",
+    "locations": [
+      "web/src/guide/content.ts:516"
+    ]
+  },
+  {
+    "id": "xc4859a744ccd",
+    "source": "Thuộc hệ thống khai cuộc chuẩn (ECO)",
+    "locations": [
+      "web/src/guide/content.ts:522"
+    ]
+  },
+  {
+    "id": "x7a219eed9feb",
+    "source": "Trùng nước số 1 của Stockfish",
+    "locations": [
+      "web/src/guide/content.ts:528"
+    ]
+  },
+  {
+    "id": "xe4de063e413e",
+    "source": "Mất dưới 2% cơ hội thắng",
+    "locations": [
+      "web/src/guide/content.ts:534"
+    ]
+  },
+  {
+    "id": "xf73c2ccd3761",
+    "source": "Mất từ 2% đến dưới 5%",
+    "locations": [
+      "web/src/guide/content.ts:540"
+    ]
+  },
+  {
+    "id": "xb5c401ffb64b",
+    "source": "Mất từ 5% đến dưới 10%",
+    "locations": [
+      "web/src/guide/content.ts:546"
+    ]
+  },
+  {
+    "id": "x566e5ac9387f",
+    "source": "Mất từ 10% đến dưới 20%",
+    "locations": [
+      "web/src/guide/content.ts:552"
+    ]
+  },
+  {
+    "id": "x83611bc6a5b6",
+    "source": "Bỏ qua đòn chiếu hết hoặc ăn ≥ 3đ",
+    "locations": [
+      "web/src/guide/content.ts:558"
+    ]
+  },
+  {
+    "id": "xf583e670142d",
+    "source": "Mất từ 20% trở lên",
+    "locations": [
+      "web/src/guide/content.ts:564"
+    ]
+  },
+  {
+    "id": "x7b20dd958126",
+    "source": "Đấu với máy",
+    "locations": [
+      "web/src/guide/content.ts:587"
+    ]
+  },
+  {
+    "id": "x5aee0b26bf6c",
+    "source": "Khách & Tài khoản",
+    "locations": [
+      "web/src/guide/content.ts:588"
+    ]
+  },
+  {
+    "id": "x61b49e7fc640",
+    "source": "Đấu cùng HLV",
+    "locations": [
+      "web/src/guide/content.ts:600"
+    ]
+  },
+  {
+    "id": "x09128ce8ce34",
+    "source": "Tài khoản",
+    "locations": [
+      "web/src/guide/content.ts:601"
+    ]
+  },
+  {
+    "id": "x46685cff94a7",
+    "source": "Giải Puzzle",
+    "locations": [
+      "web/src/guide/content.ts:613"
+    ]
+  },
+  {
+    "id": "x22099c19e2a8",
+    "source": "Mở khóa học",
+    "locations": [
+      "web/src/guide/content.ts:626"
+    ]
+  },
+  {
+    "id": "xca95603c0a65",
+    "source": "Mở Xếp bàn cờ",
+    "locations": [
+      "web/src/guide/content.ts:652"
+    ]
+  },
+  {
+    "id": "x611a30efa02d",
+    "source": "Ghé Cửa hàng",
+    "locations": [
+      "web/src/guide/content.ts:665"
+    ]
+  },
+  {
+    "id": "xc01c89a7d700",
+    "source": "Vào Sảnh",
+    "locations": [
+      "web/src/guide/content.ts:678"
+    ]
+  },
+  {
+    "id": "xd5a9e6b6133e",
+    "source": "Chọn nhanh bộ mẫu (hoặc kéo-thả). Đối thủ chỉ biết tên, không biết quân nào giữ.",
+    "locations": [
+      "web/src/guide/content.ts:696"
+    ]
+  },
+  {
+    "id": "x632c93019f23",
+    "source": "Vào trận có sẵn 3 lá. Ăn quân tích năng lượng (3 điểm = rút 1 lá mới).",
+    "locations": [
+      "web/src/guide/content.ts:702"
+    ]
+  },
+  {
+    "id": "x30e9598548a0",
+    "source": "Chuột trái đi thường · chuột phải dùng kỹ năng · tránh ô có dấu ! sắp dính thời tiết.",
+    "locations": [
+      "web/src/guide/content.ts:708"
+    ]
+  },
+  {
+    "id": "x958f13c59c57",
+    "source": "MỚI",
+    "locations": [
+      "web/src/events/data.ts:354"
+    ]
+  },
+  {
+    "id": "x8de747de59fb",
+    "source": "SỬA LỖI",
+    "locations": [
+      "web/src/events/data.ts:359"
+    ]
+  },
+  {
+    "id": "x2590ed3c5a1e",
+    "source": "CÂN BẰNG",
+    "locations": [
+      "web/src/events/data.ts:430"
+    ]
+  },
+  {
+    "id": "x6fc79f4fe584",
+    "source": "Chào mừng tài khoản mới",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:21"
+    ]
+  },
+  {
+    "id": "x2cbea932618d",
+    "source": "Tài khoản của bạn đã sẵn sàng. Hệ thống sẽ tự động lưu điểm Elo, lịch sử ván đấu, Wpoint và tiến độ giải Puzzle/Khóa học của bạn.",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:24"
+    ]
+  },
+  {
+    "id": "x334f8608932c",
+    "source": "Bạn có thể bỏ qua giới thiệu này bất kỳ lúc nào và mở lại sau trong Sảnh hoặc Cài đặt.",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:25"
+    ]
+  },
+  {
+    "id": "xcae0674d9c45",
+    "source": "Tính năng nổi bật · WeirdChess",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:30"
+    ]
+  },
+  {
+    "id": "x1fd67955c0d4",
+    "source": "Chế độ Weird & Đấu Bot Weird",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:32"
+    ]
+  },
+  {
+    "id": "xd60bdabd0ba3",
+    "source": "Trải nghiệm cờ vua biến thể với 11 kỹ năng ẩn (Ability), 11 thẻ bài phép và 3 kiểu thời tiết động (Kỷ Băng Hà, Dung Nham, Thảm Hoạ).",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:33"
+    ]
+  },
+  {
+    "id": "x707dd6cca007",
+    "source": "Lần đầu vào chế độ Weird sẽ có tour tương tác riêng chỉ dẫn từng bước cách lắp kỹ năng, chọn bài và né thời tiết!",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:34"
+    ]
+  },
+  {
+    "id": "x01753dac998d",
+    "source": "Thi đấu trực tuyến",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:39"
+    ]
+  },
+  {
+    "id": "x95350700d0f7",
+    "source": "Sảnh Xếp hạng & Wpoint",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:41"
+    ]
+  },
+  {
+    "id": "xf3be9bdb4002",
+    "source": "Ghép trận trực tuyến với người chơi khác ở chế độ Cờ Cổ điển để tính điểm Elo và nhận Wpoint thưởng sau mỗi ván xếp hạng.",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:42"
+    ]
+  },
+  {
+    "id": "x84bcb3fed2c6",
+    "source": "Rèn luyện kỳ nghệ",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:47"
+    ]
+  },
+  {
+    "id": "xfc4646471c32",
+    "source": "Máy 13 mức Elo, HLV, Puzzle & Khóa học",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:49"
+    ]
+  },
+  {
+    "id": "xc0b11f23dcfa",
+    "source": "Luyện tập cùng Stockfish (400–3600 Elo), bật Huấn luyện viên (Coach) cảnh báo sai lầm & gợi ý 2 nấc, chinh phục chuỗi Puzzle Streak và 5 chặng Khóa học từ Khai cuộc đến Tàn cuộc.",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:50"
+    ]
+  },
+  {
+    "id": "x4d4a6ad98686",
+    "source": "Công cụ & Cửa hàng",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:55"
+    ]
+  },
+  {
+    "id": "x30aef2104649",
+    "source": "Phân tích, Xếp bàn cờ & Cửa hàng Skin",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:57"
+    ]
+  },
+  {
+    "id": "xcbcd375bb598",
+    "source": "Phân tích sâu mọi thế cờ bằng Stockfish, tự xếp bàn cờ (FEN), xem lại ván đã đấu và dùng Wpoint ghé Cửa hàng mở khóa các bộ Skin bàn cờ + hiệu ứng VFX đặc biệt.",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:58"
+    ]
+  },
+  {
+    "id": "xe5b3bf8bb439",
+    "source": "Thông báo & Cập nhật",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:63"
+    ]
+  },
+  {
+    "id": "xb4c15eacc7d5",
+    "source": "Sự kiện & Cập nhật mới",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:65"
+    ]
+  },
+  {
+    "id": "xb6e9ea0c6161",
+    "source": "Bảng bên phải sẽ hiển thị mọi sự kiện, mùa giải và bản cập nhật mới của WeirdChess. Bạn có thể thiết lập sẵn kỹ năng & thẻ bài trong mục Set up Weird ở menu trái.",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:66"
+    ]
+  },
+  {
+    "id": "xdf0e1c54080d",
+    "source": "Mở trang Set up Weird",
+    "locations": [
+      "web/src/guide/AccountOnboarding.tsx:67"
+    ]
+  },
+  {
+    "id": "x149eacfc9d9a",
+    "source": "Chế độ Weird · Chuẩn bị",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:9"
+    ]
+  },
+  {
+    "id": "x5526aeaf81b6",
+    "source": "Lắp 8 Kỹ năng (Ability) bí mật",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:11"
+    ]
+  },
+  {
+    "id": "x124abc768157",
+    "source": "Bạn có 8 ability khác nhau để gắn lên 16 quân cờ (bắt buộc ít nhất 4 Tốt; Vua chỉ lắp được nhóm Buff hoặc Range). Bạn có thể bấm chọn nhanh 3 bộ mẫu hoặc kéo-thả biểu tượng kỹ năng lên từng quân.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:12"
+    ]
+  },
+  {
+    "id": "x4d42bd634b77",
+    "source": "Mỗi ability chỉ kích hoạt tối đa 1 lần mỗi trận. Lắp khéo léo sẽ tạo nhiều bất ngờ cho đối thủ!",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:13"
+    ]
+  },
+  {
+    "id": "xe0b6ef123e0e",
+    "source": "Chế độ Weird · Ẩn thông tin",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:18"
+    ]
+  },
+  {
+    "id": "xe15e3ef6a6f6",
+    "source": "Thư viện 11 Ability & cơ chế suy luận",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:20"
+    ]
+  },
+  {
+    "id": "x27288a6af3c7",
+    "source": "Bấm vào bất kỳ kỹ năng nào trong thư viện để xem mô tả chi tiết và hình minh họa động. Khi vào trận, đối thủ chỉ biết tên 8 ability bạn mang — không biết quân nào giữ cho tới khi bạn kích hoạt.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:21"
+    ]
+  },
+  {
+    "id": "x5183a57c46a2",
+    "source": "Chế độ Weird · Tiếp theo",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:26"
+    ]
+  },
+  {
+    "id": "x64ddb37cf968",
+    "source": "Chuyển sang chọn bộ bài phép",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:28"
+    ]
+  },
+  {
+    "id": "x90cf086bc28c",
+    "source": "Khi bộ trang bị đã hợp lệ (không còn dòng báo đỏ), bấm nút này để xây bộ 20 thẻ bài phép mang vào trận.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:29"
+    ]
+  },
+  {
+    "id": "x22c3a905d0d9",
+    "source": "Chế độ Weird · Thẻ bài",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:36"
+    ]
+  },
+  {
+    "id": "x2f6c9ee7227e",
+    "source": "Xây bộ 20 Thẻ bài phép",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:38"
+    ]
+  },
+  {
+    "id": "x74840e40bec7",
+    "source": "Chọn tối đa 3 bản cho mỗi loại trong 11 thẻ bài, hoặc bấm \"Cân bằng\" / \"Mưu mẹo\" để điền nhanh. Phân biệt rõ lá Không tính nước (đánh xong vẫn đi cờ) và lá Tính nước (thay cho nước đi).",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:39"
+    ]
+  },
+  {
+    "id": "x3377740cab9f",
+    "source": "Vào trận bạn rút sẵn 3 lá, cầm tối đa 5 lá và tích năng lượng từ ăn quân (3 điểm = rút 1 lá).",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:40"
+    ]
+  },
+  {
+    "id": "x08164d5dfcc0",
+    "source": "Chế độ Weird · Đọc đối thủ",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:45"
+    ]
+  },
+  {
+    "id": "x18749cd819bc",
+    "source": "Xem trước bộ bài đối thủ",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:47"
+    ]
+  },
+  {
+    "id": "x69d4794e9452",
+    "source": "Danh sách 20 lá của đối thủ công khai ngay ở đây. Hãy chỉnh bộ bài của bạn để khắc chế (ví dụ mang Thanh Tẩy/Hạ Nhiệt chống Dung Nham, hoặc Lộ Diện chống Sương Mù và Trợ Quân).",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:48"
+    ]
+  },
+  {
+    "id": "x060c2c284593",
+    "source": "Trận đấu Weird · Bàn cờ",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:55"
+    ]
+  },
+  {
+    "id": "x115ee58068d1",
+    "source": "Đi cờ & kích hoạt Ability",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:57"
+    ]
+  },
+  {
+    "id": "x3c9b6fe217a8",
+    "source": "Chuột trái vào ô đích = đi nước thường (giữ nguyên ability). Khi một ô đến được bằng cả nước thường lẫn ability, hãy bấm chuột phải (hoặc giữ lâu trên điện thoại) vào ô đích để chọn đi bằng ability.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:58"
+    ]
+  },
+  {
+    "id": "x0eb0f6e95033",
+    "source": "Huy hiệu trên quân phe bạn: mờ = chưa lộ với đối thủ · sáng = đã lộ · mờ có gạch chéo đỏ = đã dùng.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:59"
+    ]
+  },
+  {
+    "id": "x106839554655",
+    "source": "Trận đấu Weird · Thời tiết",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:64"
+    ]
+  },
+  {
+    "id": "x86e0e4667d61",
+    "source": "Thời tiết động & ô cảnh báo (!)",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:66"
+    ]
+  },
+  {
+    "id": "xaa17d10491c3",
+    "source": "Mỗi trận có 1 kiểu Thời tiết (Kỷ Băng Hà, Dung Nham hoặc Thảm Hoạ). Trước 8–10 nước, các ô sắp dính sẽ gắn dấu (!). Bấm vào bất kỳ ô nào trên bàn cờ để xem chi tiết hiệu ứng ở ô đó.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:67"
+    ]
+  },
+  {
+    "id": "xe382e9056095",
+    "source": "Cẩn thận: Vua bị cháy đủ 5 tầng hoặc rơi xuống hố Sụp Đổ là thua ngay! Shield chưa dùng đỡ được 1 lần chết thời tiết.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:68"
+    ]
+  },
+  {
+    "id": "x5ed839122224",
+    "source": "Trận đấu Weird · Thẻ bài",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:73"
+    ]
+  },
+  {
+    "id": "x8d1c5fd010e8",
+    "source": "Dùng thẻ bài phép & Năng lượng",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:75"
+    ]
+  },
+  {
+    "id": "x14c377de5b5f",
+    "source": "Ăn quân tích năng lượng (3 điểm = 1 lá). Nháy đúp để xem hiệu ứng. Kéo thẻ vào ba hàng phía đối thủ để kích hoạt, rồi chọn ô sáng nếu lá cần mục tiêu. Tối đa 1 lá mỗi lượt và 10 lá cả trận.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:76"
+    ]
+  },
+  {
+    "id": "x07c74d965647",
+    "source": "Trận đấu Weird · Tra cứu",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:81"
+    ]
+  },
+  {
+    "id": "xc0ff93c7b07d",
+    "source": "Cần nhớ lại luật? Bấm nút ?",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:83"
+    ]
+  },
+  {
+    "id": "x77c139236a8c",
+    "source": "Nút ? trong giao diện ván đấu mở bảng tra cứu nhanh 11 Ability, 11 Thẻ bài, Thời tiết và Ký hiệu bất cứ lúc nào mà không làm gián đoạn ván đấu.",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:84"
+    ]
+  },
+  {
+    "id": "x6ff67c7dbeb5",
+    "source": "Mở trang hướng dẫn đầy đủ",
+    "locations": [
+      "web/src/guide/WeirdTour.tsx:85"
+    ]
+  },
+  {
+    "id": "x5637f66e4ddf",
+    "source": "Skin Huyền thoại",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:48"
+    ]
+  },
+  {
+    "id": "x219b08215e31",
+    "source": "Horrorfic Chess — 2 giao diện Ngày & Đêm",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:49"
+    ]
+  },
+  {
+    "id": "x3ded637c56f8",
+    "source": "Quân cờ Tử Địa, khung ấn đá cổ và hiệu ứng Nghi thức hồi sinh đã mở bán tại Shop.",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:50"
+    ]
+  },
+  {
+    "id": "xd0307fda434d",
+    "source": "Chế độ mới",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:57"
+    ]
+  },
+  {
+    "id": "x17c94e18ae4d",
+    "source": "WeirdChess — 11 Kỹ năng ẩn, 11 Thẻ bài & 3 Thời tiết",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:58"
+    ]
+  },
+  {
+    "id": "xa7727820881b",
+    "source": "Lắp bộ kỹ năng bí mật, tích năng lượng rút bài và làm chủ thời tiết ngay trong thực chiến.",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:59"
+    ]
+  },
+  {
+    "id": "x0064b80f70cf",
+    "source": "Chơi thử ngay →",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:61"
+    ]
+  },
+  {
+    "id": "xe19143544047",
+    "source": "Khóa học & Puzzle",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:66"
+    ]
+  },
+  {
+    "id": "x674161107c9a",
+    "source": "Tham gia Khóa học & chinh phục Puzzle Streak",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:67"
+    ]
+  },
+  {
+    "id": "x2f101bfbd55a",
+    "source": "Luyện ngay →",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:70"
+    ]
+  },
+  {
+    "id": "x055c573b65f2",
+    "source": "Bản cập nhật mới",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:75"
+    ]
+  },
+  {
+    "id": "x2d4e80403a59",
+    "source": "Tin cập nhật mới nhất — Skin Nhật Nguyệt & Set up Weird",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:76"
+    ]
+  },
+  {
+    "id": "xa061ff6938c8",
+    "source": "Mở bán skin Huyền thoại Nhật Nguyệt Thần Điện, nâng cấp Shop, âm thanh Weird & bảng sự kiện.",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:77"
+    ]
+  },
+  {
+    "id": "xecb62b3b9a85",
+    "source": "Xem chi tiết →",
+    "locations": [
+      "web/src/guide/LobbyShowcaseStrip.tsx:79"
+    ]
+  },
+  {
+    "id": "x204d121c53c0",
+    "source": "Xin chào {0}!",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "xf889162d48ce",
+    "source": "kỳ thủ",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "x49c73a3150d7",
+    "source": "Tất cả",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "x5293d03c5908",
+    "source": "Cập nhật",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "x865093e95eae",
+    "source": "Tính năng",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "x66cb299cfd8f",
+    "source": "Hệ thống",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "x1fc91201eedb",
+    "source": "Skin",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "x3b2ead5907d0",
+    "source": "Ảnh {0}",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "xeb91f332fc67",
+    "source": "{0} / {1}",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "x78fb91f3ebaf",
+    "source": "Bạn có {0} thông báo chưa đọc",
+    "locations": [
+      "ui runtime:0"
+    ]
+  },
+  {
+    "id": "xe5501d9013d4",
+    "source": "Tiến độ của bạn: {0}/{1} Puzzle · Streak {2} · {3}/{4} bài Khóa học.",
+    "locations": [
+      "runtime templates"
+    ]
+  },
+  {
+    "id": "x7e3c9a4be4f3",
+    "source": "{0}/{1} Puzzle · Streak {2}",
+    "locations": [
+      "runtime templates"
+    ]
+  },
+  {
+    "id": "x45bdbf59e7f8",
+    "source": "Lá bài {0}",
+    "locations": [
+      "runtime templates"
+    ]
+  },
+  {
+    "id": "xfde73e03f6fe",
+    "source": "Phát trailer",
+    "locations": [
+      "web/src/shop/cutscenes/TrailerPlayer.tsx"
+    ]
+  },
+  {
+    "id": "x0bc48d76e56e",
+    "source": "Tạm dừng trailer",
+    "locations": [
+      "web/src/shop/cutscenes/TrailerPlayer.tsx"
+    ]
+  },
+  {
+    "id": "x09278a525f99",
+    "source": "Bật tiếng trailer",
+    "locations": [
+      "web/src/shop/cutscenes/TrailerPlayer.tsx"
+    ]
+  },
+  {
+    "id": "x6e378e570f5e",
+    "source": "Tắt tiếng trailer",
+    "locations": [
+      "web/src/shop/cutscenes/TrailerPlayer.tsx"
+    ]
+  },
+  {
+    "id": "x7435df99b833",
+    "source": "Phục Sinh",
+    "locations": [
+      "web/src/guide/content.ts:336"
+    ]
+  },
+  {
+    "id": "xdd9ef1dc9aca",
+    "source": "Đặc biệt",
+    "locations": [
+      "web/src/guide/content.ts:339"
+    ]
+  },
+  {
+    "id": "x2a8ad035a67a",
+    "source": "Gắn dấu 1 quân (2 lượt): ăn lại kẻ giết để hồi sinh",
+    "locations": [
+      "web/src/guide/content.ts:340"
+    ]
+  },
+  {
+    "id": "x7c7b539e9dc3",
+    "source": "Chọn 1 quân mình (trừ Vua, không đóng băng) mang dấu Phục Sinh 2 lượt. Nếu quân đó bị ăn, ăn lại đúng quân địch đã giết nó trong 3 lượt sẽ chọn 1 ô trống quanh ô chết để phục sinh (mất ability), sau đó phe ta mất 1 lượt kế (trừ khi đang bị chiếu).",
+    "locations": [
+      "web/src/guide/content.ts:341"
+    ]
+  },
+  {
+    "id": "x66c457317af6",
+    "source": "Băng Lạnh (1–3)",
+    "locations": [
+      "web/src/guide/content.ts:475"
+    ]
+  },
+  {
+    "id": "xf88c2c0afad9",
+    "source": "Bị Băng Lạnh từ Hạ Nhiệt: giới hạn tầm đi/ăn trong phạm vi tối đa 2 ô.",
+    "locations": [
+      "web/src/guide/content.ts:475"
+    ]
+  },
+  {
+    "id": "x03e5d5371de2",
+    "source": "Dấu Phục Sinh",
+    "locations": [
+      "web/src/guide/content.ts:477"
+    ]
+  },
+  {
+    "id": "x3a355d1fd5c2",
+    "source": "Quân đang mang dấu Phục Sinh trong n lượt phe ta; nếu bị ăn, ăn lại kẻ giết để hồi sinh.",
+    "locations": [
+      "web/src/guide/content.ts:477"
+    ]
+  },
+  {
+    "id": "xedf9acd25d91",
+    "source": "Mục tiêu Phục Sinh",
+    "locations": [
+      "web/src/guide/content.ts:478"
+    ]
+  },
+  {
+    "id": "x48588bed06cc",
+    "source": "Quân địch đã ăn quân mang dấu Phục Sinh: ăn lại quân này trong n lượt để kích hoạt hồi sinh.",
+    "locations": [
+      "web/src/guide/content.ts:478"
+    ]
+  }
+]

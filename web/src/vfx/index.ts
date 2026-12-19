@@ -1,3 +1,4 @@
+import { APPROVED_CARD_LOOPS, APPROVED_CARD_SHOTS } from './approvedCards';
 import { AMBIENT, ONE_SHOT, WARN, WARN_SKILLS, warnLevel } from './effects';
 import { emblem } from './pixelfx/fx/weird/warn-frame.js';
 import { BOARD, type Cell, CELL, type Effect, type Img, type Paint, type Sprite } from './pixels';
@@ -12,17 +13,22 @@ export type Target = HTMLCanvasElement | { under: HTMLCanvasElement; over: HTMLC
 export type PlayOptions = {
   /** Wait before playing (ms). The game passes 180 so effects start after the piece slide ends. */
   delayMs?: number;
+  /** Shared performance.now() timestamp, e.g. when a turn started. */
+  startAt?: number;
   /**
    * Sprite of the piece the effect is about (40 x 40 native, opaque pixels only), for effects that
    * redraw the piece, such as 'death.burned'. The caller removes the piece when the effect starts.
    */
   sprite?: CanvasImageSource;
+  signal?: AbortSignal;
 };
 
 export const ONE_SHOT_NAMES: readonly string[] = Object.keys(ONE_SHOT);
 export const AMBIENT_NAMES: readonly string[] = Object.keys(AMBIENT);
 
 const STILL_MS = 300;
+
+const spriteCache = new WeakMap<HTMLImageElement, Sprite | null>();
 
 type Layer = {
   effect: Effect; cells: Cell[]; start: number; delay: number; once: boolean; still: boolean;
@@ -108,7 +114,8 @@ class Stage {
   }
 
   private animated() {
-    return [...this.layers].some((l) => !l.still || l.once);
+    const now=performance.now();
+    return [...this.layers].some((l) => !l.still || l.once || l.start+l.delay>now);
   }
 
   private kick() {
@@ -164,7 +171,7 @@ class Stage {
         }
         if (t < 0) continue;
         live.push({ layer, frame: layer.still ? effect.still : Math.floor((t * effect.fps) / 1000) });
-      } else {
+      } else if (t>=0) {
         live.push({ layer, frame: layer.still ? effect.still : Math.floor((Math.max(0, t) * effect.fps) / 1000) % effect.frames });
       }
     }
@@ -188,19 +195,42 @@ function cellsOf(squares: string[], board: Board): Cell[] {
   return squares.map((s) => cellOf(s, board.orientation)).filter((c): c is Cell => c !== null);
 }
 
+/** Warm a one-shot's baked artwork before synchronizing its first frame with sound. */
+export function prepareEffect(name: string, squares: string[], board: Board, image?: CanvasImageSource): void {
+  const effect = ONE_SHOT[name] ?? APPROVED_CARD_SHOTS[name];
+  if (!effect || effectsOff()) return;
+  const cells = cellsOf(squares, board);
+  if (!cells.length) return;
+  const sprite = image ? effectSprite(image) ?? undefined : undefined;
+  const noop = () => {};
+  effect.draw({ cells, frame: 0, sprite, under: noop, over: noop, underImage: canvasOf, overImage: canvasOf });
+}
+
+function effectSprite(image: CanvasImageSource): Sprite | null {
+  if (!(image instanceof HTMLImageElement)) return readSprite(image);
+  if (spriteCache.has(image)) return spriteCache.get(image) ?? null;
+  const sprite = readSprite(image);
+  spriteCache.set(image, sprite);
+  return sprite;
+}
+
 /** One-shot effect, e.g. 'ability.bash', 'weather.rock'. Unknown names are ignored. Resolves when it ends. */
 export function playEffect(target: Target, name: string, squares: string[], board: Board, options: PlayOptions = {}): Promise<void> {
-  const effect = ONE_SHOT[name];
-  if (!effect || effectsOff()) return Promise.resolve();
+  const effect = ONE_SHOT[name] ?? APPROVED_CARD_SHOTS[name];
+  if (!effect || effectsOff() || options.signal?.aborted) return Promise.resolve();
   const cells = cellsOf(squares, board);
   const stage = cells.length ? stageOf(target, board) : null;
   if (!stage) return Promise.resolve();
-  const sprite = options.sprite ? readSprite(options.sprite) ?? undefined : undefined;
+  const sprite = options.sprite ? effectSprite(options.sprite) ?? undefined : undefined;
   return new Promise<void>((resolve) => {
-    stage.add({
+    let stop: () => void = () => {};
+    const abort=()=>{stop();done();};
+    const done=()=>{options.signal?.removeEventListener('abort',abort);resolve();};
+    stop=stage.add({
       effect, cells, sprite, once: true, still: reducedMotion(),
-      start: performance.now(), delay: options.delayMs ?? 0, done: resolve,
+      start: options.startAt ?? performance.now(), delay: options.delayMs ?? 0, done,
     });
+    options.signal?.addEventListener('abort',abort,{once:true});
   });
 }
 
@@ -209,14 +239,14 @@ export function playEffect(target: Target, name: string, squares: string[], boar
  * 'weather.wall' draws frost over the piece: pass that square's piece as `sprite` (one call per square), or
  * leave it out for an empty square.
  */
-export function startAmbient(target: Target, name: string, squares: string[], board: Board, options: Pick<PlayOptions, 'sprite'> = {}): () => void {
-  const effect = AMBIENT[name];
+export function startAmbient(target: Target, name: string, squares: string[], board: Board, options: Pick<PlayOptions, 'sprite' | 'startAt'> = {}): () => void {
+  const effect = AMBIENT[name] ?? APPROVED_CARD_LOOPS[name];
   if (!effect || effectsOff()) return () => {};
   const cells = cellsOf(squares, board);
   const stage = cells.length ? stageOf(target, board) : null;
   if (!stage) return () => {};
-  const sprite = options.sprite ? readSprite(options.sprite) ?? undefined : undefined;
-  return stage.add({ effect, cells, sprite, once: false, still: reducedMotion(), start: performance.now(), delay: 0 });
+  const sprite = options.sprite ? effectSprite(options.sprite) ?? undefined : undefined;
+  return stage.add({ effect, cells, sprite, once: false, still: reducedMotion() || effect.frames===1, start: options.startAt ?? performance.now(), delay: 0 });
 }
 
 /**

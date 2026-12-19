@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import { BROWSER_ANALYSIS_MAX_DEPTH } from '../analysis/settings';
 import type { MessageKey } from '../i18n/messages/vi';
 import type { Promotion } from 'shared';
 
@@ -24,7 +25,8 @@ export type LevelSettings = {
   skill: number;
   limitStrength: boolean;
   uciElo?: number;
-  go: string;
+  /** Giới hạn kép: dừng khi đạt độ sâu mục tiêu hoặc hết ngân sách, tuỳ điều kiện nào đến trước. */
+  go: `go depth ${14 | 15} movetime ${number}`;
   multipv: number;
   /** Độ mất điểm centipawn tối đa chấp nhận khi chọn nước phụ ở Elo thấp. */
   maxCpLoss: number;
@@ -32,8 +34,6 @@ export type LevelSettings = {
   pvWeights: readonly number[];
   /** Số nửa nước tối đa sử dụng sách khai cuộc (mặc định 6 cho Elo >= 1000). */
   bookPlies?: number;
-  /** Độ trễ tối thiểu khi hiển thị nước máy đi (ms). */
-  thinkMs?: number;
 };
 
 export const GUEST_ELO_LIMIT = 1400;
@@ -49,7 +49,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo400.tagline",
     skill: 0,
     limitStrength: false,
-    go: 'go depth 1',
+    go: 'go depth 14 movetime 1800',
     multipv: 18,
     maxCpLoss: 650,
     pvWeights: equalWeights(18),
@@ -60,7 +60,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo600.tagline",
     skill: 1,
     limitStrength: false,
-    go: 'go depth 2',
+    go: 'go depth 14 movetime 1800',
     multipv: 15,
     maxCpLoss: 500,
     pvWeights: equalWeights(15),
@@ -71,7 +71,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo800.tagline",
     skill: 3,
     limitStrength: false,
-    go: 'go depth 3',
+    go: 'go depth 14 movetime 1800',
     multipv: 12,
     maxCpLoss: 420,
     pvWeights: equalWeights(12),
@@ -82,7 +82,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo1000.tagline",
     skill: 5,
     limitStrength: false,
-    go: 'go depth 4',
+    go: 'go depth 14 movetime 1800',
     multipv: 9,
     maxCpLoss: 350,
     pvWeights: equalWeights(9),
@@ -94,7 +94,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 8,
     limitStrength: true,
     uciElo: STOCKFISH_MIN_ELO,
-    go: 'go movetime 250',
+    go: 'go depth 14 movetime 2000',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -106,7 +106,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 10,
     limitStrength: true,
     uciElo: 1400,
-    go: 'go movetime 300',
+    go: 'go depth 14 movetime 2000',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -118,7 +118,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 12,
     limitStrength: true,
     uciElo: 1500,
-    go: 'go movetime 350',
+    go: 'go depth 14 movetime 2000',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -130,7 +130,7 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 16,
     limitStrength: true,
     uciElo: 1800,
-    go: 'go movetime 650',
+    go: 'go depth 15 movetime 2200',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
@@ -142,11 +142,10 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2200,
-    go: 'go movetime 800',
+    go: 'go depth 15 movetime 2200',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
-    thinkMs: 340,
     bookPlies: 8,
   },
   elo2500: {
@@ -156,11 +155,10 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2500,
-    go: 'go movetime 900',
+    go: 'go depth 15 movetime 2300',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
-    thinkMs: 320,
     bookPlies: 8,
   },
   elo2800: {
@@ -170,11 +168,10 @@ export const LEVELS: Record<Level, LevelSettings> = {
     skill: 20,
     limitStrength: true,
     uciElo: 2800,
-    go: 'go movetime 1200',
+    go: 'go depth 15 movetime 2500',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
-    thinkMs: 280,
     bookPlies: 10,
   },
   elo3200: {
@@ -183,11 +180,10 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo3200.tagline",
     skill: 20,
     limitStrength: false,
-    go: 'go movetime 1500',
+    go: 'go depth 15 movetime 2700',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
-    thinkMs: 240,
     bookPlies: 10,
   },
   elo3600: {
@@ -196,11 +192,10 @@ export const LEVELS: Record<Level, LevelSettings> = {
     tagline: "botLevel.elo3600.tagline",
     skill: 20,
     limitStrength: false,
-    go: 'go movetime 2200',
+    go: 'go depth 15 movetime 3000',
     multipv: 1,
     maxCpLoss: 0,
     pvWeights: [1],
-    thinkMs: 200,
     bookPlies: 12,
   },
 };
@@ -212,7 +207,14 @@ export const LEGACY_LEVELS: Record<string, Level> = {
   hard: 'elo2200',
 };
 
-export type EngineMove = { from: string; to: string; promotion?: Promotion };
+export type EngineMove = {
+  from: string;
+  to: string;
+  promotion?: Promotion;
+  /** Điểm theo phía máy của chính nước được chọn, không phải của PV tốt nhất nếu khác nước. */
+  score?: Score;
+  depth?: number;
+};
 
 /** Điểm theo phía đang đến lượt: cp = 1/100 tốt, mate = số nước đến chiếu hết. */
 export type Score = { cp: number } | { mate: number };
@@ -243,10 +245,15 @@ export type Engine = {
     fen?: string,
     random?: () => number,
     goOverride?: string,
+    options?: Pick<AnalyseOptions, 'signal' | 'onProgress'>,
   ): Promise<EngineMove>;
   analyse(
     uciMoves: readonly string[], depth: number, multipv?: number, fen?: string, options?: AnalyseOptions,
   ): Promise<Analysis>;
+  /** Finish the UCI handshake without searching. */
+  warmup?(): Promise<void>;
+  /** Apply the Bot profile before any turn or game clock starts. */
+  prepareBot?(level: LevelSettings): Promise<void>;
   newGame?(): Promise<void>;
   stop(): void;
   close(): void;
@@ -336,14 +343,23 @@ function collectAnalysis(expected: number, onProgress?: (partial: Analysis) => v
         if (depth >= 6 && depth > previousDepth) onProgress?.(result);
       }
     },
-    result(best: string | null): Analysis {
+    result(best: string | null): Analysis | null {
       const snapshot = complete ?? partial;
       if (snapshot) return snapshot;
       return top
         ? { best, lines: [], score: top.line.score, depth: top.depth, ...(top.line.wdl && { wdl: top.line.wdl }) }
-        : { best, lines: [], score: { cp: 0 } };
+        : null;
     },
   };
+}
+
+// Only a tactical request can increase a profile's normal depth.
+function playingCommand(level: LevelSettings, override?: string): string {
+  const depth = /^go depth 16\b/.test(override ?? '') ? 16 : level.go.startsWith('go depth 15 ') ? 15 : 14;
+  const budget = override?.match(/\b(?:movetime|nodes)\s+\d+\b/)?.[0]
+    ?? level.go.match(/\bmovetime \d+\b/)?.[0]
+    ?? 'movetime 1800';
+  return `go depth ${depth} ${budget}`;
 }
 
 function position(uciMoves: readonly string[], fen?: string): string {
@@ -354,7 +370,7 @@ function position(uciMoves: readonly string[], fen?: string): string {
 const positiveInteger = (value: number | undefined) => value !== undefined && Number.isSafeInteger(value) && value > 0;
 
 /** Serializes searches and drains their bestmove before reusing the UCI worker. */
-export function createEngine(worker: UciWorker): Engine {
+export function createEngine(worker: UciWorker, { maxAnalysisDepth }: { maxAnalysisDepth?: number } = {}): Engine {
   let pending: { read(line: string): void; reject(error: Error): void } | undefined;
   let failure: Error | undefined;
   let stopSearch: (() => void) | undefined;
@@ -408,8 +424,15 @@ export function createEngine(worker: UciWorker): Engine {
   }
 
   let supportsWdl = false;
+  let minElo = STOCKFISH_MIN_ELO;
+  let maxElo = STOCKFISH_MAX_ELO;
   const initialized = request('uci', 'uciok', (line) => {
     if (line.startsWith('option name UCI_ShowWDL ')) supportsWdl = true;
+    const elo = /^option name UCI_Elo .* min (\d+) max (\d+)/.exec(line);
+    if (elo && Number(elo[1]) <= Number(elo[2])) {
+      minElo = Number(elo[1]);
+      maxElo = Number(elo[2]);
+    }
   }).then(async () => {
     if (supportsWdl) worker.postMessage('setoption name UCI_ShowWDL value true');
     await reset();
@@ -453,23 +476,40 @@ export function createEngine(worker: UciWorker): Engine {
     }
   }
 
+  let configuredBot: LevelSettings | undefined;
+  async function configureBot(level: LevelSettings) {
+    if (configuredBot === level) return;
+    worker.postMessage(`setoption name UCI_LimitStrength value ${level.limitStrength}`);
+    if (level.limitStrength) {
+      const elo = Math.round(level.uciElo ?? level.elo);
+      const bounded = Math.max(minElo, Math.min(maxElo, elo));
+      worker.postMessage(`setoption name UCI_Elo value ${bounded}`);
+    }
+    worker.postMessage(`setoption name Skill Level value ${level.skill}`);
+    worker.postMessage(`setoption name MultiPV value ${level.multipv}`);
+    await ready();
+    configuredBot = level;
+  }
+
   return {
-    bestMove(uciMoves, level, fen, random = Math.random, goOverride) {
+    warmup: () => initialized,
+    prepareBot: (level) => enqueue(() => configureBot(level)),
+    bestMove(uciMoves, level, fen, random = Math.random, goOverride, options) {
       return enqueue(async () => {
-        worker.postMessage(`setoption name UCI_LimitStrength value ${level.limitStrength}`);
-        if (level.limitStrength) {
-          const elo = Math.round(level.uciElo ?? level.elo);
-          const bounded = Math.max(STOCKFISH_MIN_ELO, Math.min(STOCKFISH_MAX_ELO, elo));
-          worker.postMessage(`setoption name UCI_Elo value ${bounded}`);
-        }
-        worker.postMessage(`setoption name Skill Level value ${level.skill}`);
-        worker.postMessage(`setoption name MultiPV value ${level.multipv}`);
-        await ready();
-        const report = collectAnalysis(lineCount(uciMoves, fen, level.multipv));
-        const best = await search(goOverride ?? level.go, position(uciMoves, fen), report.read);
+        const { signal, onProgress } = options ?? {};
+        signal?.throwIfAborted();
+        await configureBot(level);
+        const report = collectAnalysis(lineCount(uciMoves, fen, level.multipv), onProgress);
+        const best = await search(playingCommand(level, goOverride), position(uciMoves, fen), report.read, signal);
         if (!best) throw new Error('Stockfish did not return a legal move');
-        const move = pickWeightedMove(report.result(best).lines, best, level, random);
-        return { from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] as Promotion | undefined };
+        const snapshot = report.result(best);
+        const lines = snapshot?.lines ?? [];
+        const move = pickWeightedMove(lines, best, level, random);
+        const chosen = lines.find((line) => line.moves[0] === move);
+        return {
+          from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] as Promotion | undefined,
+          ...(chosen && { score: chosen.score, depth: snapshot?.depth }),
+        };
       });
     },
     analyse(uciMoves, depth, multipv = 1, fen, options) {
@@ -477,15 +517,21 @@ export function createEngine(worker: UciWorker): Engine {
         const { signal, nodes, movetime, onProgress } = options ?? {};
         signal?.throwIfAborted();
         const report = collectAnalysis(lineCount(uciMoves, fen, multipv), onProgress);
+        configuredBot = undefined;
         worker.postMessage('setoption name UCI_LimitStrength value false');
         worker.postMessage('setoption name Skill Level value 20');
         worker.postMessage(`setoption name MultiPV value ${multipv}`);
         await ready();
-        const go = positiveInteger(nodes) ? `go nodes ${nodes}`
-          : positiveInteger(movetime) ? `go movetime ${movetime}`
-            : `go depth ${depth}`;
+        const budget = positiveInteger(nodes) ? ` nodes ${nodes}`
+          : positiveInteger(movetime) ? ` movetime ${movetime}` : '';
+        // Only the browser passes a ceiling. Offline reference jobs keep their original limits.
+        const go = maxAnalysisDepth === undefined
+          ? budget ? `go${budget}` : `go depth ${depth}`
+          : `go depth ${positiveInteger(depth) ? Math.min(depth, maxAnalysisDepth) : maxAnalysisDepth}${budget}`;
         const best = await search(go, position(uciMoves, fen), report.read, signal);
-        return report.result(best);
+        const result = report.result(best);
+        if (!result?.depth) throw new Error('Stockfish did not return a scored depth');
+        return result;
       });
     },
     newGame: () => enqueue(reset),
@@ -499,5 +545,5 @@ export function createEngine(worker: UciWorker): Engine {
 
 export function loadStockfish(): Engine {
   const url = `${import.meta.env.BASE_URL}stockfish/stockfish.js`;
-  return createEngine(new Worker(url) as unknown as UciWorker);
+  return createEngine(new Worker(url) as unknown as UciWorker, { maxAnalysisDepth: BROWSER_ANALYSIS_MAX_DEPTH });
 }

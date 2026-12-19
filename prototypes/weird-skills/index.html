@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Phòng thử luật · WeirdChess</title>
+<style>
+:root{--bg:#121715;--panel:#1c2521;--ink:#edf1e4;--muted:#afc0b6;--outline:#465b51;--accent:#d9edab;--light:#aab99a;--dark:#4c6959;--black:#142b22;--white:#f9f4de;--sqFocus:#ffeb9c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:42px 24px 48px}.micro{margin:0;font:650 .76rem/1.4 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}h1{margin:8px 0;font-size:clamp(2.15rem,6vw,3.65rem);line-height:1.04;letter-spacing:-.044em}header>p:last-child{max-width:48rem;margin:12px 0 25px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}.box{background:var(--panel);border:1px solid var(--outline);box-shadow:4px 4px 0 #0b100e;padding:16px}h2{font-size:1.11rem;line-height:1.3;margin:0 0 10px}.control{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}select,button:not(.cell){font:inherit;background:#243731;color:var(--ink);border:1px solid #587565;border-radius:3px;min-height:42px;padding:7px 10px}select{max-width:100%;width:100%}button:not(.cell):hover{background:#3b594a}button:disabled,select:disabled{opacity:.55;cursor:not-allowed}button:not(:disabled),select:not(:disabled){cursor:pointer}:focus-visible{outline:3px solid var(--sqFocus);outline-offset:2px}#status{font-weight:750;min-height:25px;color:var(--accent)}#ready{margin:0 0 7px;color:var(--muted);font-size:.88rem}#desc,#hints{color:var(--muted);line-height:1.46}.arena{display:grid;grid-template-columns:1.05rem minmax(0,1fr);grid-template-rows:auto 1.2rem;gap:4px;max-width:556px;margin:auto}.files,.ranks{font:650 .69rem/1 ui-monospace,monospace;color:var(--muted);display:grid;text-align:center}.files{grid-column:2;grid-template-columns:repeat(8,1fr);align-items:center}.ranks{grid-column:1;grid-row:1;grid-template-rows:repeat(8,1fr);align-items:center}.board{grid-column:2;grid-row:1;width:100%;aspect-ratio:1;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));border:3px solid #91a194;background:#101715}.board-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}.cell{display:grid;place-items:center;position:relative;padding:0;border:0;border-radius:0;min-width:0;min-height:0;background:var(--light);color:var(--black);touch-action:manipulation}.cell.dark{background:var(--dark)}.cell:focus-visible{outline-offset:-3px;z-index:2}.cell.selected{box-shadow:inset 0 0 0 3px var(--accent)}.cell.legal::after{content:"";position:absolute;z-index:1;width:27%;aspect-ratio:1;background:#0c201a;border:2px solid var(--sqFocus);border-radius:50%;opacity:.9;pointer-events:none}.cell.legal.occupied::after{width:80%;background:none;border-width:3px}.piece{font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif;font-size:clamp(17px,6.1vw,46px);line-height:1;pointer-events:none}.piece[data-color=w]{color:var(--white);text-shadow:-1px 0 #15271f,0 1px #15271f,1px 0 #15271f,0 -1px #15271f}.piece[data-color=b]{color:#172722;text-shadow:0 1px #e2f5bf}.badge{position:absolute;right:1px;top:1px;font:800 clamp(.46rem,1.45vw,.62rem)/1 ui-monospace,monospace;color:white;background:#24332d;padding:2px;max-width:96%;overflow:hidden;pointer-events:none}.badge.active{background:#824426}.legend,.help{font-size:.86rem;color:var(--muted);margin:9px 0 0}#moveNotice{color:var(--accent);min-height:1.6em;margin:12px 0 6px;font-size:.94rem}.lead{padding-bottom:14px;border-bottom:1px solid var(--outline);margin-bottom:15px}#log{padding:0 0 0 23px;margin:4px 0 8px;max-height:230px;overflow:auto;font-size:.9rem}#log li{margin:4px 0}#logEmpty{color:var(--muted);font-size:.9rem}.reset{margin-left:auto}.logHead{display:flex;justify-content:space-between;gap:8px;align-items:center}.logHead h2{margin:0}@media(max-width:750px){main{padding:24px 12px 32px}.layout{grid-template-columns:1fr;gap:13px}.box{padding:12px}header>p:last-child{margin-bottom:17px}.layout>.box:last-child{padding-top:14px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+.weather-info{color:var(--muted);font-size:.86rem;margin:9px 0 0}
+.weather-key{display:flex;gap:.33rem .85rem;align-items:center;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.weather-key li{display:flex;align-items:center;gap:.3rem}
+.weather-key p,.weather-info p{margin:.28rem 0}
+.weather-mark{display:inline-grid;place-items:center;width:1.15em;height:1.15em;border:1px solid currentColor;font:800 1em/1 ui-monospace,monospace;color:#f0fbdb;background:#182820}
+.weather-mark.acid{color:#e8ff9a;background:#394900;border-radius:50%}
+.weather-mark.corrosion{color:#ffe2d7;background:#682416;border-radius:2px}
+.weather-mark.vaccine{color:#c6fbff;background:#095059;border-radius:2px}
+.cell .weather-mark{position:absolute;bottom:2px;left:2px;font-size:clamp(.58rem,2.45vw,.90rem);pointer-events:none}
+.cell.weather-acid{box-shadow:inset 0 -2px #95af48}
+.cell.weather-corrosion{box-shadow:inset 0 -2px #a85236}
+.cell.weather-vaccine{box-shadow:inset 0 -2px #7fcada}
+.cell.selected{box-shadow:inset 0 0 0 3px var(--accent)}
+.cell .badge.weather-count{font-size:clamp(.50rem,1.85vw,.69rem);background:#15251d;color:#fff6ce;white-space:nowrap}
+@media(max-width:380px){.cell .weather-mark{bottom:1px;left:1px}.cell .badge.weather-count{padding:2px 1px}}
+.gate-mark{position:absolute;left:2px;bottom:2px;background:#352048;color:#fff2f8;border:1px solid #f4b7ff;border-radius:50%;font:800 clamp(.55rem,1.8vw,.86rem)/1.12 ui-monospace,monospace;padding:.08em .3em;pointer-events:none}.cell.gated{box-shadow:inset 0 0 0 2px #a468bd}.cell.selected{box-shadow:inset 0 0 0 3px var(--accent)}.cell.arrived{outline:3px solid #ffd2ff;outline-offset:-4px;animation:arrive .4s ease-out}@keyframes arrive{from{filter:brightness(1.65)}to{filter:none}}@media(prefers-reduced-motion:reduce){.cell.arrived{animation:none}}#gateReadout{color:#edd5f1}.forecast{margin:0 0 12px;border:1px solid #cd9658;background:#382919;color:#ffe0a1;padding:8px 10px;font-size:.88rem;line-height:1.4}.cell.forecast-king{outline:3px dashed #4d2500;outline-offset:-4px}.cell.forecast-source{box-shadow:inset 0 0 0 3px #a36012}.cell.selected.forecast-source{box-shadow:inset 0 0 0 3px var(--accent)}.shield-option{margin:10px 0;border:1px solid #5d786a;background:#23332a;padding:8px 10px}.shield-option p{font-size:.85rem;line-height:1.35;margin:5px 0;color:#d9e8d9}#sacrifice[aria-pressed=true]{background:#6d4627;border-color:#f6ba75;color:#fff5df}.cell.sacrifice-target.legal::after{border-color:#ffe1a9;background:#913d35}.cell.sacrifice-target.legal.occupied::after{background:transparent;border-color:#943a22;box-shadow:0 0 0 1px #ffe1a9}</style></head><body><main>
+<header><p class="micro">WeirdChess / Prototype · local</p><h1>Phòng thử luật</h1><p>Thử Khiên, Phản Chấn, Break, Dịch Bệnh và Lỗ Sâu trực tiếp trên bàn cờ. Nền thử riêng, không kết nối tài khoản, máy chủ hay dữ liệu ván thật.</p></header>
+<div class="layout">
+<section class="box" aria-labelledby="boardTitle"><h2 id="boardTitle">Bàn cờ kiểm thử</h2><p id="ready" role="status">Đang nạp engine thử nghiệm…</p><div id="status" aria-live="polite"></div><p id="forecast" class="forecast" role="status" hidden></p><div class="arena"><div class="ranks" id="ranks" aria-hidden="true"></div><div id="board" class="board" role="grid" aria-label="Bàn cờ thử luật" aria-describedby="help"></div><div class="files" id="files" aria-hidden="true"></div></div><p class="legend">Kh = Khiên · PC = Phản Chấn · Br = Break · ! = Trạng thái đang áp dụng</p><div class="weather-info" id="weatherInfo" hidden><ul class="weather-key" aria-label="Ký hiệu ô thời tiết"><li><span class="weather-mark acid" aria-hidden="true">◆</span>Mưa Axit</li><li><span class="weather-mark corrosion" aria-hidden="true">#</span>Khói Ăn Mòn</li><li><span class="weather-mark vaccine" aria-hidden="true">+</span>Vắc-xin</li></ul><p>A = axit (tối đa 6) · Đ = độc · ! = trạng thái khác.</p><p id="weatherPly" aria-live="polite"></p></div><div id="portalInfo" class="weather-info" hidden><p><strong>Lỗ Sâu</strong> · Hai đầu cùng chữ là một cặp.</p><p id="gateReadout" aria-live="polite"></p></div><p class="help" id="help">Chọn quân rồi chọn ô đích. Bàn phím: phím mũi tên, Enter hoặc Space để chọn; Esc để bỏ chọn.</p><div id="sacrificeBox" class="shield-option" hidden><button type="button" id="sacrifice" aria-pressed="false">Tự phá Khiên để chiếu</button><p id="sacrificeHint"></p></div><p id="moveNotice" role="status"></p></section>
+<section class="box" aria-labelledby="scenarioTitle"><div class="lead"><h2 id="scenarioTitle"><label for="scenario">Thế cờ dựng sẵn</label></h2><select id="scenario" disabled><option>Chưa nạp các thế cờ</option></select>
+<div class="control"><button type="button" id="mirror" aria-pressed="false" disabled>Đảo màu</button><button type="button" class="reset" id="reset" disabled>Chơi lại</button></div><p id="desc"></p><p id="hints"></p></div>
+<div class="logHead"><h2>Nhật ký nước đi</h2><button type="button" id="clear" disabled>Xóa nhật ký</button></div><p id="logEmpty">Chưa có nước đi.</p><ol id="log" aria-label="Các nước đã đi"></ol></section>
+</div></main>
+<script src="engine.js"></script>
+<script>
+"use strict";
+(() => {
+const $=id=>document.getElementById(id), board=$("board"), notice=$("moveNotice"), picker=$("scenario"), status=$("status"), ready=$("ready"), logfile=$("log"), clear=$("clear");
+const name={p:"Tốt",n:"Mã",b:"Tượng",r:"Xe",q:"Hậu",k:"Vua",z:"Quân trung lập"}, symbols={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚",z:"◆"}, player={w:"Trắng",b:"Đen"}, order=[..."abcdefgh"];
+let landing=null,sacrifice=false;let lab=window.WeirdLawLab, game, selected=null, mirrored=false, focusIndex=0, items=[];
+const text=(element,s)=>{element.textContent=s??"";};
+const html=(tag,c,s)=>{const el=document.createElement(tag);if(c)el.className=c;text(el,s);return el;};
+const key=ability=>({shield:"Kh",retaliation:"PC",retaliate:"PC",counter:"PC",break:"Br","Khiên":"Kh","Phản Chấn":"PC","Break":"Br"})[ability]??"";
+const safe=(value)=>Array.isArray(value)?value.join(" · "):String(value??"");
+function lines(){logfile.replaceChildren(...items.map(x=>html("li","",x)));$("logEmpty").hidden=items.length>0;clear.disabled=!items.length;}
+function state(){return game?game.view():{board:{}};}
+const weatherMarks={acid:{name:"Mưa Axit",symbol:"◆"},corrosion:{name:"Khói Ăn Mòn",symbol:"#"},vaccine:{name:"Vắc-xin",symbol:"+"}};
+function diseaseStatus(effect){
+  const parts=effect.split(" · ").map(part=>part.trim()).filter(Boolean);
+  const counts=[];
+  let other=false;
+  for(const part of parts){const a=/^axit\s+(\d+)(?:\/\d+)?$/i.exec(part),d=/^độc\s+(\d+)$/i.exec(part);
+    if(a)counts.push("A"+a[1]);else if(d)counts.push("Đ"+d[1]);else other=true;}
+  return {counts,other};
+}
+function render(refocus=false){
+  const s=state(), options=selected&&game?game.legalMoves(sacrifice).filter(x=>x.from===selected):[], legal=new Set(options.map(x=>x.to));
+  const armed=!!selected&&s.board?.[selected]?.ability==="Khiên"&&s.board?.[selected]?.color===s.turn&&!s.result;
+  const canBreak=armed&&game.legalMoves(true).some(x=>x.from===selected);
+  $("sacrificeBox").hidden=!armed;$("sacrifice").disabled=!canBreak;$("sacrifice").setAttribute("aria-pressed",String(sacrifice&&armed));
+  text($("sacrifice"),sacrifice?"Hủy tự phá Khiên":"Tự phá Khiên để chiếu");
+  text($("sacrificeHint"),sacrifice?"Chọn ô có dấu. Chỉ khi nước chiếu được chấp nhận, Khiên mới mất.":canBreak?"Tùy chọn. Tự phá Khiên và đi chiếu trong cùng một nước.":"Quân đang chọn chưa có nước chiếu hợp lệ để tự phá Khiên.");
+  const g=s.portal, gateMap={};$("portalInfo").hidden=!g;
+  if(g){g.pairs.forEach((pair,i)=>{for(const sq of pair)gateMap[sq]=String.fromCharCode(65+i)});
+    const pairs=g.pairs.map((p,i)=>String.fromCharCode(65+i)+": "+p.join(" ↔ ")).join(" · ");
+    text($("gateReadout"),"Seed "+g.seed+" · Nước chung "+g.ply+" · "+(g.hold?"Tạm dừng":g.pending?"Chờ mở sau nước hợp lệ":g.left?"Còn "+g.left+" nước hiệu lực":"Hết hiệu lực")+(pairs?" · "+pairs:""));}
+  const weather=s.weather,forecast=s.forecast;
+  $("forecast").hidden=!forecast||!!s.result;
+  text($("forecast"),forecast?"Cảnh báo lượt kế: "+forecast.sources.join(", ")+" sẽ chiếu Vua "+forecast.king+" khi hồi tầm. Né, chắn đường hoặc loại nguồn chiếu nếu hợp lệ.":"");
+  $("weatherInfo").hidden=!weather;
+  text($("weatherPly"),weather&&Number.isInteger(weather.ply)?"Nước chung: "+weather.ply+" · Phòng thử từng nhịp, chưa phải chế độ thời tiết đầy đủ.":"");
+  const files=mirrored?order.slice().reverse():order, ranks=mirrored?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
+  $("files").replaceChildren(...files.map(f=>html("span","",f)));
+  $("ranks").replaceChildren(...ranks.map(r=>html("span","",r)));
+  const rows=ranks.map((r,ri)=>{
+    const row=html("div","board-row");row.setAttribute("role","row");
+    files.forEach((f,fi)=>{
+      const coord=f+r,n=ri*8+fi,p=s.board?.[coord], target=legal.has(coord);
+      const button=html("button",["cell",(ri+fi)%2?"dark":"",selected===coord?"selected":"",target?"legal":"",p?"occupied":""].filter(Boolean).join(" "));
+      const skill=safe(p?.ability), effect=safe(p?.status), short=key(skill);
+      const kind=weather?.tiles?.[coord], tile=Object.hasOwn(weatherMarks,kind)?weatherMarks[kind]:null;
+      const label=p?[coord,name[p.type],player[p.color],skill,effect]:[coord,"ô trống"];
+      if(gateMap[coord]&&!g.pending){button.classList.add("gated");label.push("cổng "+gateMap[coord]);const gate=html("span","gate-mark",gateMap[coord]);gate.setAttribute("aria-hidden","true");button.append(gate);}
+      if(landing===coord)button.classList.add("arrived");
+      if(forecast?.king===coord){button.classList.add("forecast-king");label.push("Vua bị dọa chiếu lượt kế");}
+      if(forecast?.sources.includes(coord)){button.classList.add("forecast-source");label.push("nguồn dọa chiếu lượt kế");}
+      if(tile){label.push("ô "+tile.name);button.classList.add("weather-"+kind);const mark=html("span","weather-mark "+kind,tile.symbol);mark.setAttribute("aria-hidden","true");button.append(mark);}
+      if(target){label.push(sacrifice?"nước tự phá Khiên và chiếu":"nước hợp lệ");if(sacrifice)button.classList.add("sacrifice-target");}button.type="button";button.setAttribute("role","gridcell");button.setAttribute("aria-selected",selected===coord?"true":"false");button.setAttribute("aria-label",label.filter(Boolean).join(", "));button.tabIndex=n===focusIndex?0:-1;button.disabled=!game;button.dataset.square=coord;
+      if(p){const piece=html("span","piece",symbols[p.type]??"?");piece.dataset.color=p.color;piece.setAttribute("aria-hidden","true");button.append(piece);}
+      if(short||effect){const {counts,other}=weather?diseaseStatus(effect):{counts:[],other:!!effect};const badge=html("span","badge"+(effect?" active":"")+(counts.length?" weather-count":""),[short,...counts,other?"!":""].filter(Boolean).join(" "));badge.setAttribute("aria-hidden","true");button.append(badge);}
+      button.addEventListener("click",()=>{focusIndex=n;act(coord);});
+      button.addEventListener("keydown",e=>{
+        const range={ArrowLeft:fi>0?n-1:n,ArrowRight:fi<7?n+1:n,ArrowUp:ri>0?n-8:n,ArrowDown:ri<7?n+8:n};
+        if(e.key==="Escape"){e.preventDefault();selected=null;sacrifice=false;text(notice,"Đã bỏ chọn.");render(true);}else if(Object.hasOwn(range,e.key)){e.preventDefault();focusIndex=range[e.key];render(true);}
+      });row.append(button);
+    });return row;
+  });
+  board.replaceChildren(...rows);if(refocus)board.querySelector('[tabindex="0"]')?.focus();
+  const side=player[s.turn]??"";
+  text(status,s.result?String(s.result):side?("Đến lượt "+side+(s.checks?" · "+safe(s.checks):"")):"");
+}
+function act(square){
+  if(!game)return;
+  const s=state(), p=s.board?.[square];
+  if(s.result){text(notice,"Thế cờ đã kết thúc. Chọn Chơi lại để thử lại.");return;}
+  if(square===selected){selected=null;sacrifice=false;text(notice,"Đã bỏ chọn.");render(true);return;}
+  if(p?.color===s.turn){selected=square;sacrifice=false;text(notice,"Đã chọn "+(name[p.type]??"quân")+" "+square+".");render(true);return;}
+  if(!selected){text(notice,"Hãy chọn quân của bên đang đi.");return;}
+  const from=selected;
+  if(!game.legalMoves(sacrifice).some(m=>m.from===from&&m.to===square)){const p=s.board?.[square];text(notice,sacrifice?"Chưa tự phá Khiên. Hãy chọn nước chiếu hợp lệ được đánh dấu.":s.forecast?"Nước "+from+" → "+square+" không giải được nguy cơ chiếu. Hãy né, chắn hoặc loại nguồn chiếu nếu hợp lệ.":s.checks&&p?.ability==="Khiên"?"Không thể giải chiếu bằng cách ăn quân còn Khiên nếu không có Break. Hãy chọn nước giải chiếu hợp lệ.":"Nước "+from+" → "+square+" không hợp lệ ở trạng thái hiện tại.");return;}
+  const res=game.play(from,square,sacrifice);
+  if(!res?.ok){text(notice,res?.message??"Engine không chấp nhận nước này.");return;}
+  const msg=res.message||from+" → "+square;
+  landing=/đáp ([a-h][1-8])/.exec(msg)?.[1]??null;
+  items.unshift(player[s.turn]+": "+msg);selected=null;sacrifice=false;text(notice,msg);lines();render(true);
+}
+function setup(){
+  const scenario=lab.scenarios.find(x=>x.id===picker.value);
+  try{landing=null;sacrifice=false;game=lab.create(picker.value,mirrored);selected=null;focusIndex=0;items=[];lines();
+    text($("desc"),scenario?.description);text($("hints"),safe(scenario?.hints).replace(/[a-h][1-8]/g,sq=>mirrored?sq[0]+(9-Number(sq[1])):sq));text(notice,"");
+    text(ready,"Sẵn sàng · engine WeirdChess · "+(mirrored?"đã đảo màu":"màu gốc"));render();
+  }catch(e){game=null;text(ready,"Không nạp được thế cờ thử.");text(notice,"Thử chọn thế khác hoặc mở lại bản thử.");render();console.error(e);}
+}
+if(!Array.isArray(lab?.scenarios)||!lab.scenarios.length||typeof lab?.create!=="function"){text(ready,"Chưa nạp được engine thử nghiệm. Bàn cờ hiện không hoạt động.");render();return;}
+picker.replaceChildren(...lab.scenarios.map(x=>new Option(x.title,x.id)));picker.value="X01";picker.disabled=false;$("mirror").disabled=false;$("reset").disabled=false;
+$("sacrifice").onclick=()=>{if(!selected||$("sacrifice").disabled)return;sacrifice=!sacrifice;
+ text(notice,sacrifice?"Đang chọn nước tự phá Khiên. Chưa tiêu Khiên.":"Đã hủy. Khiên vẫn còn.");render();};
+$("sacrifice").addEventListener("keydown",e=>{if(e.key==="Escape"&&sacrifice){e.preventDefault();sacrifice=false;text(notice,"Đã hủy. Khiên vẫn còn.");render();}});
+picker.addEventListener("change",setup);
+$("mirror").onclick=()=>{mirrored=!mirrored;$("mirror").setAttribute("aria-pressed",String(mirrored));setup();};
+$("reset").onclick=setup;clear.onclick=()=>{items=[];lines();text(notice,"Đã xóa nhật ký.");};
+setup();
+})();
+</script>
+</body></html>

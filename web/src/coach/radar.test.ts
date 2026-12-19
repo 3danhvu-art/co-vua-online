@@ -63,6 +63,27 @@ describe('checkOpeningPrinciples', () => {
 });
 
 describe('buildCoachReport', () => {
+  it('đếm nước theo sách nhưng không bịa độ chính xác khi chưa chấm', () => {
+    const moves = ['e4', 'e5'];
+    const reviewed = moves.map(() => rev('book', 0));
+    const evals = [undefined, undefined, { score: { cp: 20 }, best: null, lines: [] }];
+    for (const options of [{}, { evals }]) {
+      const report = buildCoachReport(moves, reviewed, 'w', undefined, options);
+      expect(report.overallAccuracy).toBeNull();
+      expect(report.phases.opening).toMatchObject({ movesCount: 1, accuracy: null });
+    }
+  });
+
+  it('chỉ tính điểm của bên đầu tiên rời sách', () => {
+    const evals = [undefined, 0, 300].map((cp) => cp === undefined ? undefined : { score: { cp }, best: null, lines: [] });
+    const moves = ['e4', 'a6'];
+    const reviewed = [rev('book', 0), rev('blunder', 25)];
+    expect(buildCoachReport(moves, reviewed, 'w', undefined, { evals }).overallAccuracy).toBeNull();
+    const report = buildCoachReport(moves, reviewed, 'b', undefined, { evals });
+    expect(report.overallAccuracy).toBeLessThan(100);
+    expect(report.phases.opening.accuracy).toBe(report.overallAccuracy);
+  });
+
   it('chia 3 giai đoạn và gợi ý đúng hướng luyện tập khi khai cuộc yếu', () => {
     const moves = ['e4', 'e5', 'Qh5', 'Nc6'];
     const reviewed = [rev('best', 0), rev('best', 0), rev('blunder', 35), rev('best', 0)];
@@ -78,6 +99,14 @@ describe('buildCoachReport', () => {
     const report = buildCoachReport(moves, reviewed, 'w');
     expect(report.blunders).toBe(2);
     expect(report.recommendation.to).toBe('/puzzles');
+  });
+
+  it('tính cả báo cáo và giai đoạn theo nước đã chấm kể cả khi điểm thế cờ thay đổi', () => {
+    const fen = '4k2r/8/8/8/8/8/8/R3K3 b - - 0 1';
+    const evals = [0, 130].map((cp) => ({ score: { cp }, best: null, lines: [] }));
+    const report = buildCoachReport(['Rh7'], [rev('best', 0)], 'b', undefined, { fen, evals });
+    expect(report.overallAccuracy).toBe(100);
+    expect(report.phases.endgame.accuracy).toBe(100);
   });
 
   it('tính phía đi trước và giai đoạn từ FEN', () => {

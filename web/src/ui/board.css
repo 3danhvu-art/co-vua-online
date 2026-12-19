@@ -106,7 +106,7 @@
 .wcb-file { bottom: calc(var(--px) * 1.5); right: calc(var(--px) * 1.5); }
 
 /* Drag ghost */
-.wcb-ghost { position: fixed; z-index: 50; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35)); }
+.wcb-ghost { position: fixed; top: 0; left: 0; z-index: 999; will-change: transform; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35)); }
 
 /* ---------- Juice ---------- */
 /* Slide from the origin square */
@@ -187,3 +187,7 @@
 .wcb-vfx canvas { position: absolute; pointer-events: none; image-rendering: pixelated; }
 .wcb-vfx .wcb-vfx-under { z-index: 0; }
 .wcb-vfx .wcb-vfx-over { z-index: 4; }
+:root[data-move-effects='off'] .wcb-vfx canvas { visibility: hidden; }
+
+/* Only the Trợ Quân owner can render a phantom. Keep both tokens legible if they overlap. */
+.wcb-piece.ghost[data-shares-square] { translate: 13% -12%; scale: .77; }

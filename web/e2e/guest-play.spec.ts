@@ -61,6 +61,7 @@ test('ván khách khôi phục sau F5, dùng một ô lưu trong tab và mất k
   await page.getByRole('button', { name: /Chớp · 3\+2/ }).click();
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
   await expect(page.getByRole('tab', { name: 'Huấn luyện viên' })).toHaveCount(0);
+  await expect(page.locator('.wcc-status')).toHaveText('Đến lượt bạn', { timeout: 35_000 });
   await page.locator('[data-square="e2"]').click();
   await page.locator('[data-square="e4"]').click();
   await expect(page.getByText('2 nước')).toBeVisible({ timeout: 15_000 });

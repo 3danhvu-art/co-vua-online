@@ -1,6 +1,7 @@
 // Turns pixelfx effects (./pixelfx) into stage effects. Each effect is baked once per seed and piece into RGBA
-// frames at native board pixels (12 fps for one-shots, 8 fps for loops); the stage draws them as images on the
-// under layer (pixelfx "back") and the over layer (pixelfx "front").
+// frames at native board pixels; the stage draws them as images on the under layer (pixelfx "back") and the over
+// layer (pixelfx "front"). Effects are authored at 12 fps (one-shots) or 8 fps (loops) and baked at MIN_FX_FPS or
+// more: pixelfx draws from time, so a denser bake keeps the same length and path, only smoother.
 import { clearFrame, composite, createFrame, createFx, type FxModule } from './pixelfx/core/index.js';
 import { CELL, type Effect, type Img, type Sprite } from './pixels';
 
@@ -87,8 +88,22 @@ export function bake(mod: FxModule, spec: Spec, seed: number, sprite?: Sprite, r
   return out;
 }
 
+/** Every motion plays at 24 fps or more (owner, 2026-12-19). */
+export const MIN_FX_FPS = 24;
+
+/**
+ * The authored spec baked at a whole multiple of its fps that reaches MIN_FX_FPS, with the same still moment.
+ * A loop keeps its period; a one-shot keeps its last authored frame as its last frame (it ends the same way).
+ */
+export function smoothSpec<S extends { fps: number; frames: number; still: number }>(spec: S, loop: boolean): S {
+  const k = Math.ceil(MIN_FX_FPS / spec.fps);
+  if (k <= 1) return spec;
+  return { ...spec, fps: spec.fps * k, frames: loop ? spec.frames * k : (spec.frames - 1) * k + 1, still: spec.still * k };
+}
+
 /** A stage effect that plays a pixelfx effect on each target square (the square is pixelfx's x -20..20, y -40..0). */
-export function pixelfx(name: string, mod: FxModule, spec: Spec): Effect {
+export function pixelfx(name: string, mod: FxModule, authored: Spec): Effect {
+  const spec = smoothSpec(authored, Boolean(mod.meta.loop));
   return {
     frames: spec.frames,
     fps: spec.fps,

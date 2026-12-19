@@ -50,31 +50,58 @@ export const ABILITY: Record<AbilityCode, { name: string; mark: string; group: s
   quick: entry('quick', 'Quick Feet', 'Q'),
   fear: entry('fear', 'Fear Sacrifice', 'F'),
   bash: entry('bash', 'Bash Push', 'BP'),
+  // Luật mới (ruleset 4): chưa chọn được trong giao diện cho tới Task 12; biểu tượng tạm.
+  rebound: entry('rebound', 'Phản Chấn', 'RB'),
+  swap: entry('swap', 'Dịch Chuyển', 'SW'),
+  bless: entry('bless', 'Ban Phước', 'BL'),
+  rest: entry('rest', 'Nghỉ Cái Đã', 'RS'),
+  scout: entry('scout', 'Trinh Thám', 'SC'),
+  gambler: entry('gambler', 'Con Bạc', 'GM'),
 };
 
-/** 12 lá bài (spec thẻ bài mục 3): tên, mô tả qua i18n; glyph là khung chữ khi chưa có hình; art: hình cũ dùng lại được. */
-const card = (code: CardCode, glyph: string, art?: string) =>
-  ({ name: `card.${code}` as MessageKey, text: `card.${code}.text` as MessageKey, glyph, art });
-export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph: string; art?: string }> = {
-  cool: card('cool', '↘'),
-  shorten: card('shorten', '⧗'),
-  weaken: card('weaken', '↓'),
-  cleanse: card('cleanse', '✧'),
-  breakTile: card('breakTile', '✕'),
-  shiftTile: card('shiftTile', '⇄'),
-  stun: card('stun', '✱', 'freeze'),
-  expose: card('expose', '◉'),
-  supply: card('supply', '✚'),
-  reinforce: card('reinforce', '♟'),
-  ghost: card('ghost', '◌'),
-  fog: card('fog', '≈'),
+export type CardCategory = 'control' | 'debuff' | 'buff' | 'support' | 'tile' | 'special';
+export const CARD_CATEGORIES: readonly CardCategory[] = ['control', 'debuff', 'buff', 'support', 'tile', 'special'];
+export const CARD_CATEGORY_PIECE: Record<CardCategory, 'r' | 'b' | 'k' | 'p' | 'n' | 'q'> = {
+  control: 'r',
+  debuff: 'b',
+  buff: 'k',
+  support: 'p',
+  tile: 'n',
+  special: 'q',
 };
 
-/** Đường dẫn hình lá (AI 3); undefined khi lá chưa có hình (dùng khung chữ). */
-export const cardArt = (code: CardCode | 'back'): string | undefined => {
-  const file = code === 'back' ? 'back' : CARD[code].art;
-  return file && `${import.meta.env.BASE_URL}art/cards/${file}.png`;
+/** 12 lá bài (spec thẻ bài mục 3): phân loại 6 nhóm, tên/mô tả qua i18n, khung 5:7 & icon logo pixel riêng. */
+const card = (code: CardCode, glyph: string, category: CardCategory) =>
+  ({ name: `card.${code}` as MessageKey, text: `card.${code}.text` as MessageKey, glyph, category });
+export const CARD: Record<CardCode, { name: MessageKey; text: MessageKey; glyph: string; category: CardCategory }> = {
+  cool: card('cool', '↘', 'buff'),
+  shorten: card('shorten', '⧗', 'support'),
+  weaken: card('weaken', '↓', 'debuff'),
+  cleanse: card('cleanse', '✧', 'buff'),
+  breakTile: card('breakTile', '✕', 'tile'),
+  shiftTile: card('shiftTile', '⇄', 'tile'),
+  stun: card('stun', '✱', 'control'),
+  expose: card('expose', '◉', 'control'),
+  reinforce: card('reinforce', '♟', 'special'),
+  fog: card('fog', '≈', 'special'),
+  revive: card('revive', '✦', 'special'),
 };
+
+export const cardFrame = (category: CardCategory): string =>
+  `${import.meta.env.BASE_URL}art/cards/frame-${category}.png`;
+
+export const cardBack = (category?: CardCategory): string =>
+  `${import.meta.env.BASE_URL}art/cards/${category ? `back-${category}` : 'back'}.png`;
+
+export const cardIcon = (code: CardCode): string =>
+  `${import.meta.env.BASE_URL}art/icons/cards/${code}.png`;
+
+export const cardCostIcon = (costsMove: boolean): string =>
+  `${import.meta.env.BASE_URL}art/cards/${costsMove ? 'cost-move' : 'cost-free'}.png`;
+
+/** Đường dẫn khung mặt trước theo loại hoặc mặt sau trung tính. */
+export const cardArt = (code: CardCode | 'back'): string =>
+  code === 'back' ? cardBack() : cardFrame(CARD[code].category);
 
 export const WEATHER: Record<WeatherCode, { name: MessageKey; text: MessageKey }> = {
   ice: { name: 'iceAge', text: 'rooksBishopsAndQueensCan' },

@@ -3,11 +3,17 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ChessboardOptions } from 'react-chessboard';
 import type { Color, Result } from 'shared';
+import type { MoveKind } from '../analysis/judge';
+import { useAnalysis } from '../analysis/useAnalysis';
 import * as sound from '../audio/soundManager';
 import { IconStyleContext } from '../ui/GameIcon';
 import OnlineGame from './OnlineGame';
 
 let board: ChessboardOptions;
+vi.mock('../analysis/useAnalysis', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../analysis/useAnalysis')>(),
+  useAnalysis: vi.fn(() => ({ reviewed: [] })),
+}));
 vi.mock('react-chessboard', () => ({
   Chessboard: ({ options }: { options: ChessboardOptions }) => {
     board = options;
@@ -98,6 +104,46 @@ it('chỉ báo lời mời của đối thủ và mỗi lần kết nối thay �
   expect(play).toHaveBeenLastCalledWith('online-game-canceled');
 });
 
+it('chỉ hiện Thiên tài cho nước của mình đã được server xác nhận', () => {
+  const hook = vi.mocked(useAnalysis);
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const as = (kind: MoveKind) => hook.mockReturnValue({ reviewed: [{ kind }] } as ReturnType<typeof useAnalysis>);
+  const view = (moves: string[], optimistic: string[] | null = null) => (
+    <OnlineGame game={{ ...game, snapshot: { ...game.snapshot, moves }, optimistic }}
+      connected ratingChange={null} actions={actions} confirmResign moveEffects />
+  );
+  const marker = (square: string) => render(<>{board.squareRenderer!({ square, children: null, piece: null })}</>);
+  try {
+    as('brilliant');
+    const start = ['e4', 'e5', 'Nf3', 'Nc6'];
+    const sacrifice = [...start, 'Nd4'];
+    const { rerender } = render(view(start, sacrifice));
+    expect(hook).toHaveBeenLastCalledWith(start, false, { range: 'lastMove' });
+    expect(marker('d4').queryByRole('img', { name: 'Thiên tài' })).toBeNull();
+
+    rerender(view(sacrifice));
+    expect(hook).toHaveBeenLastCalledWith(sacrifice, true, { range: 'lastMove' });
+    expect(marker('d4').getByRole('img', { name: 'Thiên tài' })).toBeTruthy();
+    expect(screen.queryByRole('meter')).toBeNull();
+
+    as('mistake');
+    rerender(view(sacrifice));
+    expect(marker('d4').container.querySelector('.move-mark')).toBeNull();
+
+    as('brilliant');
+    const reply = [...sacrifice, 'exd4'];
+    rerender(view(reply));
+    expect(hook).toHaveBeenLastCalledWith(reply, false, { range: 'lastMove' });
+    expect(marker('d4').container.querySelector('.move-mark')).toBeNull();
+
+    rerender(view(['e4']));
+    expect(hook).toHaveBeenLastCalledWith(['e4'], false, { range: 'lastMove' });
+    expect(marker('e4').container.querySelector('.move-mark')).toBeNull();
+  } finally {
+    hook.mockReturnValue({ reviewed: [] } as unknown as ReturnType<typeof useAnalysis>);
+  }
+});
+
 describe('OnlineGame resign', () => {
   it('asks in a pixel dialog when confirmResign is on', () => {
     const confirm = vi.spyOn(window, 'confirm');
@@ -176,4 +222,36 @@ describe('OnlineGame Wpoint', () => {
     render(<OnlineGame game={done} connected ratingChange={rating} wpoint={{ kind: 'cap', games: 20 }} actions={actions} confirmResign />);
     expect(screen.getByText('Hôm nay bạn đã nhận đủ Wpoint từ 20 ván rank.')).toBeTruthy();
   });
+});
+
+describe('OnlineGame ván giao lưu và phòng riêng', () => {
+  const casual = {
+    ...game,
+    snapshot: {
+      ...game.snapshot,
+      mode: 'casual' as const,
+      room: 'K7P2QX',
+      timeControl: { baseMinutes: 5, incrementSeconds: 3 },
+      result: { winner: 'w' as const, reason: 'resign' as const },
+    },
+  };
+
+  it('ghi rõ giao lưu, thời gian, mã phòng; không hiện Elo; tìm trận mới ở hàng giao lưu', () => {
+    const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+    render(<OnlineGame game={casual} connected ratingChange={{ before: 1200, after: 1200 }} actions={actions} confirmResign />);
+    expect(document.body.textContent).toContain('Cổ điển online · Giao lưu · 5+3 · Phòng K7P2QX');
+    expect(screen.queryByText(/Elo của bạn|Điểm của bạn/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tìm trận mới' }));
+    expect(actions.search).toHaveBeenCalledWith('casual');
+  });
+});
+
+it('hiện avatar và khung mà đối thủ đã chọn', () => {
+  const actions = { move: vi.fn(), resign: vi.fn(), offerDraw: vi.fn(), declineDraw: vi.fn(), leaveGame: vi.fn(), search: vi.fn() };
+  const snapshot = { ...game.snapshot, black: { ...game.snapshot.black, avatar: 'knight', frame: 'ruby' } };
+  const { container } = render(<OnlineGame game={{ ...game, snapshot }} connected ratingChange={null} actions={actions} confirmResign />);
+  const framed = container.querySelector('.wcc-player [data-frame="ruby"] img.wc-avatar-piece');
+  expect(framed?.getAttribute('src')).toBe('/art/pieces/wn.png');
+  // Người chưa chọn thì vẫn là avatar sinh từ tên, không khung.
+  expect(container.querySelectorAll('.wcc-player [data-frame="none"] svg.wc-avatar')).toHaveLength(1);
 });

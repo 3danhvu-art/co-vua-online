@@ -1,7 +1,7 @@
 import type { Color } from '../../rules';
 import { other, type WeirdState } from '../board';
 import { evaluateWeirdBaseline, MATE, orderValue, toMoveInput, type WeirdEvaluator } from '../engine';
-import { advanceWeird, legalMoves, weirdInCheck, weirdViewStatus, withSeen, type MoveInput } from '../game';
+import { advanceWeird, isGhostActive, legalMoves, projectGhostPass, weirdInCheck, weirdViewStatus, withSeen, type MoveInput } from '../game';
 import type { WeirdMove } from '../moves';
 
 /** Điểm theo góc nhìn bên đang đi ở gốc. */
@@ -60,7 +60,10 @@ export function searchWeirdBot(
 ): BotSearch {
   // Thế là góc nhìn của viewer: không xét hoà thiếu quân khi đối thủ của viewer đang giấu quân (weirdViewStatus).
   const viewer = opts.viewer ?? state.turn;
-  if (weirdViewStatus(state, viewer).over) return { candidates: [], depth: 0, nodes: 0 };
+  // Candidates are board MoveInputs. Actual Ghost/Revive actions are planned separately.
+  if (weirdViewStatus(state, viewer).over || isGhostActive(state) || state.cards?.pendingRevive) {
+    return { candidates: [], depth: 0, nodes: 0 };
+  }
   const evaluate = opts.evaluate ?? evaluateWeirdBaseline;
   const now = opts.now ?? Date.now;
   const { deadline } = opts;
@@ -98,11 +101,28 @@ export function searchWeirdBot(
     [...list].sort((a, b) =>
       Number(sameMove(b, first)) - Number(sameMove(a, first)) || orderValue(position, b) - orderValue(position, a));
 
+  /** Model one legal way to finish the mandatory phase, not a board move or a decoy guess. */
+  function ghostReply(
+    position: WeirdState, ply: number, descend: (next: WeirdState) => Result,
+  ): Result | null {
+    const next = projectGhostPass(position);
+    if (!next) return null;
+    // An opponent's public snapshot may hide the remaining duration (Infinity).
+    // The current wait is known; don't predict when later waits end.
+    return Number.isFinite(position.cards!.ghost!.turns)
+      ? descend(next)
+      : settled(next, ply + 1) ?? { score: evaluate(next, side), clean: true };
+  }
+
   function quiesce(position: WeirdState, ply: number, alpha: number, beta: number): Result {
     visit();
     const done = settled(position, ply);
     if (done) return done;
     if (ply >= MAX_PLY) return { score: evaluate(position, side), clean: true };
+    if (position.cards?.ghost?.color === position.turn) {
+      const ghost = ghostReply(position, ply, (next) => quiesce(next, ply + 1, alpha, beta));
+      if (ghost) return ghost;
+    }
     const maximize = position.turn === side;
     const all = legalMoves(position);
     // Đang dở Force Castle: nửa nước thêm là bắt buộc (bỏ cũng là một nước), chưa được dừng ở đây vì
@@ -133,6 +153,10 @@ export function searchWeirdBot(
     visit();
     const done = settled(position, ply);
     if (done) return done;
+    if (position.cards?.ghost?.color === position.turn) {
+      const ghost = ghostReply(position, ply, (next) => search(next, depth - 1, ply + 1, alpha, beta));
+      if (ghost) return ghost;
+    }
 
     const key = tableKey(position, position.seen[position.seen.length - 1]);
     const entry = table.get(key);
@@ -174,6 +198,10 @@ export function searchWeirdBot(
   const settle1 = (position: WeirdState, ply: number): number => {
     const done = settled(position, ply);
     if (done) return done.score;
+    if (position.cards?.ghost?.color === position.turn) {
+      const ghost = ghostReply(position, ply, (next) => ({ score: settle1(next, ply + 1), clean: true }));
+      if (ghost) return ghost.score;
+    }
     if (position.extra === null) return evaluate(position, side);
     const replies = legalMoves(position).map((move) => settle1(advanceWeird(position, move, true).state, ply + 1));
     return position.turn === side ? Math.max(...replies) : Math.min(...replies);
