@@ -41,3 +41,7 @@
 4. **Ký theo gói:** không lệch ca định hướng/đối chứng, không crash/kẹt thật, không còn lỗi P0 chưa phân loại, replay cùng seed nhất quán và không bỏ qua test đỏ. Với mục có dấu hiệu mất cân bằng, phải giải thích bằng mẫu đối chứng trước khi ký. Chỉ gọi **đạt staging** khi kiểm tra trên staging; chỉ gọi **đã lên web** sau triển khai được ủy quyền và xác minh ở web. Không merge hoặc deploy qua tài liệu này.
 
 SPRITE chết của Trợ Quân lộ loại quân khi cải trang nằm ngoài spec đợt này; không xóa kiểm thử chức năng Trợ Quân vì lý do hoãn hình ảnh.
+
+### 19/12 · Ứng viên giai đoạn 1
+
+[PR #126 @4497584, kết quả kiểm trước merge](checkpoints/pr126-p1/README.md): CI đạt trên cây ghép; 5.000 ván dựng + hồi quy save, bảo hộ và thời tiết. Chưa duyệt merge; xem lỗi Nghỉ Cái Đã × Hố Sụt, bot dự phòng và quyết định Tự phá Khiên.

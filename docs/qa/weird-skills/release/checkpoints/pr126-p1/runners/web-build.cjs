@@ -1,0 +1,5 @@
+const es=require('esbuild'),p=require('path'),fs=require('fs');const base=p.resolve(process.env.ROOT||'.');for(const ref of ['main','merge']) {const dir=p.join(base,ref),out=p.join(base,'out',ref);fs.mkdirSync(out,{recursive:true});
+const opts={platform:'browser',format:'esm',bundle:true,jsx:'automatic',alias:{shared:dir+'/shared/src/index.ts'},nodePaths:[base+'/node_modules'],define:{'process.env.NODE_ENV':'"production"','import.meta.env':'{}'},loader:{'.css':'empty','.webp':'file','.png':'file'},logLevel:'error'};
+for(const kind of ['Local','Bot']){es.buildSync({...opts,stdin:{resolveDir:dir,contents:"import React from 'react';import {createRoot} from 'react-dom/client';import App from './web/src/weird/Weird"+kind+"';createRoot(document.querySelector('#root')).render(<App />);",loader:'tsx'},outfile:out+'/'+kind+'.js'});}
+for(const item of fs.readdirSync(dir+'/web/src/weird').filter(s=>s.endsWith('worker.ts'))) es.buildSync({...opts,entryPoints:[dir+'/web/src/weird/'+item],outfile:out+'/'+item+'.js'});
+}
