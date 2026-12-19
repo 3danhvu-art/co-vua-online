@@ -1,0 +1,117 @@
+{
+  "build-learn": {
+    "result": "PASS",
+    "count": "exit 0",
+    "exit": 0
+  },
+  "build-rp": {
+    "result": "PASS",
+    "count": "exit 0",
+    "exit": 0
+  },
+  "learn-browserreopen": {
+    "result": "PASS",
+    "count": "2 passed",
+    "exit": 0
+  },
+  "learn-contexts": {
+    "result": "FAIL",
+    "count": "3 failed, 3 passed",
+    "exit": 1
+  },
+  "learn-full": {
+    "result": "PASS",
+    "count": "1168 passed (1168)",
+    "exit": 0
+  },
+  "learn-newmain-build": {
+    "result": "PASS",
+    "count": "exit 0",
+    "exit": 0
+  },
+  "learn-newmain-r": {
+    "result": "PASS",
+    "count": "7 passed (7)",
+    "exit": 0
+  },
+  "learn-newmain-s": {
+    "result": "PASS",
+    "count": "4 passed (4)",
+    "exit": 0
+  },
+  "learn-ordered": {
+    "result": "PASS",
+    "count": "6 passed",
+    "exit": 0
+  },
+  "learn-pairs": {
+    "result": "FAIL",
+    "count": "2 failed, 2 passed",
+    "exit": 1
+  },
+  "learn-probe-r": {
+    "result": "PASS",
+    "count": "7 passed (7)",
+    "exit": 0
+  },
+  "learn-probe-s": {
+    "result": "PASS",
+    "count": "4 passed (4)",
+    "exit": 0
+  },
+  "learn-states": {
+    "result": "PASS",
+    "count": "7 passed",
+    "exit": 0
+  },
+  "learn-wb": {
+    "result": "PASS",
+    "count": "exit 0",
+    "exit": 0
+  },
+  "proposal-focused": {
+    "result": "PASS",
+    "count": "19 passed (19)",
+    "exit": 0
+  },
+  "proposal-full": {
+    "result": "PASS",
+    "count": "1187 passed (1187)",
+    "exit": 0
+  },
+  "proposal-probe-r": {
+    "result": "PASS",
+    "count": "7 passed (7)",
+    "exit": 0
+  },
+  "proposal-probe-s": {
+    "result": "PASS",
+    "count": "4 passed (4)",
+    "exit": 0
+  },
+  "proposal-qbuild": {
+    "result": "PASS",
+    "count": "exit 0",
+    "exit": 0
+  },
+  "proposal-sample": {
+    "result": "PASS",
+    "count": "1 passed",
+    "exit": 0
+  },
+  "proposal-wb": {
+    "result": "PASS",
+    "count": "exit 0",
+    "exit": 0
+  },
+  "rp-probe-r": {
+    "result": "FAIL",
+    "count": "2 failed | 5 passed (7)",
+    "exit": 1
+  },
+  "rp-probe-s": {
+    "result": "FAIL",
+    "count": "1 failed | 3 passed (4)",
+    "exit": 1
+  }
+}

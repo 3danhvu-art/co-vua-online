@@ -1,0 +1,1290 @@
+{
+  "learn-contexts": [
+    {
+      "mode": "tabs-without-locks",
+      "locks": [
+        false,
+        false,
+        false
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "states": [
+        "sending",
+        "unknown",
+        "unknown"
+      ],
+      "local": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 1,
+      "remote": [
+        "fide-castling"
+      ]
+    },
+    {
+      "mode": "profiles-before",
+      "locks": [
+        true,
+        true,
+        true
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-en-passant"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-en-passant"
+        ],
+        [
+          "fide-castling"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-en-passant"
+        ],
+        [
+          "fide-castling"
+        ]
+      ],
+      "states": [
+        "sending",
+        "saved",
+        "saved"
+      ],
+      "local": [
+        [
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 1,
+      "remote": [
+        "fide-castling"
+      ]
+    },
+    {
+      "mode": "profiles-after",
+      "locks": [
+        true,
+        true,
+        true
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ],
+        [
+          "fide-castling"
+        ]
+      ],
+      "states": [
+        "sending",
+        "saved",
+        "saved"
+      ],
+      "local": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 2,
+      "remote": [
+        "fide-castling",
+        "fide-en-passant"
+      ]
+    },
+    {
+      "mode": "close-before",
+      "locks": [
+        true,
+        true,
+        true
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "states": [
+        "sending",
+        "unknown",
+        "unknown"
+      ],
+      "local": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 1,
+      "remote": [
+        "fide-castling"
+      ]
+    },
+    {
+      "mode": "close-after",
+      "locks": [
+        true,
+        true,
+        true
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "states": [
+        "sending",
+        "unknown",
+        "unknown"
+      ],
+      "local": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 1,
+      "remote": [
+        "fide-castling"
+      ]
+    }
+  ],
+  "learn-ordered": [
+    {
+      "tree": "SF2",
+      "mode": "ordered",
+      "reads": 5,
+      "phases": [
+        [
+          "first-action",
+          "pending"
+        ],
+        [
+          "second-action-before-release",
+          "saved",
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "sent": [
+        1,
+        2
+      ],
+      "commits": [
+        1,
+        2
+      ],
+      "acks": [
+        1,
+        2
+      ],
+      "sources": [
+        "A1",
+        "A1"
+      ],
+      "finalState": "saved",
+      "cloud": [
+        "fide-castling",
+        "fide-en-passant"
+      ],
+      "reload": 2,
+      "reloadState": "cloud-read",
+      "fresh": 2,
+      "freshState": "cloud-read"
+    },
+    {
+      "tree": "SF2",
+      "mode": "hold-before",
+      "reads": 5,
+      "phases": [
+        [
+          "first-action",
+          "pending"
+        ],
+        [
+          "second-action-before-release",
+          "pending",
+          [
+            1
+          ],
+          [],
+          []
+        ]
+      ],
+      "sent": [
+        1,
+        2
+      ],
+      "commits": [
+        1,
+        2
+      ],
+      "acks": [
+        1,
+        2
+      ],
+      "sources": [
+        "A1",
+        "A1"
+      ],
+      "finalState": "saved",
+      "cloud": [
+        "fide-castling",
+        "fide-en-passant"
+      ],
+      "reload": 2,
+      "reloadState": "cloud-read",
+      "fresh": 2,
+      "freshState": "cloud-read"
+    },
+    {
+      "tree": "SF2",
+      "mode": "hold-ack",
+      "reads": 5,
+      "phases": [
+        [
+          "first-action",
+          "pending"
+        ],
+        [
+          "second-action-before-release",
+          "pending",
+          [
+            1
+          ],
+          [
+            1
+          ],
+          []
+        ]
+      ],
+      "sent": [
+        1,
+        2
+      ],
+      "commits": [
+        1,
+        2
+      ],
+      "acks": [
+        1,
+        2
+      ],
+      "sources": [
+        "A1",
+        "A1"
+      ],
+      "finalState": "saved",
+      "cloud": [
+        "fide-castling",
+        "fide-en-passant"
+      ],
+      "reload": 2,
+      "reloadState": "cloud-read",
+      "fresh": 2,
+      "freshState": "cloud-read"
+    },
+    {
+      "tree": "SF2",
+      "mode": "two-tabs",
+      "reads": 6,
+      "phases": [
+        [
+          "first-action",
+          "pending"
+        ],
+        [
+          "second-action-before-release",
+          "pending",
+          [
+            1
+          ],
+          [],
+          []
+        ]
+      ],
+      "sent": [
+        1,
+        2
+      ],
+      "commits": [
+        1,
+        2
+      ],
+      "acks": [
+        1,
+        2
+      ],
+      "sources": [
+        "A1",
+        "A2"
+      ],
+      "finalState": "saved",
+      "cloud": [
+        "fide-castling",
+        "fide-en-passant"
+      ],
+      "reload": 2,
+      "reloadState": "cloud-read",
+      "fresh": 2,
+      "freshState": "cloud-read"
+    },
+    {
+      "tree": "SF2",
+      "mode": "limit",
+      "reads": 2,
+      "sent": [],
+      "commits": [],
+      "acks": [],
+      "kept": [
+        1001
+      ],
+      "cloudCount": 1000,
+      "activeLesson": true,
+      "text": "A list exceeds 1,000 items. Not all progress has been synced."
+    },
+    {
+      "tree": "SF2",
+      "mode": "limit-quota",
+      "reads": 2,
+      "sent": [],
+      "commits": [],
+      "acks": [],
+      "kept": [],
+      "cloudCount": 1000,
+      "ramCount": 1001,
+      "activeLesson": true,
+      "text": "A list exceeds 1,000 items. Not all progress has been synced. The local copy is only in this tab. Keep it open until synced."
+    }
+  ],
+  "learn-pairs": [
+    {
+      "mode": "tabs-with-locks",
+      "locks": [
+        true,
+        true,
+        true
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "states": [
+        "sending",
+        "pending",
+        "saved"
+      ],
+      "local": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 2,
+      "remote": [
+        "fide-castling",
+        "fide-en-passant"
+      ]
+    },
+    {
+      "mode": "tabs-without-locks",
+      "locks": [
+        false,
+        false,
+        false
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-castling"
+        ]
+      ],
+      "states": [
+        "sending",
+        "unknown",
+        "unknown"
+      ],
+      "local": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 1,
+      "remote": [
+        "fide-castling"
+      ]
+    },
+    {
+      "mode": "profiles-before",
+      "locks": [
+        true,
+        true,
+        true
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-en-passant"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-en-passant"
+        ],
+        [
+          "fide-castling"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-en-passant"
+        ],
+        [
+          "fide-castling"
+        ]
+      ],
+      "states": [
+        "sending",
+        "saved",
+        "saved"
+      ],
+      "local": [
+        [
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 1,
+      "remote": [
+        "fide-castling"
+      ]
+    },
+    {
+      "mode": "profiles-after",
+      "locks": [
+        true,
+        true,
+        true
+      ],
+      "sent": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "commits": [
+        [
+          "fide-castling"
+        ],
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "acks": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ],
+        [
+          "fide-castling"
+        ]
+      ],
+      "states": [
+        "sending",
+        "saved",
+        "saved"
+      ],
+      "local": [
+        [
+          "fide-castling",
+          "fide-en-passant"
+        ]
+      ],
+      "cleanCount": 2,
+      "remote": [
+        "fide-castling",
+        "fide-en-passant"
+      ]
+    }
+  ],
+  "learn-probe-r": [
+    {
+      "local": 999,
+      "other": 0,
+      "reads": 2,
+      "writes": 1,
+      "sent": 999,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/999"
+    },
+    {
+      "local": 1000,
+      "other": 0,
+      "reads": 2,
+      "writes": 1,
+      "sent": 1000,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/1000"
+    },
+    {
+      "local": 1001,
+      "other": 0,
+      "reads": 2,
+      "writes": 0,
+      "sent": 0,
+      "missing": 0,
+      "phaseAndLocalCount": "unknown/1001"
+    },
+    {
+      "local": 1,
+      "other": 999,
+      "reads": 2,
+      "writes": 1,
+      "sent": 1000,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/1000"
+    },
+    {
+      "local": 1,
+      "other": 1000,
+      "reads": 2,
+      "writes": 0,
+      "sent": 0,
+      "missing": 1000,
+      "phaseAndLocalCount": "unknown/1001"
+    },
+    {
+      "delayed": false,
+      "sent": [
+        1,
+        2
+      ],
+      "committed": [
+        1,
+        2
+      ],
+      "phaseAndLocalCount": "saved/2"
+    },
+    {
+      "delayed": true,
+      "sent": [
+        1,
+        2
+      ],
+      "committed": [
+        1,
+        2
+      ],
+      "phaseAndLocalCount": "saved/2"
+    }
+  ],
+  "learn-probe-s": [
+    {
+      "mode": "normal",
+      "before": "A/cloud-read/1",
+      "after": "A/saved/2",
+      "reads": [
+        "A",
+        "A",
+        "B",
+        "A",
+        "A"
+      ],
+      "writes": [
+        "A:1",
+        "A:2"
+      ],
+      "remote": 2
+    },
+    {
+      "mode": "read-late",
+      "before": "A/cloud-read/1",
+      "after": "A/cloud-read/1",
+      "reads": [
+        "A",
+        "B",
+        "A"
+      ],
+      "writes": [],
+      "remote": 1
+    },
+    {
+      "mode": "unsent",
+      "before": "A/pending/1",
+      "after": "A/pending/1",
+      "reads": [
+        "A",
+        "B",
+        "A"
+      ],
+      "writes": [],
+      "remote": 0
+    },
+    {
+      "mode": "ack-late",
+      "before": "A/unknown/1",
+      "after": "A/unknown/2",
+      "reads": [
+        "A",
+        "A",
+        "B",
+        "A"
+      ],
+      "writes": [
+        "A:1"
+      ],
+      "remote": 1
+    }
+  ],
+  "learn-states": [
+    {
+      "mode": "empty",
+      "tree": "SF2",
+      "obs": [
+        {
+          "when": "initial-course",
+          "status": "idle",
+          "text": "Cloud save not verified.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "puzzle",
+          "status": "idle",
+          "text": "Cloud save not verified.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        }
+      ],
+      "gets": 2,
+      "posts": 0,
+      "ack": 0
+    },
+    {
+      "mode": "cloud-quota",
+      "tree": "SF2",
+      "obs": [
+        {
+          "when": "initial-course",
+          "status": "cloud-read",
+          "text": "The last cloud read matched. The local copy is not stored.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "puzzle",
+          "status": "cloud-read",
+          "text": "The last cloud read matched. The local copy is not stored.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        }
+      ],
+      "gets": 2,
+      "posts": 0,
+      "ack": 0
+    },
+    {
+      "mode": "offline",
+      "tree": "SF2",
+      "obs": [
+        {
+          "when": "initial-course",
+          "status": "idle",
+          "text": "Cloud save not verified.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "active-lesson",
+          "status": "pending",
+          "text": "Saved on this device; pending sync.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "after-user-edit",
+          "status": "pending",
+          "text": "Saved on this device; pending sync.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "offline-settled",
+          "status": "pending",
+          "text": "Saved on this device; pending sync.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "reload-service-offline",
+          "status": "pending",
+          "text": "Saved on this device; pending sync.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        }
+      ],
+      "gets": 2,
+      "posts": 0,
+      "ack": 0
+    },
+    {
+      "mode": "offline-quota",
+      "tree": "SF2",
+      "obs": [
+        {
+          "when": "initial-course",
+          "status": "idle",
+          "text": "Cloud save not verified.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "active-lesson",
+          "status": "memory-only",
+          "text": "The local copy is only in this tab. Keep it open until synced.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "after-user-edit",
+          "status": "memory-only",
+          "text": "The local copy is only in this tab. Keep it open until synced.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "offline-settled",
+          "status": "memory-only",
+          "text": "The local copy is only in this tab. Keep it open until synced.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "reload-service-offline",
+          "status": "idle",
+          "text": "Cloud save not verified.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        }
+      ],
+      "gets": 2,
+      "posts": 0,
+      "ack": 0
+    },
+    {
+      "mode": "ack",
+      "tree": "SF2",
+      "obs": [
+        {
+          "when": "initial-course",
+          "status": "idle",
+          "text": "Cloud save not verified.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "active-lesson",
+          "status": "pending",
+          "text": "Saved on this device; pending sync.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "after-user-edit",
+          "status": "pending",
+          "text": "Saved on this device; pending sync.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "in-flight-before-reply",
+          "status": "sending",
+          "text": "Saving…",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "after-result",
+          "status": "saved",
+          "text": "Synced ✓",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        }
+      ],
+      "gets": 2,
+      "posts": 1,
+      "ack": 1
+    },
+    {
+      "mode": "lost",
+      "tree": "SF2",
+      "obs": [
+        {
+          "when": "initial-course",
+          "status": "idle",
+          "text": "Cloud save not verified.",
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "active-lesson",
+          "status": "pending",
+          "text": "Saved on this device; pending sync.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 0
+        },
+        {
+          "when": "after-user-edit",
+          "status": "pending",
+          "text": "Saved on this device; pending sync.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "in-flight-before-reply",
+          "status": "sending",
+          "text": "Saving…",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        },
+        {
+          "when": "after-result",
+          "status": "unknown",
+          "text": "The service has not confirmed this save.",
+          "lessonOnDisk": true,
+          "serverLessonOnDisk": false,
+          "done": 1
+        }
+      ],
+      "gets": 2,
+      "posts": 1,
+      "ack": 0
+    },
+    {
+      "mode": "guest",
+      "tree": "SF2",
+      "obs": [
+        {
+          "when": "guest",
+          "status": null,
+          "text": null,
+          "lessonOnDisk": false,
+          "serverLessonOnDisk": false,
+          "done": 0
+        }
+      ],
+      "gets": 0,
+      "posts": 0,
+      "ack": 0,
+      "route": "/login"
+    }
+  ],
+  "proposal-probe-r": [
+    {
+      "local": 999,
+      "other": 0,
+      "reads": 2,
+      "writes": 1,
+      "sent": 999,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/999"
+    },
+    {
+      "local": 1000,
+      "other": 0,
+      "reads": 2,
+      "writes": 1,
+      "sent": 1000,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/1000"
+    },
+    {
+      "local": 1001,
+      "other": 0,
+      "reads": 2,
+      "writes": 0,
+      "sent": 0,
+      "missing": 0,
+      "phaseAndLocalCount": "unknown/1001"
+    },
+    {
+      "local": 1,
+      "other": 999,
+      "reads": 2,
+      "writes": 1,
+      "sent": 1000,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/1000"
+    },
+    {
+      "local": 1,
+      "other": 1000,
+      "reads": 2,
+      "writes": 0,
+      "sent": 0,
+      "missing": 1000,
+      "phaseAndLocalCount": "unknown/1001"
+    },
+    {
+      "delayed": false,
+      "sent": [
+        1,
+        2
+      ],
+      "committed": [
+        1,
+        2
+      ],
+      "phaseAndLocalCount": "saved/2"
+    },
+    {
+      "delayed": true,
+      "sent": [
+        1,
+        2
+      ],
+      "committed": [
+        1,
+        2
+      ],
+      "phaseAndLocalCount": "saved/2"
+    }
+  ],
+  "proposal-probe-s": [
+    {
+      "mode": "normal",
+      "before": "A/cloud-read/1",
+      "after": "A/saved/2",
+      "reads": [
+        "A",
+        "A",
+        "B",
+        "A",
+        "A"
+      ],
+      "writes": [
+        "A:1",
+        "A:2"
+      ],
+      "remote": 2
+    },
+    {
+      "mode": "read-late",
+      "before": "A/cloud-read/1",
+      "after": "A/cloud-read/1",
+      "reads": [
+        "A",
+        "B",
+        "A"
+      ],
+      "writes": [],
+      "remote": 1
+    },
+    {
+      "mode": "unsent",
+      "before": "A/pending/1",
+      "after": "A/pending/1",
+      "reads": [
+        "A",
+        "B",
+        "A"
+      ],
+      "writes": [],
+      "remote": 0
+    },
+    {
+      "mode": "ack-late",
+      "before": "A/unknown/1",
+      "after": "A/unknown/2",
+      "reads": [
+        "A",
+        "A",
+        "B",
+        "A"
+      ],
+      "writes": [
+        "A:1"
+      ],
+      "remote": 1
+    }
+  ],
+  "proposal-sample": [
+    {
+      "history": [
+        "unknown",
+        "B-idle",
+        "missing",
+        "conflict",
+        "new-pending",
+        "confirmed"
+      ],
+      "mutations": "two explicit",
+      "networkService": false
+    }
+  ],
+  "rp-probe-r": [
+    {
+      "local": 999,
+      "other": 0,
+      "reads": 2,
+      "writes": 1,
+      "sent": 999,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/999"
+    },
+    {
+      "local": 1000,
+      "other": 0,
+      "reads": 2,
+      "writes": 1,
+      "sent": 1000,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/1000"
+    },
+    {
+      "local": 1001,
+      "other": 0,
+      "reads": 2,
+      "writes": 0,
+      "sent": 0,
+      "missing": 0,
+      "phaseAndLocalCount": "unknown/1001"
+    },
+    {
+      "local": 1,
+      "other": 999,
+      "reads": 2,
+      "writes": 1,
+      "sent": 1000,
+      "missing": 0,
+      "phaseAndLocalCount": "saved/1000"
+    },
+    {
+      "local": 1,
+      "other": 1000,
+      "reads": 2,
+      "writes": 1,
+      "sent": 1000,
+      "missing": 1,
+      "phaseAndLocalCount": "saved/1001"
+    },
+    {
+      "delayed": false,
+      "sent": [
+        1,
+        2
+      ],
+      "committed": [
+        1,
+        2
+      ],
+      "phaseAndLocalCount": "saved/2"
+    },
+    {
+      "delayed": true,
+      "sent": [
+        1,
+        2
+      ],
+      "committed": [
+        2,
+        1
+      ],
+      "phaseAndLocalCount": "saved/2"
+    }
+  ],
+  "rp-probe-s": [
+    {
+      "mode": "normal",
+      "before": "A/saved/1",
+      "after": "A/saved/2",
+      "reads": [
+        "A",
+        "A",
+        "B",
+        "A",
+        "A"
+      ],
+      "writes": [
+        "A:1",
+        "A:2"
+      ],
+      "remote": 2
+    },
+    {
+      "mode": "read-late",
+      "before": "A/cloud-read/1",
+      "after": "A/cloud-read/1",
+      "reads": [
+        "A",
+        "B",
+        "A"
+      ],
+      "writes": [],
+      "remote": 1
+    },
+    {
+      "mode": "unsent",
+      "before": "A/pending/1",
+      "after": "A/pending/1",
+      "reads": [
+        "A",
+        "B",
+        "A"
+      ],
+      "writes": [],
+      "remote": 0
+    },
+    {
+      "mode": "ack-late",
+      "before": "A/unknown/1",
+      "after": "A/saved/2",
+      "reads": [
+        "A",
+        "A",
+        "B",
+        "A",
+        "A"
+      ],
+      "writes": [
+        "A:1",
+        "A:2"
+      ],
+      "remote": 2
+    }
+  ]
+}

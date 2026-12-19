@@ -1,0 +1,89 @@
+[
+  {
+    "at": "before-commit",
+    "before": [
+      "sending",
+      0
+    ],
+    "onReopen": "unknown",
+    "after": "unknown",
+    "sent": [
+      [
+        "fide-castling"
+      ]
+    ],
+    "commits": [
+      [
+        "fide-castling"
+      ]
+    ],
+    "acks": [
+      [
+        "fide-castling"
+      ]
+    ],
+    "local": [
+      [
+        "fide-castling",
+        "fide-en-passant"
+      ]
+    ],
+    "clean": 1,
+    "reads": [
+      [],
+      [],
+      [
+        "fide-castling"
+      ],
+      [
+        "fide-castling"
+      ]
+    ],
+    "browserProcessRelaunched": true
+  },
+  {
+    "at": "after-commit",
+    "before": [
+      "sending",
+      1
+    ],
+    "onReopen": "unknown",
+    "after": "unknown",
+    "sent": [
+      [
+        "fide-castling"
+      ]
+    ],
+    "commits": [
+      [
+        "fide-castling"
+      ]
+    ],
+    "acks": [
+      [
+        "fide-castling"
+      ]
+    ],
+    "local": [
+      [
+        "fide-castling",
+        "fide-en-passant"
+      ]
+    ],
+    "clean": 1,
+    "reads": [
+      [],
+      [],
+      [
+        "fide-castling"
+      ],
+      [
+        "fide-castling"
+      ],
+      [
+        "fide-castling"
+      ]
+    ],
+    "browserProcessRelaunched": true
+  }
+]

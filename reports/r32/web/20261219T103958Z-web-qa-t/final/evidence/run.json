@@ -1,0 +1,65 @@
+{
+  "utc": "2026-12-19T10:52:26.166459+00:00",
+  "beginMain": "2a7cff7d09b60d00bad03ed77c11b30c0ffb2dca",
+  "beginReports": "aa5de4f998555fc191435f2ac7bfc9a5a2b55e15",
+  "finalRefs": {
+    "main": "2a7cff7d09b60d00bad03ed77c11b30c0ffb2dca",
+    "reports/gate01": "8606746deafd328c355729d97aee9d7b2a939aa9",
+    "security/hardening": "6ba0e71b3dfab25d5df29201c4aead58c51c7d82"
+  },
+  "basis": "f34b017eda8ad651703d5a5a2c2df3ad43c02df0",
+  "actualTrees": {
+    "rp": "43d15d732af2e8c15a27e5f73536a380b3319ee6",
+    "learn": "2617572c930af7e7a622c15b8ea9504aaf37f62b",
+    "proposal": "86db165169577bf7abd2b726e3856f29e7f6e7c2"
+  },
+  "assets": {
+    "rp": [
+      {
+        "path": "assets/app-DbJrhSzK.js",
+        "sha256": "7fd7e507e503e6cca3c84e6b3439b6f6c347a40bef40a66b219859348c9104b9"
+      },
+      {
+        "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "assets/styles-BUYJFyRC.js",
+        "sha256": "1b1ca5cefbbb7d6f714cf2f850906fa0464b355a6c06f424d94fa6ff31897109"
+      }
+    ],
+    "learn": [
+      {
+        "path": "assets/app-CoJ405VQ.js",
+        "sha256": "fd09735010b4d28541f28210bf822f95f4afc13b465456b082e301a77725ac95"
+      },
+      {
+        "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "assets/styles-BWbRto9J.js",
+        "sha256": "059ebcb4411ba4c2fb857c5290fc8be38a3190cddbde391bb3bab87c6b7a4b55"
+      }
+    ],
+    "proposal": [
+      {
+        "path": "assets/app-CoJ405VQ.js",
+        "sha256": "fd09735010b4d28541f28210bf822f95f4afc13b465456b082e301a77725ac95"
+      },
+      {
+        "path": "assets/rolldown-runtime-BLXQ4ufn.js",
+        "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6"
+      },
+      {
+        "path": "assets/styles-BWbRto9J.js",
+        "sha256": "059ebcb4411ba4c2fb857c5290fc8be38a3190cddbde391bb3bab87c6b7a4b55"
+      }
+    ]
+  },
+  "probeR": "716485ca86d5dea7932846a487d08218fc9f5bbf6d07b2942af801b66cfdbf46",
+  "probeS": "3072f59105ada5189e1dc7ba8072b2a171b7644be29cc5e251eb570e17dd4c44",
+  "patchSha256": "7445dca2451da06794a859cc4b3ecc1fa75cc570c288f157508b195be5e3effc",
+  "browser": "Chromium 158.0.8127.0, Linux headless, loopback only; no server service, Docker or physical device.",
+  "node": "v24.24.0"
+}

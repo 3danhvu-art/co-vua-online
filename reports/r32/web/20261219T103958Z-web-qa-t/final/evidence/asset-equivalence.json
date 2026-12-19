@@ -1,0 +1,8 @@
+{
+  "standardBuildFiles": 1123,
+  "different": [],
+  "extraAfterExplicitLabBuild": [
+    "qa/receipts/assets/index-DJypb5LE.js",
+    "qa/receipts/index.html"
+  ]
+}

@@ -1,0 +1,54 @@
+case	result	detail
+build-learn	PASS	exit 0
+build-rp	PASS	exit 0
+learn-browserreopen	PASS	2 passed
+learn-contexts	FAIL	3 failed, 3 passed
+learn-contexts/tabs-without-locks	FAIL	sent=[['fide-castling']]; commits=[['fide-castling']]; clean=1; states=['sending', 'unknown', 'unknown']
+learn-contexts/profiles-before	FAIL	sent=[['fide-castling'], ['fide-en-passant']]; commits=[['fide-en-passant'], ['fide-castling']]; clean=1; states=['sending', 'saved', 'saved']
+learn-contexts/profiles-after	PASS	sent=[['fide-castling'], ['fide-castling', 'fide-en-passant']]; commits=[['fide-castling'], ['fide-castling', 'fide-en-passant']]; clean=2; states=['sending', 'saved', 'saved']
+learn-contexts/close-before	PASS	sent=[['fide-castling']]; commits=[['fide-castling']]; clean=1; states=['sending', 'unknown', 'unknown']
+learn-contexts/close-after	PASS	sent=[['fide-castling']]; commits=[['fide-castling']]; clean=1; states=['sending', 'unknown', 'unknown']
+learn-full	PASS	1168 passed (1168)
+learn-newmain-build	PASS	exit 0
+learn-newmain-r	PASS	7 passed (7)
+learn-newmain-s	PASS	4 passed (4)
+learn-ordered	PASS	6 passed
+learn-ordered/ordered	PASS	posts=[1, 2]; commits=[1, 2]; fresh=2
+learn-ordered/hold-before	PASS	posts=[1, 2]; commits=[1, 2]; fresh=2
+learn-ordered/hold-ack	PASS	posts=[1, 2]; commits=[1, 2]; fresh=2
+learn-ordered/two-tabs	PASS	posts=[1, 2]; commits=[1, 2]; fresh=2
+learn-ordered/limit	PASS	posts=[]; commits=[]; fresh=1000
+learn-ordered/limit-quota	PASS	posts=[]; commits=[]; fresh=1000
+learn-pairs	FAIL	2 failed, 2 passed
+learn-pairs/tabs-with-locks	PASS	sent=[['fide-castling'], ['fide-castling', 'fide-en-passant']]; commits=[['fide-castling'], ['fide-castling', 'fide-en-passant']]; clean=2; states=['sending', 'pending', 'saved']
+learn-pairs/tabs-without-locks	FAIL	sent=[['fide-castling']]; commits=[['fide-castling']]; clean=1; states=['sending', 'unknown', 'unknown']
+learn-pairs/profiles-before	FAIL	sent=[['fide-castling'], ['fide-en-passant']]; commits=[['fide-en-passant'], ['fide-castling']]; clean=1; states=['sending', 'saved', 'saved']
+learn-pairs/profiles-after	PASS	sent=[['fide-castling'], ['fide-castling', 'fide-en-passant']]; commits=[['fide-castling'], ['fide-castling', 'fide-en-passant']]; clean=2; states=['sending', 'saved', 'saved']
+learn-probe-r	PASS	7 passed (7)
+learn-probe-s	PASS	4 passed (4)
+learn-states	PASS	7 passed
+learn-states/empty	PASS	posts=0; reads=2; ACK=0
+learn-states/cloud-quota	PASS	posts=0; reads=2; ACK=0
+learn-states/offline	PASS	posts=0; reads=2; ACK=0
+learn-states/offline-quota	PASS	posts=0; reads=2; ACK=0
+learn-states/ack	PASS	posts=1; reads=2; ACK=1
+learn-states/lost	PASS	posts=1; reads=2; ACK=0
+learn-states/guest	PASS	posts=0; reads=0; ACK=0
+learn-wb	PASS	exit 0
+proposal-focused	PASS	19 passed (19)
+proposal-full	PASS	1187 passed (1187)
+proposal-probe-r	PASS	7 passed (7)
+proposal-probe-s	PASS	4 passed (4)
+proposal-qbuild	PASS	exit 0
+proposal-sample	PASS	1 passed
+proposal-sample/1	PASS	{'history': ['unknown', 'B-idle', 'missing', 'conflict', 'new-pending', 'confirmed'], 'mutations': 'two explicit', 'networkService': False}
+proposal-wb	PASS	exit 0
+rp-probe-r	FAIL	2 failed | 5 passed (7)
+rp-probe-s	FAIL	1 failed | 3 passed (4)
+DB34/GoTrue/PostgREST on exact SF2	NOT RUN	Separate App/CLI assignment; no actual service proof from Web.
+previous SF2 unknown without original service operation identifier/receipt	BLOCKED	Do not manufacture identity, relay the old write, infer ACK from row equality, or clear a journal automatically.
+go-live / privileged service fence	BLOCKED	Owner approval needed before designing/deploying any real endpoint or schema.
+historical unowned legacy progress	NOT RUN	Never imported, reassigned or removed.
+real-process-reopen/before-commit	PASS	before=['sending', 0]; reopened=unknown; second edit=unknown; POST=1; mock committed=1; new profile=1; remote reply attempted after closing is not a UI ACK
+real-process-reopen/after-commit	PASS	before=['sending', 1]; reopened=unknown; second edit=unknown; POST=1; mock committed=1; new profile=1; remote reply attempted after closing is not a UI ACK
+old mixed-version service write fence	BLOCKED	Retain S 6/8 with 2 old-tab attempts/0 forwarded. T did not modify any service or claim old clients stopped.

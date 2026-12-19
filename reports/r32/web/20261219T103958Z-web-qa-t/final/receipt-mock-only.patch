@@ -1,0 +1,133 @@
+diff --git a/web/qa/receipts/index.html b/web/qa/receipts/index.html
+new file mode 100644
+index 0000000..cc06fd1
+--- /dev/null
++++ b/web/qa/receipts/index.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QA T · Đối soát mô phỏng</title><div id="root"></div><script type="module" src="./main.tsx"></script></html>
+diff --git a/web/qa/receipts/main.tsx b/web/qa/receipts/main.tsx
+new file mode 100644
+index 0000000..8cc8d41
+--- /dev/null
++++ b/web/qa/receipts/main.tsx
+@@ -0,0 +1 @@
++import React from 'react';import {createRoot} from 'react-dom/client';import {Lab} from '../../src/qa/receipt-prototype/ReceiptPanel';createRoot(document.querySelector('#root')!).render(<Lab/>);
+diff --git a/web/qa/receipts/vite.config.ts b/web/qa/receipts/vite.config.ts
+new file mode 100644
+index 0000000..364b6ea
+--- /dev/null
++++ b/web/qa/receipts/vite.config.ts
+@@ -0,0 +1 @@
++import {defineConfig} from 'vite';import react from '@vitejs/plugin-react';export default defineConfig({base:'./',plugins:[react()]});
+diff --git a/web/src/qa/receipt-prototype/ReceiptPanel.tsx b/web/src/qa/receipt-prototype/ReceiptPanel.tsx
+new file mode 100644
+index 0000000..1696156
+--- /dev/null
++++ b/web/src/qa/receipt-prototype/ReceiptPanel.tsx
+@@ -0,0 +1,26 @@
++import {useEffect,useRef,useState} from 'react';
++import {classify,empty,MemoryAuthority,type Request,type Scope,type Snapshot,type Result,type Reply} from './mock';
++export const journalKey=(s:Scope)=>'weirdchess:synthetic-qa-t:'+JSON.stringify([s.project,s.owner]);
++type State={data:Snapshot;frozen:Request|null;revision:number;phase:Result|'idle'|'checking'|'pending'};
++export const fresh=():State=>({data:empty(),frozen:null,revision:0,phase:'idle'});
++export interface ReadContract{inspect(op:string):Promise<Reply>}
++const labels={idle:'Chưa có thao tác thử.',pending:'Đang chờ lưu phần mới.',checking:'Đang đối soát, chưa có xác nhận.',unknown:'Chưa rõ kết quả. Giữ tiến độ; không tự gửi lại.',conflict:'Có xung đột. Giữ tiến độ để đối chiếu.',confirmed:'Đã xác nhận đúng thao tác và toàn bộ bản này.','new-pending':'Đã xác nhận lần lưu cũ. Phần mới vẫn đang chờ.'};
++export function ReceiptPanel({scope,authority,lookup,store=localStorage}:{scope:Scope;authority:MemoryAuthority;lookup?:ReadContract;store?:Pick<Storage,'getItem'|'setItem'>}){
++ // Parent keys by project, owner and session epoch. Late read cannot update a replaced component.
++ const [state,set]=useState<State>(()=>{try{const raw=store.getItem(journalKey(scope));if(raw){const s=JSON.parse(raw);return {...s,phase:s.frozen?'unknown':s.phase}}}catch{/* absent QA journal */}return fresh()});
++ const [volatile,vol]=useState(false);
++ const latest=useRef(state),live=useRef(true), epoch=useRef(0);
++ useEffect(()=>{live.current=true;return()=>{live.current=false;epoch.current++}},[]);
++ const put=(s:State)=>{if(!live.current)return false;latest.current=s;set(s);try{store.setItem(journalKey(scope),JSON.stringify(s));vol(false);return true}catch{vol(true);return false}};
++ const edit=()=>{const s=latest.current;const data=structuredClone(s.data);data.completedLessonIds.push('lesson-'+(data.completedLessonIds.length+1));put({...s,data,phase:s.frozen?'unknown':'pending'})};
++ const mockSubmit=()=>{const s=latest.current;if(s.frozen||!['pending','new-pending'].includes(s.phase))return;const frozen={...scope,op:crypto.randomUUID(),base:s.revision,data:structuredClone(s.data)};if(!put({...s,frozen,phase:'unknown'})){put({...s,phase:'pending'});return}try{authority.forSession(scope).submit(frozen)}catch{put({...s,frozen,phase:'conflict'})}/* Deliberate mock ACK loss. No retry. */};
++ const inspect=async()=>{const s=latest.current;if(!s.frozen)return;const captured=s.frozen, ticket=++epoch.current;put({...s,phase:'checking'});try{
++ const reply=await (lookup??authority.forSession(scope)).inspect(captured.op);
++ if(!live.current||ticket!==epoch.current||latest.current.frozen?.op!==captured.op)return;
++ const now=latest.current,phase=classify(scope,captured,now.data,reply);
++ if(phase==='confirmed'||phase==='new-pending')put({...now,phase,revision:reply.receipt!.revision,frozen:null});
++ else put({...now,phase});
++ }catch{if(live.current&&ticket===epoch.current)put({...latest.current,phase:'unknown'})}};
++ return <section><h2>Đối soát tiến độ (QA mô phỏng)</h2><p>Hồ sơ: {scope.owner}. Bài cục bộ: {state.data.completedLessonIds.length}.</p><output data-state={state.phase}>{labels[state.phase]}</output>{volatile&&<p>Phần mới có thể chỉ còn trong tab này. Đừng đóng tab. Không gửi khi chưa lưu được nhật ký.</p>}<p><button onClick={edit}>Làm thêm bài giả</button> <button disabled={!!state.frozen||!['pending','new-pending'].includes(state.phase)} onClick={mockSubmit}>Gửi thay đổi mới (mô phỏng mất ACK)</button> <button disabled={!state.frozen||state.phase==='checking'} onClick={inspect}>Kiểm tra biên nhận</button></p></section>;
++}
++export function Lab(){const [owner,choose]=useState('A'),[generation,advance]=useState(0),[authority]=useState(()=>new MemoryAuthority());const [mode,modeChange]=useState('exact');const project='qa-t';const scope={project,owner};const lookup:ReadContract={inspect:async(op)=>{const q=await authority.forSession(scope).inspect(op);if(mode==='missing')q.receipt=null;if(mode==='conflict')q.head.revision++;return q}};return <main><h1>QA T · Không kết nối dịch vụ thật</h1>{['A','B'].map(o=><button key={o} onClick={()=>{choose(o);advance(n=>n+1)}}>Hồ sơ {o}</button>)}<label>Phản hồi dịch vụ giả<select value={mode} onChange={e=>modeChange(e.target.value)}><option value="exact">Biên nhận chính xác</option><option value="missing">Không tìm thấy biên nhận</option><option value="conflict">Phiên bản xung đột</option></select></label><ReceiptPanel lookup={lookup} key={JSON.stringify([project,owner,generation])} scope={{project,owner}} authority={authority}/></main>}
+diff --git a/web/src/qa/receipt-prototype/mock.ts b/web/src/qa/receipt-prototype/mock.ts
+new file mode 100644
+index 0000000..b44683d
+--- /dev/null
++++ b/web/src/qa/receipt-prototype/mock.ts
+@@ -0,0 +1,38 @@
++/** Isolated QA contract. No URL, network, auth token, SDK, or production registration. */
++import type {LearningProgressSnapshot as Snapshot} from '../../lib/progressSync';
++export type Scope={owner:string;project:string};
++export type Request=Scope&{op:string;base:number; data:Snapshot};
++export type Receipt=Request&{revision:number};
++export type Reply={receipt:Receipt|null;head:{revision:number;data:Snapshot|null}};
++export const sameScope=(a:Scope,b:Scope)=>a.owner===b.owner && a.project===b.project;
++export const empty=():Snapshot=>({puzzleRating:800,puzzleStreak:0,puzzleBestStreak:0,solvedPuzzleIds:[],failedPuzzleIds:[],completedLessonIds:[],updatedAt:new Date(0).toISOString()});
++export const bytes=(s:Snapshot)=>JSON.stringify([s.puzzleRating,s.puzzleStreak,s.puzzleBestStreak,s.updatedAt,s.solvedPuzzleIds,s.failedPuzzleIds,s.completedLessonIds]);
++const key=(s:Scope)=>JSON.stringify([s.project,s.owner]);
++const clone=<T,>(v:T):T=>structuredClone(v);
++export class MemoryAuthority {
++ private rows=new Map<string,Reply['head']>();private receipts=new Map<string,Map<string,Receipt>>();writes=0;reads=0;
++ forSession(scope:Scope) {
++  const k=key(scope);const head=()=>this.rows.get(k)??{revision:0,data:null};
++  return {
++   inspect:async(op:string):Promise<Reply>=>{this.reads++;return clone({receipt:this.receipts.get(k)?.get(op)??null,head:head()})},
++   submit:(r:Request):Receipt=>{
++    if(!sameScope(r,scope))throw Error('scope');
++    const prior=this.receipts.get(k)?.get(r.op);
++    if(prior){if(prior.base!==r.base||bytes(prior.data)!==bytes(r.data))throw Error('conflict');return clone(prior)}
++    if(head().revision!==r.base)throw Error('conflict');
++    const proof:Receipt=clone({...r,revision:r.base+1});
++    const proofs=this.receipts.get(k)??new Map<string,Receipt>();proofs.set(r.op,proof);this.receipts.set(k,proofs);this.rows.set(k,{revision:proof.revision,data:clone(proof.data)});this.writes++;return clone(proof);
++   }
++  }
++ }
++}
++export type Result='unknown'|'conflict'|'confirmed'|'new-pending';
++/** An exact receipt proves that operation only. A newer head or mismatched bytes require review. */
++export function classify(scope:Scope, frozen:Request|null, current:Snapshot, reply:Reply):Result{
++ const r=reply.receipt;
++ if(!frozen||!r)return 'unknown';
++ if(!sameScope(scope,frozen)||!sameScope(scope,r)||!frozen.op||r.op!==frozen.op||r.base!==frozen.base||!Number.isSafeInteger(r.base)||r.base<0||r.revision!==frozen.base+1||bytes(r.data)!==bytes(frozen.data))return 'conflict';
++ if(reply.head.revision!==r.revision||!reply.head.data||bytes(reply.head.data)!==bytes(r.data))return 'conflict';
++ return bytes(current)===bytes(frozen.data)?'confirmed':'new-pending';
++}
++export type {Snapshot};
+diff --git a/web/src/qa/receipt-prototype/receipt.qa.test.tsx b/web/src/qa/receipt-prototype/receipt.qa.test.tsx
+new file mode 100644
+index 0000000..cd49dae
+--- /dev/null
++++ b/web/src/qa/receipt-prototype/receipt.qa.test.tsx
+@@ -0,0 +1,30 @@
++// @vitest-environment jsdom
++import {act,cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
++import {afterEach,it,expect} from 'vitest';
++import {bytes,classify,empty,MemoryAuthority,type Request} from './mock';
++import {ReceiptPanel} from './ReceiptPanel';
++const A={project:'project1',owner:'A'},B={project:'project1',owner:'B'};const click=(s:string)=>fireEvent.click(screen.getByRole('button',{name:new RegExp(s)}));const state=()=>screen.getByRole('status').getAttribute('data-state');
++const frozen=():Request=>({...A,op:'qa-operation',base:0,data:{...empty(),completedLessonIds:['lesson-1']}});
++afterEach(()=>{cleanup();localStorage.clear()});
++for(const field of ['missing','owner','project','operation','base','revision','lesson','puzzle','failed','rating','streak','best','time','head','current-content'])it('read-only evidence rejects '+field,async()=>{
++ const api=new MemoryAuthority(),c=api.forSession(A),f=frozen();c.submit(f);const q=await c.inspect(f.op),r=q.receipt!;
++ switch(field){case 'missing':q.receipt=null;break;case 'owner':r.owner='B';break;case 'project':r.project='other';break;case 'operation':r.op='other';break;case 'base':r.base++;break;case 'revision':r.revision++;break;case 'lesson':r.data.completedLessonIds=[];break;case 'puzzle':r.data.solvedPuzzleIds=['x'];break;case 'failed':r.data.failedPuzzleIds=['x'];break;case 'rating':r.data.puzzleRating++;break;case 'streak':r.data.puzzleStreak++;break;case 'best':r.data.puzzleBestStreak++;break;case 'time':r.data.updatedAt='later';break;case 'head':q.head.revision++;break;case 'current-content':q.head.data!.puzzleRating++;break}
++ expect(classify(A,f,f.data,q)).toBe(field==='missing'?'unknown':'conflict');expect(api.writes).toBe(1);
++});
++it('A → B → A; late receipt, fresh read, explicit continuation only',async()=>{
++ const authority=new MemoryAuthority();let release!:()=>void;const hold=new Promise<void>(r=>release=r);const lookup={inspect:async(op:string)=>{const q=await authority.forSession(A).inspect(op);await hold;return q}};
++ const v=render(<ReceiptPanel key="A1" scope={A} authority={authority} lookup={lookup}/>);click('Làm thêm');click('Gửi thay');expect(state()).toBe('unknown');click('Kiểm tra');expect(state()).toBe('checking');
++ v.rerender(<ReceiptPanel key="B" scope={B} authority={authority}/>);await act(async()=>{release();await hold});expect(state()).toBe('idle');expect(screen.getByText(/Bài cục bộ: 0/)).toBeTruthy();expect(authority.writes).toBe(1);
++ v.rerender(<ReceiptPanel key="A2" scope={A} authority={authority}/>);expect(state()).toBe('unknown');click('Làm thêm');expect(screen.getByText(/Bài cục bộ: 2/)).toBeTruthy();click('Kiểm tra');await waitFor(()=>expect(state()).toBe('new-pending'));expect(authority.writes).toBe(1);click('Gửi thay');expect(authority.writes).toBe(2);click('Kiểm tra');await waitFor(()=>expect(state()).toBe('confirmed'));expect(authority.writes).toBe(2);
++});
++it('no receipt after reload or reconnect: old intent and newer work stay held despite matching row',async()=>{
++ const authority=new MemoryAuthority();const view=(key:string)=><ReceiptPanel key={key} scope={A} authority={authority} lookup={{inspect:async()=>({receipt:null,head:{revision:1,data:{...empty(),completedLessonIds:['lesson-1']}}})}}/>;
++ const v=render(view('1'));click('Làm thêm');click('Gửi thay');v.unmount();render(view('2'));window.dispatchEvent(new Event('online'));expect(state()).toBe('unknown');click('Kiểm tra');await waitFor(()=>expect(state()).toBe('unknown'));expect((screen.getByRole('button',{name:/Gửi thay/}) as HTMLButtonElement).disabled).toBe(true);expect(authority.writes).toBe(1);
++});
++it('receipt and row moved on: old commit is not proof of full current content',async()=>{
++ const a=new MemoryAuthority(),c=a.forSession(A),f=frozen(),first=c.submit(f);c.submit({...f,op:'other',base:1,data:{...f.data,puzzleRating:901}});const result=await c.inspect(f.op);expect(bytes(first.data)).toBe(bytes(f.data));expect(classify(A,f,f.data,result)).toBe('conflict');expect(a.writes).toBe(2);
++});
++
++it('quota blocks dispatch if the operation journal cannot be persisted',async()=>{
++ const a=new MemoryAuthority();const disk={getItem:()=>null,setItem:()=>{throw new Error('quota')}};render(<ReceiptPanel scope={A} authority={a} store={disk}/>);click('Làm thêm');click('Gửi thay');expect(state()).toBe('pending');expect(a.writes).toBe(0);expect(screen.getByText(/Không gửi khi chưa lưu được nhật ký/)).toBeTruthy();expect(screen.getByText(/Bài cục bộ: 1/)).toBeTruthy();
++});

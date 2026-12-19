@@ -1,0 +1,19 @@
+import {test,expect,chromium,type BrowserContext, type Page} from '@playwright/test';
+import {mkdtemp} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {authOrigin,signInTestProfile} from './auth';
+for(const at of ['before-commit','after-commit'])test('actual browser process closes / '+at,async({browser})=>{
+ const disk=await mkdtemp(join(tmpdir(),'wc-t-qa-profile-'));let release!:()=>void;const held=new Promise<void>(r=>release=r);
+ const sent:string[][]=[],commits:string[][]=[],acks:string[][]=[],reads:string[][]=[];let row:any=null;
+ const route=async(c:BrowserContext)=>{await c.route(authOrigin+'/**',async r=>{const q=r.request(),p=new URL(q.url()).pathname;if(p!=='/rest/v1/learning_progress'){await r.fulfill(p==='/rest/v1/profiles'?{json:[{display_name:'Fixture',rating:1200}]}:{status:404,json:{}});return}
+ if(q.method()==='GET'){reads.push(row?[...row.completed_lesson_ids]:[]);await r.fulfill({json:row?[row]:[]});return}
+ const d=q.postDataJSON();if(d.user_id!=='e2e-player')throw Error('Unexpected QA scope');sent.push([...d.completed_lesson_ids]);
+ if(at==='before-commit')await held;row=structuredClone(d);commits.push([...d.completed_lesson_ids]);if(at==='after-commit')await held;
+ try{await r.fulfill({status:201,json:{}});acks.push([...d.completed_lesson_ids])}catch{/* intentionally closed pre-ACK */}})};
+ const launch=async()=>{const c=await chromium.launchPersistentContext(disk,{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--no-zygote','--disable-dev-shm-usage'],baseURL:'http://127.0.0.1:7198'});await route(c);return c};
+ const login=async(p:Page)=>{await p.goto('/');await signInTestProfile(p);await p.unrouteAll();await p.goto('/courses');await p.locator('.wccr-lesson-btn').first().waitFor()};
+ const edit=async(p:Page,i:number)=>{await p.locator('.wccr-lesson-btn').nth(i).click();await p.locator('[data-square='+['e1','e5'][i]+']').first().click();await p.locator('[data-square='+['g1','d6'][i]+']').first().click();await expect(p.locator('.wccr-lesson-panel .primary')).toBeVisible()};const phase=(p:Page)=>p.locator('.wccr-sync').getAttribute('data-status');
+ const c=await launch();const p=await c.newPage();await login(p);await edit(p,0);await expect.poll(()=>sent.length).toBe(1);const before=[await phase(p),commits.length];await c.close();release();await expect.poll(()=>commits.length).toBe(1);
+ const reopened=await launch(),newp=await reopened.newPage();await login(newp);const onReopen=await phase(newp);await edit(newp,1);await newp.waitForTimeout(1750);const after=await phase(newp);const local=await newp.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.includes('learning-v2')&&k.endsWith('co-vua:courses')).map(([,v])=>JSON.parse(v).completedIds));
+ const fresh=await browser.newContext({baseURL:'http://127.0.0.1:7198'});await route(fresh);const rd=await fresh.newPage();await login(rd);await rd.waitForTimeout(250);const clean=await rd.locator('.wccr-lesson-btn.done').count();await fresh.close();await reopened.close();
+ console.log('TCLOSE '+JSON.stringify({at,before,onReopen,after,sent,commits,acks,local,clean,reads,browserProcessRelaunched:true}));expect(before).toEqual(['sending',at==='after-commit'?1:0]);expect(onReopen).toBe('unknown');expect(after).toBe('unknown');expect(local).toEqual([['fide-castling','fide-en-passant']]);expect(sent).toHaveLength(1);expect(clean).toBe(1);
+});
