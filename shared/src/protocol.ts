@@ -65,6 +65,8 @@ export type QueueOptions = { mode: MatchMode };
 
 export type GameSnapshot = {
   id: string;
+  /** Có từ giao thức xác nhận nước đi. Đồng hồ tự chạy không làm đổi revision. */
+  revision?: number;
   /** Thiếu ở server cũ: coi là 'ranked'. */
   mode?: MatchMode;
   timeControl?: TimeControl;
@@ -85,11 +87,27 @@ export type RatingChange = { before: number; after: number };
 export type RatingChanges = Record<Color, RatingChange>;
 export type MoveRequest = { gameId: string; from: string; to: string; promotion?: Promotion };
 
+export type MoveAction = MoveRequest & { actionId: string; expectedRevision: number };
+export type ActionScope = Pick<MoveAction, 'gameId' | 'actionId'>;
+export type ActionRejectReason =
+  | 'stale_revision' | 'illegal_move' | 'action_conflict' | 'game_finished' | 'not_found'
+  | 'invalid_request' | 'rate_limited' | 'session_replaced' | 'action_limit';
+export type ActionReceipt = ActionScope & (
+  { ok: true; revision: number } | { ok: false; revision: number | null; reason: ActionRejectReason }
+);
+export type GameSyncRequest = { gameId: string; actionId?: string };
+export type GameSyncReply = { gameId: string } & (
+  { ok: true; snapshot: GameSnapshot; you: Color; action: ActionReceipt | null }
+  | { ok: false; reason: 'not_found' | 'invalid_request' | 'rate_limited' | 'session_replaced' }
+);
+
 export type ClientEvents = {
   /** Không gửi gì: hàng chờ xếp hạng, như trước. */
   'queue:join': (options?: QueueOptions) => void;
   'queue:leave': () => void;
   'game:move': (move: MoveRequest) => void;
+  'game:action': (move: MoveAction, ack: (result: ActionReceipt) => void) => void;
+  'game:sync': (request: GameSyncRequest, ack: (result: GameSyncReply) => void) => void;
   'game:resign': (gameId: string) => void;
   'game:draw-offer': (gameId: string) => void;
   'game:draw-decline': (gameId: string) => void;

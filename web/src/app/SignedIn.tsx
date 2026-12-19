@@ -42,7 +42,7 @@ type Props = {
 /** Render với key = userId để mỗi tài khoản có một kết nối riêng. */
 export default function SignedIn({ userId, online: useOnlineHook, serverUrl, getToken, profile, profileFailed, onRetryProfile, onRating, theme, onToggleTheme, confirmResign, moveEffects, children }: Props) {
   const { t } = useLocale();
-  const online = useOnlineHook(serverUrl, getToken);
+  const online = useOnlineHook(serverUrl, getToken, userId);
   const { connection, ready, searching, searchMode, room, roomError, game, notice, rating } = online.state;
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -153,7 +153,8 @@ export default function SignedIn({ userId, online: useOnlineHook, serverUrl, get
         <OnlineGame
           key={game.snapshot.id}
           game={game}
-          connected={connected}
+          connected={connected && ready}
+          onRetrySync={online.retrySync}
           onReconnect={connection === 'failed' ? online.reconnect : undefined}
           ratingChange={rating?.gameId === game.snapshot.id ? rating : null}
           wpoint={wpoint?.gameId === game.snapshot.id ? wpoint.value : null}

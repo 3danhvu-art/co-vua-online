@@ -47,6 +47,9 @@ jobs:
       - name: Run browser regression smoke tests
         run: npm run test:e2e -w web -- --grep @pr-smoke --workers=2 --forbid-only
 
+      - name: Run Basic Online Socket.IO browser regressions
+        run: npm run test:e2e -w web -- --config playwright.online.config.ts --forbid-only
+
       - name: Keep browser diagnostics on failure
         if: failure()
         uses: actions/upload-artifact@v4

@@ -15,6 +15,15 @@ export type MatchSettings = { timeControl?: TimeControl; mode?: MatchMode; room?
 /** Một ván online. Mọi hàm nhận `now` (mili giây) để server là nơi duy nhất giữ giờ. */
 export class Match {
   result: Result | null = null;
+  private version = 0;
+  private lastMoveVersion = 0;
+
+  get revision(): number { return this.version; }
+  /** Same board after a draw offer is still a valid starting position for a move already in flight. */
+  canUseMoveRevision(revision: number): boolean {
+    return revision >= this.lastMoveVersion && revision <= this.version;
+  }
+
   private readonly chess: Chess;
   private readonly clock: Record<Color, number>;
   readonly timeControl: TimeControl;
@@ -84,6 +93,8 @@ export class Match {
     if (this.drawOffer === other(color)) this.drawOffer = null;
     const status = statusOf(this.chess);
     if (status.over) this.finish({ winner: status.winner, reason: status.reason }, now);
+    else this.version++;
+    this.lastMoveVersion = this.version;
     return true;
   }
 
@@ -96,12 +107,18 @@ export class Match {
     this.tick(now);
     if (this.result) return;
     if (this.drawOffer === other(color)) this.finish({ winner: null, reason: 'agreement' }, now);
-    else this.drawOffer = color;
+    else if (this.drawOffer !== color) {
+      this.drawOffer = color;
+      this.version++;
+    }
   }
 
   declineDraw(color: Color, now: number): void {
     this.tick(now);
-    if (this.drawOffer === other(color)) this.drawOffer = null;
+    if (this.drawOffer === other(color)) {
+      this.drawOffer = null;
+      this.version++;
+    }
   }
 
   disconnect(color: Color, now: number): void {
@@ -120,6 +137,7 @@ export class Match {
     if (!this.result && this.started) clock[turn] = Math.max(0, clock[turn] - (now - this.turnStart));
     return {
       id: this.id,
+      revision: this.revision,
       mode: this.mode,
       timeControl: this.timeControl,
       ...(this.room ? { room: this.room } : {}),
@@ -142,5 +160,6 @@ export class Match {
     if (this.started) this.clock[turn] = Math.max(0, this.clock[turn] - (at - this.turnStart));
     this.result = result;
     this.drawOffer = null;
+    this.version++;
   }
 }
