@@ -30,7 +30,7 @@ import { LegacyStorageNotice } from './legacyStorage';
 
 /** `moves`: danh sách hành động (bản cũ chỉ có nước đi); `decks` có thì ván có bài. */
 type Saved = {
-  v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; moves: WeirdAction[]; reviewUnlocked?: true;
+  v: 1; level: BotLevel; human: Color; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; ruleset?: 4; moves: WeirdAction[]; reviewUnlocked?: true;
 };
 const KEY = 'co-vua:weird-may';
 
@@ -212,8 +212,8 @@ function Playing({ saved, onMoves, onReview, onNew, createWorker }: {
   const castPresentation = useConfirmedCast(saved.moves);
   const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame(saved, human, castPresentation.clock);
   const startingState = useMemo(
-    () => newWeirdGame(loadoutsOf(saved), { seed: saved.seed, decks: saved.decks, cardRules: saved.cardRules }),
-    [saved.white, saved.black, saved.seed, saved.decks, saved.cardRules],
+    () => newWeirdGame(loadoutsOf(saved), { seed: saved.seed, decks: saved.decks, cardRules: saved.cardRules, ruleset: saved.ruleset }),
+    [saved.white, saved.black, saved.seed, saved.decks, saved.cardRules, saved.ruleset],
   );
   const [hintMoves, setHintMoves] = useState<readonly WeirdAction[] | null>(null);
   const [reviewStep, setReviewStep] = useState<number | null>(null);

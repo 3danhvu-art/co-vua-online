@@ -1056,15 +1056,19 @@ export function projectGhostPass(state: WeirdState): WeirdState | null {
   return playGhost(state, { ghost: null }, true)?.state ?? null;
 }
 
-/** Dựng lại ván từ bộ trang bị và danh sách hành động; ném lỗi nếu có hành động sai. */
+/**
+ * Dựng lại ván từ bộ trang bị và danh sách hành động; ném lỗi nếu có hành động sai.
+ * ruleset phải khớp lúc tạo ván: ván luật 4 dựng lại như ván cũ sẽ bác hành động của luật 4.
+ */
 export function replayWeird(
   loadouts: Record<Color, Loadout>,
   actions: readonly WeirdAction[],
   seed?: number,
   decks?: Record<Color, Deck>,
   cardRules?: CardRulesVersion,
+  ruleset?: 4,
 ) {
-  let state = newWeirdGame(loadouts, { seed, decks, cardRules });
+  let state = newWeirdGame(loadouts, { seed, decks, cardRules, ruleset });
   const played: Played[] = [];
   for (const input of actions) {
     const result = playAction(state, input);

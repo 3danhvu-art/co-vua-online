@@ -35,7 +35,7 @@ import { LegacyStorageNotice } from './legacyStorage';
  */
 type Saved =
   | { v: 2; white: Loadout; black: Loadout; moves: WeirdAction[]; reviewUnlocked?: true }
-  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; moves: WeirdAction[]; reviewUnlocked?: true };
+  | { v: 3; white: Loadout; black: Loadout; seed: number; decks?: Record<Color, Deck>; cardRules?: CardRulesVersion; ruleset?: 4; moves: WeirdAction[]; reviewUnlocked?: true };
 const KEY = 'co-vua:weird-chung-may';
 
 const seedOf = (saved: Saved) => (saved.v === 3 ? saved.seed : undefined);
@@ -178,9 +178,10 @@ function Playing({ saved, onChange, onReview, onNew }: {
   const seed = seedOf(saved);
   const decks = saved.v === 3 ? saved.decks : undefined;
   const cardRules = saved.v === 3 ? saved.cardRules : undefined;
+  const ruleset = saved.v === 3 ? saved.ruleset : undefined;
   // Nhật ký, danh sách nước theo góc nhìn bên đến lượt (hết ván thì hiện thật).
   const { state, played, status, log, notation, names, last, fx, vfx, cardLoops, shielded } = useWeirdGame({ ...saved, seed, decks }, 'turn', castPresentation.clock, privateSide);
-  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks, cardRules }), [saved.white, saved.black, seed, decks, cardRules]);
+  const startingState = useMemo(() => newWeirdGame(loadoutsOf(saved), { seed, decks, cardRules, ruleset }), [saved.white, saved.black, seed, decks, cardRules, ruleset]);
   const facing = useLocalFacing();
   // Bàn và tay bài quay về bên tới lượt. Ván có bài luôn theo bên đi vì tay bài nằm dưới bàn;
   // ván không bài thì "Ngồi đối diện" giữ bàn đứng yên. Hết ván thì giữ góc đang xem.
