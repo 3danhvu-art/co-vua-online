@@ -1,0 +1,85 @@
+build	width	case	status	observation
+O	1280	unchanged-stock	FAIL	exact animation-count assertion mismatch
+O	375	unchanged-stock	FAIL	exact animation-count assertion mismatch
+S	1280	unchanged-stock	PASS	original spec complete
+S	375	unchanged-stock	FAIL	45s original limit; Undo locator
+SS	1280	unchanged-stock	PASS	original spec complete
+SS	375	unchanged-stock	FAIL	45s original limit; Undo locator
+SS	375	interrupt	PASS	{"dt":112.9,"seq":["log","animationstart","log","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+SS	375	undo-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+SS	375	undo-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+SS	375	undo-recapture	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","a8"],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+SS	375	next-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+SS	375	next-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+SS	375	reload-next-h6	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+SS	375	reduce-opening	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+SS	375	motion-restored	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+SS	375	repeat	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+SS	375	skin-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+SS	375	minimalist-drag	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+SS	1280	interrupt	PASS	{"dt":94.4,"seq":["animationstart","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+SS	1280	undo-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+SS	1280	undo-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+SS	1280	undo-recapture	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[]}
+SS	1280	next-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+SS	1280	next-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+SS	1280	reload-next-h6	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+SS	1280	reduce-opening	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+SS	1280	motion-restored	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+SS	1280	repeat	FAIL	{"ori":["a8","a8","h1"],"m":[],"signals":[]}
+SS	1280	skin-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"},{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+SS	1280	minimalist-drag	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+S	375	interrupt	FAIL	{"dt":74.2,"seq":["log","animationstart","log","flip","animationcancel","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+S	375	undo-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+S	375	undo-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+S	375	undo-recapture	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+S	375	next-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+S	375	next-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+S	375	reload-next-h6	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+S	375	reduce-opening	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+S	375	motion-restored	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+S	375	repeat	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+S	375	skin-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+S	375	minimalist-drag	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+S	1280	interrupt	FAIL	{"dt":77,"seq":["animationstart","flip","animationcancel","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+S	1280	undo-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+S	1280	undo-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+S	1280	undo-recapture	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[]}
+S	1280	next-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+S	1280	next-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+S	1280	reload-next-h6	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+S	1280	reduce-opening	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+S	1280	motion-restored	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+S	1280	repeat	FAIL	{"ori":["a8","a8","h1"],"m":[],"signals":[]}
+S	1280	skin-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+S	1280	minimalist-drag	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+O	375	interrupt	FAIL	{"dt":130.4,"seq":["log","animationstart","log","flip","animationcancel","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+O	375	undo-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+O	375	undo-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+O	375	undo-recapture	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+O	375	next-opening	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+O	375	next-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+O	375	reload-next-h6	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+O	375	reduce-opening	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+O	375	motion-restored	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+O	375	repeat	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+O	375	skin-opening	FAIL	{"counts":[1,2,2],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+O	375	minimalist-drag	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+O	1280	interrupt	FAIL	{"dt":47.7,"seq":["animationstart","flip","animationcancel","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+O	1280	undo-opening	FAIL	{"counts":[2,1,2],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+O	1280	undo-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+O	1280	undo-recapture	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","a8"],"signals":[]}
+O	1280	next-opening	FAIL	{"counts":[1,2,2],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+O	1280	next-reload	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+O	1280	reload-next-h6	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+O	1280	reduce-opening	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+O	1280	motion-restored	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+O	1280	repeat	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[]}
+O	1280	skin-opening	FAIL	{"counts":[1,2,2],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"},{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+O	1280	minimalist-drag	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+SS	375	settled-control-repeat	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+SS	375	settled-control-interrupt	PASS	{"dt":79.7,"seq":["log","animationstart","log","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+SS	375	settled-control-three-moves-including-interrupt	PASS	{"actualMouseMs":79.7,"trusted":true,"starts":3,"moves":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":"a8"}
+SS	1280	settled-control-repeat	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[]}
+SS	1280	settled-control-interrupt	PASS	{"dt":91.4,"seq":["animationstart","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+SS	1280	settled-control-three-moves-including-interrupt	PASS	{"actualMouseMs":91.4,"trusted":true,"starts":3,"moves":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":"a8"}

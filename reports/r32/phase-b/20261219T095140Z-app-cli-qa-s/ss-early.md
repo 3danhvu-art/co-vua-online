@@ -1,0 +1,11 @@
+# WeirdChess · QA S App/CLI · Bàn giao sớm SS
+
+**Kết luận:** SS đáp ứng ca xoay khi đang trượt và luồng Nhật ký 375 px trên bản ghim. Có thể trình điều phối **xét bản sửa riêng**, nhưng **chưa đề xuất merge/phát hành từ main hiện hành**: phải dựng và đo lại trên nền mới. RP vẫn đang kiểm.
+
+- Chrome Windows trên ba bản đóng gói từ `fc43ee2e955e5f53f9833c9bbf2b18e75b444c4d`, ứng viên SS đúng cây `f28455a4eddc4bcd9808c8177f3fe1d60ff0d6d7`. [Ma trận](motion.tsv) có 84 dòng gồm đối chứng và lượt lặp: gốc 18 PASS/8 FAIL, SLIDE bước 1 22 PASS/4 FAIL, SS 30 PASS/2 FAIL. Không dùng bằng chứng Web để điền PASS.
+- **Chuột thật của Chrome trong cửa sổ 180 ms:** SS nhận click ở **+112,9/+79,7 ms (375 px)** và **+94,4/+91,4 ms (1280 px)**. Cả bốn click được trình duyệt ghi là trusted và xảy ra trước khi hủy hoạt ảnh. Mỗi lần giữ đúng một nước e2–e4 và một lần bắt đầu trượt; hướng a8 → h1, không khởi động lại. Cả gốc và SLIDE bước 1 có hai lần bắt đầu cho cùng một nước ở hai chiều rộng. [Dấu vết](motion-observations.json) · [Số liệu](motion-inventory.json).
+- **Nhật ký ở 375 px:** mở mục Các nước đã đi · Nhật ký trận trước khi Xoay bàn/Đi lại và mở lại khi cần. e2–e4, d7–d5 và e4×d5 ghi đúng ba lượt bắt đầu, kể cả mẫu có xoay giữa trượt. Undo khôi phục Tốt đen tại d5, ăn lại trượt một lần; tải lại giữ Tốt trắng ở d5 không phát lại, đi tiếp h7–h6 đúng. Giảm chuyển động không trượt, bật lại có một lần. Mẫu kiểm tra có dấu hiệu ứng ăn quân Horrorfic và vệt kéo Minimalist; không suy ra mọi skin hay FPS thực tế. 375 px là viewport, không phải điện thoại vật lý.
+- Giữ nguyên hai FAIL của SS: spec gốc 375 px hết thời gian tìm Đi lại khi không mở Nhật ký; lượt đo xoay liên tiếp 1280 px ban đầu trả a8/a8/h1. Bài riêng chờ ảnh ổn định đạt a8→h1→a8 ở cả hai cỡ. Không đổi kỳ vọng hay timeout spec gốc; cần làm sạch đường điều hướng của spec trong bước duyệt.
+- Lúc bàn giao, main `22be9c4199450b433cc1b6978557ddaa4d450776` đã tiến 43 commit, chạm Weird engine, CSS và đường hiệu ứng. Không báo xung đột patch trực tiếp khi chưa áp; không dùng kết quả cũ để thông qua cây mới. Cần dựng SS riêng trên nền được duyệt, kiểm lại 1280/375 px và CI rồi xin phê duyệt trước merge.
+
+Không trộn FLIP/RP, không truy cập production hoặc merge/deploy. Gate 01 vẫn BLOCKED. [SHA-256 của bằng chứng](MOTION-SHA256SUMS).

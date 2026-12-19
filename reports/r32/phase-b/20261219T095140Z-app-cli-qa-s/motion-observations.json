@@ -1,0 +1,2003 @@
+{
+  "recordedUtc": "2026-12-19T10:03:32.234Z",
+  "base": "fc43ee2e955e5f53f9833c9bbf2b18e75b444c4d",
+  "coordinator": "f54b54a8f84d81db2ea46145e681c9db8c88b9bf",
+  "mainAtStart": "22be9c4199450b433cc1b6978557ddaa4d450776",
+  "harness": "Windows packaged web; native trusted mouse through CDP; synthetic auth stub for animation only; no FPS, touch hardware or DB assertion",
+  "build": {
+    "O": {
+      "tree": "bfc0afbe08f16c5ec199ae52771c837c5600f862",
+      "htmlSHA256": "6f21057f36b1660f1aa66d2d945d9a6b5d2e79c3f54bdae267af4b7d1b8cc4f6",
+      "entry": "/assets/app-DLHi0rPJ.js",
+      "entrySHA256": "fc819c8fc21adc550a69dbb3a566822aca53a0f71f0342ac641edaf6bd5ae292"
+    },
+    "S": {
+      "tree": "042e35cf688f55b63cfc856e01318512f18b2316",
+      "htmlSHA256": "9f333919875f6276aa8e5ecc69250d9f713e87f8c6901daeab5869ae5b3f03dd",
+      "entry": "/assets/app-jMqoDuqV.js",
+      "entrySHA256": "6660c233c8cc44ad9289bafb32be0c542c06e198553c912008f5eb614e6babfb"
+    },
+    "SS": {
+      "tree": "f28455a4eddc4bcd9808c8177f3fe1d60ff0d6d7",
+      "htmlSHA256": "30987ff2e7f2b1a5912aaf1fa74a73c593b377552998b4bc30300e9e004e17b6",
+      "entry": "/assets/app-tqF5JQpz.js",
+      "entrySHA256": "86b26f2fc85da5549e96d23b9bcaf47a96fcc97ad542d40cd6bb3f51eb0dc52c"
+    }
+  },
+  "original": [
+    {
+      "v": "O",
+      "width": "1280",
+      "status": "unexpected",
+      "durationMs": 16126,
+      "reason": "exact animation-count assertion mismatch"
+    },
+    {
+      "v": "O",
+      "width": "375",
+      "status": "unexpected",
+      "durationMs": 6363,
+      "reason": "exact animation-count assertion mismatch"
+    },
+    {
+      "v": "S",
+      "width": "1280",
+      "status": "expected",
+      "durationMs": 9412,
+      "reason": "original spec complete"
+    },
+    {
+      "v": "S",
+      "width": "375",
+      "status": "unexpected",
+      "durationMs": 45217,
+      "reason": "45s original limit; Undo locator"
+    },
+    {
+      "v": "SS",
+      "width": "1280",
+      "status": "expected",
+      "durationMs": 9591,
+      "reason": "original spec complete"
+    },
+    {
+      "v": "SS",
+      "width": "375",
+      "status": "unexpected",
+      "durationMs": 45133,
+      "reason": "45s original limit; Undo locator"
+    }
+  ],
+  "timings": [
+    {
+      "v": "SS",
+      "width": 375,
+      "ms": 112.9,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 1
+    },
+    {
+      "v": "SS",
+      "width": 1280,
+      "ms": 94.4,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 1
+    },
+    {
+      "v": "S",
+      "width": 375,
+      "ms": 74.2,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 2
+    },
+    {
+      "v": "S",
+      "width": 1280,
+      "ms": 77,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 2
+    },
+    {
+      "v": "O",
+      "width": 375,
+      "ms": 130.4,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 2
+    },
+    {
+      "v": "O",
+      "width": 1280,
+      "ms": 47.7,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 2
+    },
+    {
+      "v": "SS",
+      "width": 375,
+      "ms": 79.7,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 1
+    },
+    {
+      "v": "SS",
+      "width": 1280,
+      "ms": 91.4,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 1
+    }
+  ],
+  "observations": [
+    {
+      "v": "SS",
+      "w": 375,
+      "op": "interrupt",
+      "start": "a8",
+      "after": {
+        "orient": "h1",
+        "moves": [
+          "e2e4"
+        ],
+        "d5": "d5",
+        "fx": null,
+        "ev": [
+          {
+            "t": "click",
+            "role": "log",
+            "trusted": true,
+            "ms": 1298
+          },
+          {
+            "t": "animationstart",
+            "ms": 1494.7000000029802,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "click",
+            "role": "log",
+            "trusted": true,
+            "ms": 1569.7999999970198
+          },
+          {
+            "t": "click",
+            "role": "flip",
+            "trusted": true,
+            "ms": 1607.5999999940395
+          },
+          {
+            "t": "animationcancel",
+            "ms": 1633.2999999970198,
+            "sq": "e4",
+            "node": 1
+          }
+        ],
+        "writes": [
+          1
+        ],
+        "markers": [],
+        "skin": "default"
+      },
+      "dt": 112.9,
+      "valid": true,
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ]
+    },
+    {
+      "v": "SS",
+      "w": 375,
+      "op": "undo",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1518.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1683,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2033.7999999970198,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2200.7999999970198,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2500.7999999970198,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 2667.7000000029802,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "h1"
+    },
+    {
+      "v": "SS",
+      "w": 375,
+      "op": "next",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1774.7999999970198,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1935.1000000089407,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2334.9000000059605,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2499.9000000059605,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2833.5,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 3006.6000000089407,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "SS",
+      "w": 375,
+      "op": "reduce",
+      "start": "a8",
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "SS",
+      "w": 375,
+      "op": "skin",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 3449.0999999940395,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 3599.8999999910593,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 4822.399999991059,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 4988.399999991059,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 5804.20000000298,
+          "sq": "d5",
+          "node": 4
+        },
+        {
+          "t": "animationend",
+          "ms": 5967.5,
+          "sq": "d5",
+          "node": 4
+        }
+      ],
+      "markers": [
+        {
+          "node": 3,
+          "cl": "wc-horror-strip wc-horror-capture"
+        }
+      ],
+      "skin": "horrorfic-chess",
+      "final": "a8"
+    },
+    {
+      "v": "SS",
+      "w": 1280,
+      "op": "interrupt",
+      "start": "a8",
+      "after": {
+        "orient": "h1",
+        "moves": [
+          "e2e4"
+        ],
+        "d5": "d5",
+        "fx": null,
+        "ev": [
+          {
+            "t": "animationstart",
+            "ms": 1721.2000000029802,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "click",
+            "role": "flip",
+            "trusted": true,
+            "ms": 1815.5999999940395
+          },
+          {
+            "t": "animationcancel",
+            "ms": 1846.5,
+            "sq": "e4",
+            "node": 1
+          }
+        ],
+        "writes": [
+          1
+        ],
+        "markers": [],
+        "skin": "default"
+      },
+      "dt": 94.4,
+      "valid": true,
+      "signals": []
+    },
+    {
+      "v": "SS",
+      "w": 1280,
+      "op": "undo",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1166.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1331.7000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 1615.5,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 1782.300000011921,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2082.800000011921,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 2249.4000000059605,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "SS",
+      "w": 1280,
+      "op": "next",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1600.7999999970198,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1764.9000000059605,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2098.7000000029802,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2266,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2599.9000000059605,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 2766,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "h1"
+    },
+    {
+      "v": "SS",
+      "w": 1280,
+      "op": "reduce",
+      "start": "a8",
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "SS",
+      "w": 1280,
+      "op": "skin",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 2684.7000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 2845.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 3791.2999999970198,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 3961.2999999970198,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 4899.29999999702,
+          "sq": "d5",
+          "node": 4
+        },
+        {
+          "t": "animationend",
+          "ms": 5054.4000000059605,
+          "sq": "d5",
+          "node": 4
+        }
+      ],
+      "markers": [
+        {
+          "node": 3,
+          "cl": "wc-horror-strip wc-horror-capture"
+        },
+        {
+          "node": 3,
+          "cl": "wc-horror-strip wc-horror-capture"
+        }
+      ],
+      "skin": "horrorfic-chess",
+      "final": "h1"
+    },
+    {
+      "v": "S",
+      "w": 375,
+      "op": "interrupt",
+      "start": "a8",
+      "after": {
+        "orient": "h1",
+        "moves": [
+          "e2e4"
+        ],
+        "d5": "d5",
+        "fx": null,
+        "ev": [
+          {
+            "t": "click",
+            "role": "log",
+            "trusted": true,
+            "ms": 1265.4000000059605
+          },
+          {
+            "t": "animationstart",
+            "ms": 1456.0999999940395,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "click",
+            "role": "log",
+            "trusted": true,
+            "ms": 1498.7999999970198
+          },
+          {
+            "t": "click",
+            "role": "flip",
+            "trusted": true,
+            "ms": 1530.2999999970198
+          },
+          {
+            "t": "animationcancel",
+            "ms": 1546.7000000029802,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "animationstart",
+            "ms": 1556.0999999940395,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "animationend",
+            "ms": 1722.9000000059605,
+            "sq": "e4",
+            "node": 1
+          }
+        ],
+        "writes": [
+          1
+        ],
+        "markers": [],
+        "skin": "default"
+      },
+      "dt": 74.2,
+      "valid": true,
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ]
+    },
+    {
+      "v": "S",
+      "w": 375,
+      "op": "undo",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 994.7999999970198,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1161.5999999940395,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 1428.8999999910593,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 1596,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 1929.5,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 2096.2999999970198,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "S",
+      "w": 375,
+      "op": "next",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1305.800000011921,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1470.300000011921,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 1837.300000011921,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2004.2000000029802,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2287.7000000029802,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 2454.6000000089407,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "h1"
+    },
+    {
+      "v": "S",
+      "w": 375,
+      "op": "reduce",
+      "start": "a8",
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "S",
+      "w": 375,
+      "op": "skin",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 2823.2000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 2956.7000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 4163,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 4322.20000000298,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 5011.70000000298,
+          "sq": "d5",
+          "node": 4
+        },
+        {
+          "t": "animationend",
+          "ms": 5178.0999999940395,
+          "sq": "d5",
+          "node": 4
+        }
+      ],
+      "markers": [
+        {
+          "node": 3,
+          "cl": "wc-horror-strip wc-horror-capture"
+        }
+      ],
+      "skin": "horrorfic-chess",
+      "final": "a8"
+    },
+    {
+      "v": "S",
+      "w": 1280,
+      "op": "interrupt",
+      "start": "a8",
+      "after": {
+        "orient": "h1",
+        "moves": [
+          "e2e4"
+        ],
+        "d5": "d5",
+        "fx": null,
+        "ev": [
+          {
+            "t": "animationstart",
+            "ms": 1290.3999999910593,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "click",
+            "role": "flip",
+            "trusted": true,
+            "ms": 1367.3999999910593
+          },
+          {
+            "t": "animationcancel",
+            "ms": 1387.3999999910593,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "animationstart",
+            "ms": 1407.199999988079,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "animationend",
+            "ms": 1574,
+            "sq": "e4",
+            "node": 1
+          }
+        ],
+        "writes": [
+          1
+        ],
+        "markers": [],
+        "skin": "default"
+      },
+      "dt": 77,
+      "valid": true,
+      "signals": []
+    },
+    {
+      "v": "S",
+      "w": 1280,
+      "op": "undo",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 2182,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 2344.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2743.800000011921,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2909.9000000059605,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 3210.6000000089407,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 3377.5,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "h1"
+    },
+    {
+      "v": "S",
+      "w": 1280,
+      "op": "next",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1521.7000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1683.9000000059605,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2084.7000000029802,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2251.300000011921,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2669,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 2835.6000000089407,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "S",
+      "w": 1280,
+      "op": "reduce",
+      "start": "a8",
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "S",
+      "w": 1280,
+      "op": "skin",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 3104.699999988079,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 3260.699999988079,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 4642.399999991059,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 4809.0999999940395,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 5588.0999999940395,
+          "sq": "d5",
+          "node": 4
+        },
+        {
+          "t": "animationend",
+          "ms": 5765.199999988079,
+          "sq": "d5",
+          "node": 4
+        }
+      ],
+      "markers": [
+        {
+          "node": 3,
+          "cl": "wc-horror-strip wc-horror-capture"
+        }
+      ],
+      "skin": "horrorfic-chess",
+      "final": "a8"
+    },
+    {
+      "v": "O",
+      "w": 375,
+      "op": "interrupt",
+      "start": "a8",
+      "after": {
+        "orient": "h1",
+        "moves": [
+          "e2e4"
+        ],
+        "d5": "d5",
+        "fx": null,
+        "ev": [
+          {
+            "t": "click",
+            "role": "log",
+            "trusted": true,
+            "ms": 1214.1000000089407
+          },
+          {
+            "t": "animationstart",
+            "ms": 1493.9000000059605,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "click",
+            "role": "log",
+            "trusted": true,
+            "ms": 1584.2000000029802
+          },
+          {
+            "t": "click",
+            "role": "flip",
+            "trusted": true,
+            "ms": 1624.300000011921
+          },
+          {
+            "t": "animationcancel",
+            "ms": 1648.1000000089407,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "animationstart",
+            "ms": 1659.7000000029802,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "animationend",
+            "ms": 1826,
+            "sq": "e4",
+            "node": 1
+          }
+        ],
+        "writes": [
+          1
+        ],
+        "markers": [],
+        "skin": "default"
+      },
+      "dt": 130.4,
+      "valid": true,
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ]
+    },
+    {
+      "v": "O",
+      "w": 375,
+      "op": "undo",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1446.1000000089407,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1612.9000000059605,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 1930.1000000089407,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2097.1000000089407,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2363.6000000089407,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 2530.6000000089407,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "h1"
+    },
+    {
+      "v": "O",
+      "w": 375,
+      "op": "next",
+      "start": "a8",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1061.4000000059605,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1227.0999999940395,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 1494,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 1660.9000000059605,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 1944.5999999940395,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 2111.4000000059605,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "O",
+      "w": 375,
+      "op": "reduce",
+      "start": "a8",
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "O",
+      "w": 375,
+      "op": "skin",
+      "start": "a8",
+      "counts": [
+        1,
+        2,
+        2
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 2904.7000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 3072.800000011921,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 3337.800000011921,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 3595.7000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 3974.2000000029802,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 4136.800000011921,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 4425.9000000059605,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 4587.20000000298,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 4779.9000000059605,
+          "sq": "d5",
+          "node": 4
+        },
+        {
+          "t": "animationend",
+          "ms": 4938,
+          "sq": "d5",
+          "node": 4
+        }
+      ],
+      "markers": [
+        {
+          "node": 3,
+          "cl": "wc-horror-strip wc-horror-capture"
+        }
+      ],
+      "skin": "horrorfic-chess",
+      "final": "a8"
+    },
+    {
+      "v": "O",
+      "w": 1280,
+      "op": "interrupt",
+      "start": "a8",
+      "after": {
+        "orient": "h1",
+        "moves": [
+          "e2e4"
+        ],
+        "d5": "d5",
+        "fx": null,
+        "ev": [
+          {
+            "t": "animationstart",
+            "ms": 1141.2999999970198,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "click",
+            "role": "flip",
+            "trusted": true,
+            "ms": 1189
+          },
+          {
+            "t": "animationcancel",
+            "ms": 1206.5999999940395,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "animationstart",
+            "ms": 1222.7999999970198,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "animationend",
+            "ms": 1389.5999999940395,
+            "sq": "e4",
+            "node": 1
+          }
+        ],
+        "writes": [
+          1
+        ],
+        "markers": [],
+        "skin": "default"
+      },
+      "dt": 47.7,
+      "valid": true,
+      "signals": []
+    },
+    {
+      "v": "O",
+      "w": 1280,
+      "op": "undo",
+      "start": "a8",
+      "counts": [
+        2,
+        1,
+        2
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 2030.1000000089407,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 2138,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2389.6000000089407,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 2562.6000000089407,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2705.9000000059605,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2871.9000000059605,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 3189.1000000089407,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 3307.1000000089407,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 3472.5,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "O",
+      "w": 1280,
+      "op": "next",
+      "start": "a8",
+      "counts": [
+        1,
+        2,
+        2
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1757.0999999940395,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1922.2999999970198,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2189.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 2322.2000000029802,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 2488.9000000059605,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2790.2999999970198,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 2923.2000000029802,
+          "sq": "d5",
+          "node": 3
+        },
+        {
+          "t": "animationend",
+          "ms": 3088.7999999970198,
+          "sq": "d5",
+          "node": 3
+        }
+      ],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "O",
+      "w": 1280,
+      "op": "reduce",
+      "start": "a8",
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [],
+      "markers": [],
+      "skin": "default",
+      "final": "a8"
+    },
+    {
+      "v": "O",
+      "w": 1280,
+      "op": "skin",
+      "start": "a8",
+      "counts": [
+        1,
+        2,
+        2
+      ],
+      "moves": [
+        "e2e4",
+        "d7d5",
+        "e4d5"
+      ],
+      "writes": [
+        1,
+        2,
+        3
+      ],
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 3236.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 3344.2000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 3724.9000000059605,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 3882,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 5116.70000000298,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 5274.29999999702,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 5558.0999999940395,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationend",
+          "ms": 5812.5999999940395,
+          "sq": "d5",
+          "node": 2
+        },
+        {
+          "t": "animationstart",
+          "ms": 6482.70000000298,
+          "sq": "d5",
+          "node": 4
+        },
+        {
+          "t": "animationend",
+          "ms": 6703.5,
+          "sq": "d5",
+          "node": 4
+        }
+      ],
+      "markers": [
+        {
+          "node": 3,
+          "cl": "wc-horror-strip wc-horror-capture"
+        },
+        {
+          "node": 3,
+          "cl": "wc-horror-strip wc-horror-capture"
+        }
+      ],
+      "skin": "horrorfic-chess",
+      "final": "h1"
+    },
+    {
+      "v": "SS",
+      "w": 375,
+      "op": "interrupt",
+      "start": "a8",
+      "after": {
+        "orient": "h1",
+        "moves": [
+          "e2e4"
+        ],
+        "d5": "d5",
+        "fx": null,
+        "ev": [
+          {
+            "t": "click",
+            "role": "log",
+            "trusted": true,
+            "ms": 2853.5
+          },
+          {
+            "t": "animationstart",
+            "ms": 3039.2999999970198,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "click",
+            "role": "log",
+            "trusted": true,
+            "ms": 3092.2999999970198
+          },
+          {
+            "t": "click",
+            "role": "flip",
+            "trusted": true,
+            "ms": 3119
+          },
+          {
+            "t": "animationcancel",
+            "ms": 3133.5999999940395,
+            "sq": "e4",
+            "node": 1
+          }
+        ],
+        "writes": [
+          1
+        ],
+        "markers": [],
+        "skin": "default"
+      },
+      "dt": 79.7,
+      "valid": true,
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ],
+      "extra": "settled-control"
+    },
+    {
+      "v": "SS",
+      "w": 1280,
+      "op": "interrupt",
+      "start": "a8",
+      "after": {
+        "orient": "h1",
+        "moves": [
+          "e2e4"
+        ],
+        "d5": "d5",
+        "fx": null,
+        "ev": [
+          {
+            "t": "animationstart",
+            "ms": 3376.6000000089407,
+            "sq": "e4",
+            "node": 1
+          },
+          {
+            "t": "click",
+            "role": "flip",
+            "trusted": true,
+            "ms": 3468
+          },
+          {
+            "t": "animationcancel",
+            "ms": 3499.7999999970198,
+            "sq": "e4",
+            "node": 1
+          }
+        ],
+        "writes": [
+          1
+        ],
+        "markers": [],
+        "skin": "default"
+      },
+      "dt": 91.4,
+      "valid": true,
+      "signals": [],
+      "extra": "settled-control"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "allRows": 84,
+  "summary": {
+    "O:FAIL": 8,
+    "S:PASS": 22,
+    "S:FAIL": 4,
+    "SS:PASS": 30,
+    "SS:FAIL": 2,
+    "O:PASS": 18
+  },
+  "motionWindow": [
+    {
+      "v": "SS",
+      "width": 375,
+      "ms": 112.9,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 1
+    },
+    {
+      "v": "SS",
+      "width": 1280,
+      "ms": 94.4,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 1
+    },
+    {
+      "v": "S",
+      "width": 375,
+      "ms": 74.2,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 2
+    },
+    {
+      "v": "S",
+      "width": 1280,
+      "ms": 77,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 2
+    },
+    {
+      "v": "O",
+      "width": 375,
+      "ms": 130.4,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 2
+    },
+    {
+      "v": "O",
+      "width": 1280,
+      "ms": 47.7,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 2
+    },
+    {
+      "v": "SS",
+      "width": 375,
+      "ms": 79.7,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 1
+    },
+    {
+      "v": "SS",
+      "width": 1280,
+      "ms": 91.4,
+      "trusted": true,
+      "moves": [
+        "e2e4"
+      ],
+      "starts": 1
+    }
+  ],
+  "retained": [
+    {
+      "v": "O",
+      "width": "1280",
+      "status": "unexpected",
+      "durationMs": 16126,
+      "reason": "exact animation-count assertion mismatch"
+    },
+    {
+      "v": "O",
+      "width": "375",
+      "status": "unexpected",
+      "durationMs": 6363,
+      "reason": "exact animation-count assertion mismatch"
+    },
+    {
+      "v": "S",
+      "width": "1280",
+      "status": "expected",
+      "durationMs": 9412,
+      "reason": "original spec complete"
+    },
+    {
+      "v": "S",
+      "width": "375",
+      "status": "unexpected",
+      "durationMs": 45217,
+      "reason": "45s original limit; Undo locator"
+    },
+    {
+      "v": "SS",
+      "width": "1280",
+      "status": "expected",
+      "durationMs": 9591,
+      "reason": "original spec complete"
+    },
+    {
+      "v": "SS",
+      "width": "375",
+      "status": "unexpected",
+      "durationMs": 45133,
+      "reason": "45s original limit; Undo locator"
+    }
+  ]
+}
