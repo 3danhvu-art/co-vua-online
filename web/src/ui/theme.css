@@ -657,6 +657,8 @@ body.wc {
   color: var(--band-ink);
 }
 .wc-top-actions { justify-self: end; display: flex; gap: 8px; align-items: center; }
+/* Nhãn nút trên thanh trên cùng không xuống dòng ("Đăng nhập", "Chơi ngay" từng gãy hai dòng ở trang chủ). */
+.wc-top-actions .wc-btn { white-space: nowrap; }
 .wc-nav { display: flex; gap: 10px; }
 .wc-nav a {
   font: 500 15px/1 var(--font-body);
