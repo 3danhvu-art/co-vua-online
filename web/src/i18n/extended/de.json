@@ -667,5 +667,11 @@
   "x03e5d5371de2": "Wiederbelebungsmarkierung",
   "x3a355d1fd5c2": "Eigene Figur trägt die Wiederbelebungsmarkierung für n Züge; schlage ihren Bezwinger zum Wiederbeleben.",
   "xedf9acd25d91": "Wiederbelebungsziel",
-  "x48588bed06cc": "Gegnerische Figur, die deine markierte Figur geschlagen hat: schlage sie in n Zügen für die Wiederbelebung."
+  "x48588bed06cc": "Gegnerische Figur, die deine markierte Figur geschlagen hat: schlage sie in n Zügen für die Wiederbelebung.",
+  "xad763b7097c6": "Rebound",
+  "xb521d625a11b": "Swap",
+  "x1c893d9ca276": "Blessing",
+  "xb826cca55227": "Take a Break",
+  "x20b54d82cdd1": "Scout",
+  "xb585979dcde1": "Gambler"
 }

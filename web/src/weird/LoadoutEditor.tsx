@@ -200,7 +200,7 @@ export default function LoadoutEditor({ side, value, onChange, opponentNames, ru
           <AbilityDemo code={preview} />
           <div>
             <strong>{copyFor(t, ABILITY_INFO[preview].name)}</strong> · {copyFor(t, CATEGORY_NAME[ABILITY_INFO[preview].category])}
-            <p>{locale === 'vi' ? abilityText(preview, ruleset) : t(`abilityHint.${preview}`)}</p>
+            <p>{locale === 'vi' ? abilityText(preview, ruleset) : t(ruleset === 4 && preview === 'shield' ? 'abilityHint.shieldV4' : `abilityHint.${preview}`)}</p>
           </div>
         </div>
       </section>
