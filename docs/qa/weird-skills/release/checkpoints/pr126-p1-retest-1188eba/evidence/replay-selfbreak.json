@@ -1,0 +1,146 @@
+[
+  {
+    "side": "w",
+    "mode": "bare",
+    "fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+    "a": {
+      "from": "g6",
+      "to": "g7",
+      "breakOwnShield": true
+    },
+    "listContains": true,
+    "actualAccepted": true,
+    "status": {
+      "over": true,
+      "winner": "w",
+      "reason": "checkmate"
+    },
+    "expectedWithoutGlobalBan": "accepted and mate on identical board, no hazards or cards can rescue"
+  },
+  {
+    "side": "w",
+    "mode": "weather",
+    "fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+    "a": {
+      "from": "g6",
+      "to": "g7",
+      "breakOwnShield": true
+    },
+    "listContains": true,
+    "actualAccepted": true,
+    "status": {
+      "over": true,
+      "winner": "w",
+      "reason": "checkmate"
+    },
+    "expectedWithoutGlobalBan": "accepted and mate on identical board, no hazards or cards can rescue"
+  },
+  {
+    "side": "w",
+    "mode": "empty-hand",
+    "fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+    "a": {
+      "from": "g6",
+      "to": "g7",
+      "breakOwnShield": true
+    },
+    "listContains": true,
+    "actualAccepted": true,
+    "status": {
+      "over": true,
+      "winner": "w",
+      "reason": "checkmate"
+    },
+    "expectedWithoutGlobalBan": "accepted and mate on identical board, no hazards or cards can rescue"
+  },
+  {
+    "side": "w",
+    "mode": "weather-and-empty-hand",
+    "fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1",
+    "a": {
+      "from": "g6",
+      "to": "g7",
+      "breakOwnShield": true
+    },
+    "listContains": true,
+    "actualAccepted": true,
+    "status": {
+      "over": true,
+      "winner": "w",
+      "reason": "checkmate"
+    },
+    "expectedWithoutGlobalBan": "accepted and mate on identical board, no hazards or cards can rescue"
+  },
+  {
+    "side": "b",
+    "mode": "bare",
+    "fen": "8/8/8/8/8/5kq1/8/7K b - - 0 1",
+    "a": {
+      "from": "g3",
+      "to": "g2",
+      "breakOwnShield": true
+    },
+    "listContains": true,
+    "actualAccepted": true,
+    "status": {
+      "over": true,
+      "winner": "b",
+      "reason": "checkmate"
+    },
+    "expectedWithoutGlobalBan": "accepted and mate on identical board, no hazards or cards can rescue"
+  },
+  {
+    "side": "b",
+    "mode": "weather",
+    "fen": "8/8/8/8/8/5kq1/8/7K b - - 0 1",
+    "a": {
+      "from": "g3",
+      "to": "g2",
+      "breakOwnShield": true
+    },
+    "listContains": true,
+    "actualAccepted": true,
+    "status": {
+      "over": true,
+      "winner": "b",
+      "reason": "checkmate"
+    },
+    "expectedWithoutGlobalBan": "accepted and mate on identical board, no hazards or cards can rescue"
+  },
+  {
+    "side": "b",
+    "mode": "empty-hand",
+    "fen": "8/8/8/8/8/5kq1/8/7K b - - 0 1",
+    "a": {
+      "from": "g3",
+      "to": "g2",
+      "breakOwnShield": true
+    },
+    "listContains": true,
+    "actualAccepted": true,
+    "status": {
+      "over": true,
+      "winner": "b",
+      "reason": "checkmate"
+    },
+    "expectedWithoutGlobalBan": "accepted and mate on identical board, no hazards or cards can rescue"
+  },
+  {
+    "side": "b",
+    "mode": "weather-and-empty-hand",
+    "fen": "8/8/8/8/8/5kq1/8/7K b - - 0 1",
+    "a": {
+      "from": "g3",
+      "to": "g2",
+      "breakOwnShield": true
+    },
+    "listContains": true,
+    "actualAccepted": true,
+    "status": {
+      "over": true,
+      "winner": "b",
+      "reason": "checkmate"
+    },
+    "expectedWithoutGlobalBan": "accepted and mate on identical board, no hazards or cards can rescue"
+  }
+]

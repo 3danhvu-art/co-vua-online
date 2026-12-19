@@ -1,0 +1,330 @@
+{
+  "run": "node node_modules/vitest/vitest.mjs run shared/src prototypes/weird-skills --maxWorkers=2",
+  "merge": "f7d7b7fa868ecdea6a1caccb5f7b351ba321fc56",
+  "tests": 1037,
+  "passed": 1037,
+  "failed": 0,
+  "skipped": 0,
+  "files": [
+    {
+      "path": "prototypes/weird-skills/adjudication.test.ts",
+      "type": "passed",
+      "tests": 6
+    },
+    {
+      "path": "prototypes/weird-skills/castle-shield-interaction.test.ts",
+      "type": "passed",
+      "tests": 20
+    },
+    {
+      "path": "prototypes/weird-skills/disease.test.ts",
+      "type": "passed",
+      "tests": 19
+    },
+    {
+      "path": "prototypes/weird-skills/lab.test.ts",
+      "type": "passed",
+      "tests": 30
+    },
+    {
+      "path": "prototypes/weird-skills/portal.test.ts",
+      "type": "passed",
+      "tests": 25
+    },
+    {
+      "path": "prototypes/weird-skills/shield-cross.test.ts",
+      "type": "passed",
+      "tests": 28
+    },
+    {
+      "path": "shared/src/protocol.test.ts",
+      "type": "passed",
+      "tests": 2
+    },
+    {
+      "path": "shared/src/rules.test.ts",
+      "type": "passed",
+      "tests": 17
+    },
+    {
+      "path": "shared/src/timeout.test.ts",
+      "type": "passed",
+      "tests": 12
+    },
+    {
+      "path": "shared/src/weird/adjudication-material.test.ts",
+      "type": "passed",
+      "tests": 6
+    },
+    {
+      "path": "shared/src/weird/api.test.ts",
+      "type": "passed",
+      "tests": 7
+    },
+    {
+      "path": "shared/src/weird/cardReview.test.ts",
+      "type": "passed",
+      "tests": 18
+    },
+    {
+      "path": "shared/src/weird/counters-v4.test.ts",
+      "type": "passed",
+      "tests": 14
+    },
+    {
+      "path": "shared/src/weird/enPassant-effects.test.ts",
+      "type": "passed",
+      "tests": 13
+    },
+    {
+      "path": "shared/src/weird/engine.test.ts",
+      "type": "passed",
+      "tests": 31
+    },
+    {
+      "path": "shared/src/weird/ghost-anti-lock.test.ts",
+      "type": "passed",
+      "tests": 4
+    },
+    {
+      "path": "shared/src/weird/loadout.test.ts",
+      "type": "passed",
+      "tests": 19
+    },
+    {
+      "path": "shared/src/weird/portal-adjudication.test.ts",
+      "type": "passed",
+      "tests": 16
+    },
+    {
+      "path": "shared/src/weird/ruleset.test.ts",
+      "type": "passed",
+      "tests": 6
+    },
+    {
+      "path": "shared/src/weird/standard.test.ts",
+      "type": "passed",
+      "tests": 9
+    },
+    {
+      "path": "shared/src/weird/bot/evaluate.test.ts",
+      "type": "passed",
+      "tests": 5
+    },
+    {
+      "path": "shared/src/weird/bot/levels.test.ts",
+      "type": "passed",
+      "tests": 10
+    },
+    {
+      "path": "shared/src/weird/bot/search.test.ts",
+      "type": "passed",
+      "tests": 15
+    },
+    {
+      "path": "shared/src/weird/bot/v4.test.ts",
+      "type": "passed",
+      "tests": 72
+    },
+    {
+      "path": "shared/src/weird/abilities/bless.test.ts",
+      "type": "passed",
+      "tests": 47
+    },
+    {
+      "path": "shared/src/weird/abilities/capture.test.ts",
+      "type": "passed",
+      "tests": 21
+    },
+    {
+      "path": "shared/src/weird/abilities/castle.test.ts",
+      "type": "passed",
+      "tests": 14
+    },
+    {
+      "path": "shared/src/weird/abilities/effects.test.ts",
+      "type": "passed",
+      "tests": 21
+    },
+    {
+      "path": "shared/src/weird/abilities/forceCastle-mate-recovery.test.ts",
+      "type": "passed",
+      "tests": 12
+    },
+    {
+      "path": "shared/src/weird/abilities/gambler.test.ts",
+      "type": "passed",
+      "tests": 38
+    },
+    {
+      "path": "shared/src/weird/abilities/range.test.ts",
+      "type": "passed",
+      "tests": 15
+    },
+    {
+      "path": "shared/src/weird/abilities/rebound.test.ts",
+      "type": "passed",
+      "tests": 20
+    },
+    {
+      "path": "shared/src/weird/abilities/rest.test.ts",
+      "type": "passed",
+      "tests": 34
+    },
+    {
+      "path": "shared/src/weird/abilities/scout.test.ts",
+      "type": "passed",
+      "tests": 30
+    },
+    {
+      "path": "shared/src/weird/abilities/shield-v4.test.ts",
+      "type": "passed",
+      "tests": 31
+    },
+    {
+      "path": "shared/src/weird/abilities/struggle.test.ts",
+      "type": "passed",
+      "tests": 10
+    },
+    {
+      "path": "shared/src/weird/abilities/swap.test.ts",
+      "type": "passed",
+      "tests": 30
+    },
+    {
+      "path": "shared/src/weird/cards/bot.test.ts",
+      "type": "passed",
+      "tests": 17
+    },
+    {
+      "path": "shared/src/weird/cards/deck.test.ts",
+      "type": "passed",
+      "tests": 7
+    },
+    {
+      "path": "shared/src/weird/cards/hidden.test.ts",
+      "type": "passed",
+      "tests": 13
+    },
+    {
+      "path": "shared/src/weird/cards/play.test.ts",
+      "type": "passed",
+      "tests": 15
+    },
+    {
+      "path": "shared/src/weird/cards/rulings.test.ts",
+      "type": "passed",
+      "tests": 8
+    },
+    {
+      "path": "shared/src/weird/cards/state.test.ts",
+      "type": "passed",
+      "tests": 17
+    },
+    {
+      "path": "shared/src/weird/weather/advance.test.ts",
+      "type": "passed",
+      "tests": 23
+    },
+    {
+      "path": "shared/src/weird/weather/cool-deficit.test.ts",
+      "type": "passed",
+      "tests": 26
+    },
+    {
+      "path": "shared/src/weird/weather/env.test.ts",
+      "type": "passed",
+      "tests": 13
+    },
+    {
+      "path": "shared/src/weird/weather/external-freeze.test.ts",
+      "type": "passed",
+      "tests": 26
+    },
+    {
+      "path": "shared/src/weird/weather/init.test.ts",
+      "type": "passed",
+      "tests": 3
+    },
+    {
+      "path": "shared/src/weird/weather/labFirePillar.test.ts",
+      "type": "passed",
+      "tests": 17
+    },
+    {
+      "path": "shared/src/weird/weather/labRockslide.test.ts",
+      "type": "passed",
+      "tests": 12
+    },
+    {
+      "path": "shared/src/weird/weather/labRockslideHistory.test.ts",
+      "type": "passed",
+      "tests": 4
+    },
+    {
+      "path": "shared/src/weird/weather/labRockslideLedger.test.ts",
+      "type": "passed",
+      "tests": 4
+    },
+    {
+      "path": "shared/src/weird/weather/replay.test.ts",
+      "type": "passed",
+      "tests": 4
+    },
+    {
+      "path": "shared/src/weird/weather/rng.test.ts",
+      "type": "passed",
+      "tests": 2
+    },
+    {
+      "path": "shared/src/weird/weather/skills.test.ts",
+      "type": "passed",
+      "tests": 4
+    },
+    {
+      "path": "shared/src/weird/weather/snow-wave.test.ts",
+      "type": "passed",
+      "tests": 3
+    },
+    {
+      "path": "shared/src/weird/weather/snow.test.ts",
+      "type": "passed",
+      "tests": 11
+    },
+    {
+      "path": "shared/src/weird/weather/thirdTrial.test.ts",
+      "type": "passed",
+      "tests": 19
+    },
+    {
+      "path": "shared/src/weird/cards/effects/control.test.ts",
+      "type": "passed",
+      "tests": 5
+    },
+    {
+      "path": "shared/src/weird/cards/effects/ghost.test.ts",
+      "type": "passed",
+      "tests": 18
+    },
+    {
+      "path": "shared/src/weird/cards/effects/reinforce-v3.test.ts",
+      "type": "passed",
+      "tests": 12
+    },
+    {
+      "path": "shared/src/weird/cards/effects/reinforce.test.ts",
+      "type": "passed",
+      "tests": 9
+    },
+    {
+      "path": "shared/src/weird/cards/effects/revive.test.ts",
+      "type": "passed",
+      "tests": 7
+    },
+    {
+      "path": "shared/src/weird/cards/effects/weather.test.ts",
+      "type": "passed",
+      "tests": 11
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+[
+  {
+    "side": "w",
+    "mode": "return",
+    "hole": true,
+    "fen": "7k/p7/8/8/8/8/1P6/K7 w - - 12 24",
+    "seed": 7,
+    "actions": [
+      {
+        "returnId": "h1",
+        "to": "e2"
+      },
+      {
+        "from": "e2",
+        "to": "f2"
+      }
+    ],
+    "afterFirst": {
+      "turn": "w",
+      "occupant": null,
+      "events": [
+        {
+          "type": "return",
+          "piece": "h1",
+          "square": "e2"
+        },
+        {
+          "type": "fell",
+          "piece": "h1",
+          "square": "e2"
+        }
+      ]
+    },
+    "sameTurnEscapeAccepted": false,
+    "pieceEscaped": null
+  },
+  {
+    "side": "w",
+    "mode": "return",
+    "hole": false,
+    "fen": "7k/p7/8/8/8/8/1P6/K7 w - - 12 24",
+    "seed": 7,
+    "actions": [
+      {
+        "returnId": "h1",
+        "to": "e2"
+      },
+      {
+        "from": "e2",
+        "to": "f2"
+      }
+    ],
+    "afterFirst": {
+      "turn": "w",
+      "occupant": "r",
+      "events": [
+        {
+          "type": "return",
+          "piece": "h1",
+          "square": "e2"
+        }
+      ]
+    },
+    "sameTurnEscapeAccepted": true,
+    "pieceEscaped": "r"
+  },
+  {
+    "side": "w",
+    "mode": "move",
+    "hole": true,
+    "fen": "7k/p7/8/8/8/4R3/1P6/K7 w - - 12 24",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "e3",
+        "to": "e2"
+      }
+    ],
+    "afterFirst": {
+      "turn": "b",
+      "occupant": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e3",
+          "from": "e3",
+          "to": "e2",
+          "kind": "normal"
+        },
+        {
+          "type": "fell",
+          "piece": "e3",
+          "square": "e2"
+        }
+      ]
+    },
+    "sameTurnEscapeAccepted": false,
+    "pieceEscaped": null
+  },
+  {
+    "side": "w",
+    "mode": "move",
+    "hole": false,
+    "fen": "7k/p7/8/8/8/4R3/1P6/K7 w - - 12 24",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "e3",
+        "to": "e2"
+      }
+    ],
+    "afterFirst": {
+      "turn": "b",
+      "occupant": "r",
+      "events": [
+        {
+          "type": "move",
+          "piece": "e3",
+          "from": "e3",
+          "to": "e2",
+          "kind": "normal"
+        }
+      ]
+    },
+    "sameTurnEscapeAccepted": false,
+    "pieceEscaped": null
+  },
+  {
+    "side": "b",
+    "mode": "return",
+    "hole": true,
+    "fen": "k7/1p6/8/8/8/8/P7/7K b - - 12 24",
+    "seed": 7,
+    "actions": [
+      {
+        "returnId": "h8",
+        "to": "e7"
+      },
+      {
+        "from": "e7",
+        "to": "f7"
+      }
+    ],
+    "afterFirst": {
+      "turn": "b",
+      "occupant": null,
+      "events": [
+        {
+          "type": "return",
+          "piece": "h8",
+          "square": "e7"
+        },
+        {
+          "type": "fell",
+          "piece": "h8",
+          "square": "e7"
+        }
+      ]
+    },
+    "sameTurnEscapeAccepted": false,
+    "pieceEscaped": null
+  },
+  {
+    "side": "b",
+    "mode": "return",
+    "hole": false,
+    "fen": "k7/1p6/8/8/8/8/P7/7K b - - 12 24",
+    "seed": 7,
+    "actions": [
+      {
+        "returnId": "h8",
+        "to": "e7"
+      },
+      {
+        "from": "e7",
+        "to": "f7"
+      }
+    ],
+    "afterFirst": {
+      "turn": "b",
+      "occupant": "r",
+      "events": [
+        {
+          "type": "return",
+          "piece": "h8",
+          "square": "e7"
+        }
+      ]
+    },
+    "sameTurnEscapeAccepted": true,
+    "pieceEscaped": "r"
+  },
+  {
+    "side": "b",
+    "mode": "move",
+    "hole": true,
+    "fen": "k7/1p6/4r3/8/8/8/P7/7K b - - 12 24",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "e6",
+        "to": "e7"
+      }
+    ],
+    "afterFirst": {
+      "turn": "w",
+      "occupant": null,
+      "events": [
+        {
+          "type": "move",
+          "piece": "e6",
+          "from": "e6",
+          "to": "e7",
+          "kind": "normal"
+        },
+        {
+          "type": "fell",
+          "piece": "e6",
+          "square": "e7"
+        }
+      ]
+    },
+    "sameTurnEscapeAccepted": false,
+    "pieceEscaped": null
+  },
+  {
+    "side": "b",
+    "mode": "move",
+    "hole": false,
+    "fen": "k7/1p6/4r3/8/8/8/P7/7K b - - 12 24",
+    "seed": 7,
+    "actions": [
+      {
+        "from": "e6",
+        "to": "e7"
+      }
+    ],
+    "afterFirst": {
+      "turn": "w",
+      "occupant": "r",
+      "events": [
+        {
+          "type": "move",
+          "piece": "e6",
+          "from": "e6",
+          "to": "e7",
+          "kind": "normal"
+        }
+      ]
+    },
+    "sameTurnEscapeAccepted": false,
+    "pieceEscaped": null
+  }
+]
