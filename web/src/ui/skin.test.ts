@@ -118,8 +118,8 @@ describe('applySkin', () => {
 
 it('skin có bộ quân riêng: đủ 12 hình quân trong web/public/art/skins/<id>/pieces', async () => {
   const { existsSync } = (await import(/* @vite-ignore */ 'node:fs' as string)) as { existsSync: (p: string) => boolean };
-  expect(SKINS['sakura-blossom']).toEqual({ id: 'sakura-blossom', baseTheme: 'light', pieces: true, preview: true, shopBg: true });
-  expect(SKINS['royal-crimson']).toEqual({ id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true, shopBg: true });
+  expect(SKINS['sakura-blossom']).toEqual({ id: 'sakura-blossom', baseTheme: 'light', pieces: true, preview: true, shopBg: true, shopBoard: true });
+  expect(SKINS['royal-crimson']).toEqual({ id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true, shopBg: true, shopBoard: true });
   for (const skin of Object.values(SKINS).filter((s) => s.pieces)) {
     for (const c of ['w', 'b']) for (const p of 'pnbrqk') {
       expect(existsSync(`public/art/skins/${skin.id}/pieces/${c}${p}.png`), `${skin.id} ${c}${p}`).toBe(true);
@@ -158,6 +158,9 @@ it('skin khớp skin.json của AI 3: giao diện, bộ quân, ảnh shop, token
     for (const t of skin.baseTheme ? [skin.baseTheme] : ['light', 'dark']) {
       expect(existsSync(`public/art/skins/${skin.id}/shop-bg-${t}.webp`), `${skin.id} shop-bg-${t}`).toBe(true);
     }
+    // Ảnh nhỏ món Bàn cờ trong shop: một ảnh (bàn giống nhau ở Ngày và Đêm).
+    expect(skin.shopBoard, `${skin.id} shopBoard`).toBe(true);
+    expect(existsSync(`public/art/skins/${skin.id}/shop-board.webp`), `${skin.id} shop-board`).toBe(true);
     expect(theme).toContain(`@import './skins/${skin.id}.css';`);
     const css = readFileSync(`src/ui/skins/${skin.id}.css`, 'utf8');
     const tokens = { ...json.board, ...(json.boardImage ? json.boardImageTokens : {}) };

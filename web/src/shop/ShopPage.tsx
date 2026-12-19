@@ -139,6 +139,14 @@ export function SkinPreview({ skin, mini = false, empty = false }: { skin: SkinD
 /** Hình một phần skin, vẽ bằng chính token và hình của skin đó. */
 function PartArt({ skin, part }: { skin: SkinDef; part: SkinPart }) {
   const theme = skin.baseTheme ?? chosenTheme();
+  if (part === 'board' && skin.shopBoard) {
+    // Ảnh nhỏ cả mặt bàn 8x8 vẽ từ chính ô lát hoặc ảnh bàn của skin (giống nhau ở Ngày và Đêm).
+    return (
+      <span className="wcsv-art wcsv-art-board wcsv-art-board-img" data-skin={skin.id} data-theme={theme} aria-hidden>
+        <img src={`${import.meta.env.BASE_URL}art/skins/${skin.id}/shop-board.webp`} alt="" width={192} height={192} loading="lazy" decoding="async" />
+      </span>
+    );
+  }
   if (part === 'board') return <span className="wcsv-art wcsv-art-board" aria-hidden><SkinPreview skin={skin} mini empty /></span>;
   if (part === 'pieces') {
     const src = pieceSrcFor(skin);
