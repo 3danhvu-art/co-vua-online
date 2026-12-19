@@ -14,6 +14,9 @@ Nhánh lưu các bản minh họa tiếng Việt đã được duyệt. Không c
 | [Phục Sinh](../../../web/public/art/guide/revive-v1.gif) | Sau khi Hậu bị ăn, dấu lông vũ bám vào Xe đen. Bắt lại đúng Xe, chọn e3 để Hậu hồi sinh; hào quang theo Hậu khi đi e2. | VFX Phục Sinh V5, 7dd4bb53. |
 | [Thanh Tẩy](../../../web/public/art/guide/cleanse-v1.gif) | Mã trắng c3 hết Choáng và Cháy, vẫn giữ Tăng cường. Hai dải sáng xoắn quanh thân quân; Trắng vẫn được đi. | VFX Thanh Tẩy V5, 7dd4bb53. |
 | [Suy Giảm](../../../web/public/art/guide/weaken-v1.gif) | Mã đen còn Choáng 2, Tượng còn Tăng cường 1, Xe hết Tăng cường. Dấu tím chỉ ở quân còn hiệu ứng đã thay đổi. | VFX Suy Giảm V2, 7dd4bb53. |
+| [Trợ Quân](../../../web/public/art/guide/reinforce-v1.gif) | Hậu thật ở d3 chờ 5 lượt trong ván Local/Bot mới. Bóng giả đi d4; ăn bóng không làm Hậu mất, còn ăn đúng d3 kết thúc pha chờ. | Trợ Quân V5, 7dd4bb53. Ví dụ dùng luật v3, không áp dụng số lượt này cho bản phát lại v2. |
+| [Lộ Diện](../../../web/public/art/guide/expose-v1.gif) | Hai ví dụ riêng: lật quân thật ở f6 để thấy Hậu đang chờ 4 lượt, hoặc xóa bóng giả ở f5 mà không lộ quân thật. | Lộ Diện V1, 7dd4bb53. |
+| [Động Đất](../../../web/public/art/guide/quake-v1.gif) | Rìa ô báo trước ở c4 và h7 rồi mặt đất nứt, rung nhẹ giữa lượt. Ví dụ riêng: sau khi khe nứt khép lại, Xe đi một ô từ d4 đến d5. | Động Đất V2, 2c1a49f9. |
 
 Các GIF dùng nhịp chuyển động 25 fps. Đối chiếu SHA-256:
 
@@ -38,4 +41,10 @@ f17f022f80ccbb63789422c5c2f23e47e9803ab2d82d9b5db4536150f4d70f35  revive-v1-post
 a153b58853e834ce446dc9e4e36ea0e8d3c698b0807bc6d4900ced92dcb0ee33  cleanse-v1.gif
 eda5bcde9288a929efb4a2fecd45d27c588af68ca8085e23f602072265748df4  weaken-v1-poster.png
 7ad65820a9c306539b984a83e579e9de8ecfc0a7d5dc559c0014580fb9a3f2ec  weaken-v1.gif
+e76ba41da2cab7be1ff955ced18314a525e4b45946f158b057de0b17907af2b7  expose-v1.gif
+ccb46ace6f075b0c37e45364818191135e106aae4b4bb696391a93cb7d0a0369  expose-v1-poster.png
+d7b35987f26f824092ee9a418e52bd96a7c1cf85bd80bc591e6083df60a3317f  reinforce-v1.gif
+0957aa56c087db67ba9b424b32a3b2d7dfe255fc23361f5e7d9688a5e0813112  reinforce-v1-poster.png
+d58dcef614457e541487edfff22f6f5cc8628cbfa7106b65d64e2dfbda1e23ef  quake-v1.gif
+286f1be88c93267067b81175562736081ec92c5f6e87e6d579d1ba5583768f8a  quake-v1-poster.png
 ```
