@@ -11,6 +11,9 @@ export type SkinDef = {
   pieces: boolean;
   /** Có ảnh shop /art/skins/<id>/preview.png (180x180, AI 3 vẽ từ chính bộ hình của skin) không. */
   preview?: boolean;
+  /** Có ảnh nhỏ món "Nền web" trong shop: /art/skins/<id>/shop-bg-<light|dark>.webp (192x192, một ảnh cho mỗi giao diện
+   * skin có; vẽ bằng web/scripts/skin-decor/shop_bg_thumbs.py từ chính các lớp nền trang của skin). */
+  shopBg?: boolean;
 };
 
 export const HORRORFIC = 'horrorfic-chess';
@@ -19,15 +22,15 @@ export const NGUYET_NHAT = 'sun-moon-goddess';
 export const SKINS: Record<string, SkinDef> = {
   default: { id: 'default', baseTheme: null, pieces: false },
   // AI 3: web/public/art/skins/<id>/ (bộ quân, khung, ô lát hoặc ảnh cả bàn, ảnh shop); màu ở ui/skins/<id>.css.
-  'sakura-blossom': { id: 'sakura-blossom', baseTheme: 'light', pieces: true, preview: true },
-  'royal-crimson': { id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true },
-  'pet-board': { id: 'pet-board', baseTheme: 'light', pieces: true, preview: true },
+  'sakura-blossom': { id: 'sakura-blossom', baseTheme: 'light', pieces: true, preview: true, shopBg: true },
+  'royal-crimson': { id: 'royal-crimson', baseTheme: 'dark', pieces: true, preview: true, shopBg: true },
+  'pet-board': { id: 'pet-board', baseTheme: 'light', pieces: true, preview: true, shopBg: true },
   // Huyền thoại: theo Ngày/Đêm (Ngày phe trắng, Đêm phe đen).
-  [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true },
-  [NGUYET_NHAT]: { id: NGUYET_NHAT, baseTheme: null, pieces: true, preview: true },
-  'minimalist': { id: 'minimalist', baseTheme: null, pieces: true, preview: true },
+  [HORRORFIC]: { id: HORRORFIC, baseTheme: null, pieces: true, preview: true, shopBg: true },
+  [NGUYET_NHAT]: { id: NGUYET_NHAT, baseTheme: null, pieces: true, preview: true, shopBg: true },
+  'minimalist': { id: 'minimalist', baseTheme: null, pieces: true, preview: true, shopBg: true },
   // Thường nhưng theo Ngày/Đêm như skin huyền thoại (theo yêu cầu): Ngày phe trắng, Đêm phe đen.
-  picasso: { id: 'picasso', baseTheme: null, pieces: true, preview: true },
+  picasso: { id: 'picasso', baseTheme: null, pieces: true, preview: true, shopBg: true },
 };
 
 const KEY = 'wc-skin';

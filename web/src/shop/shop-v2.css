@@ -214,6 +214,9 @@
   background: var(--page-art, none), var(--page);
   border: 2px solid var(--edge);
 }
+/* Nền web có ảnh nhỏ (ui/skin.ts shopBg): ảnh phủ kín ô, viền như ô nền cũ. */
+.wcsv-art-bg-img { overflow: hidden; background: var(--page); }
+.wcsv-art-bg-img > img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
 .wcsv-art-pieces { grid-auto-flow: column; gap: 0; }
 .wcsv-art-pieces img { width: 28px; height: auto; }
 .wcsv-art-frame i {
