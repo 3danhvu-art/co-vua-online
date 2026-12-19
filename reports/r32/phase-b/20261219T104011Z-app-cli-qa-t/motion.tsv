@@ -1,0 +1,111 @@
+case	layer	variant	viewport	status	observed
+original-spec	packaged Chrome	O	1280	FAIL	{"title":"Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn","result":"failed","durationMs":20206,"reason":"original timeout; assertion not reached"}
+original-spec	packaged Chrome	O	375	FAIL	{"title":"Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn","result":"failed","durationMs":4637,"reason":"unexpected animation count"}
+original-spec	packaged Chrome	S	1280	PASS	{"title":"Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn","result":"passed","durationMs":15100,"reason":"complete"}
+original-spec	packaged Chrome	S	375	FAIL	{"title":"Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn","result":"timedOut","durationMs":45173,"reason":"original timeout; assertion not reached"}
+original-spec	packaged Chrome	SS	1280	PASS	{"title":"Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn","result":"passed","durationMs":15012,"reason":"complete"}
+original-spec	packaged Chrome	SS	375	FAIL	{"title":"Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn","result":"timedOut","durationMs":45450,"reason":"original timeout; assertion not reached"}
+step3-spec	packaged Chrome	SS	1280	PASS	{"title":"Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn","result":"passed","durationMs":5266,"reason":"complete"}
+step3-spec	packaged Chrome	SS	375	PASS	{"title":"Weird trượt quân đúng một lần cho mỗi nước và không rung khi ăn","result":"passed","durationMs":4093,"reason":"complete"}
+initial:interrupt	packaged Chrome	SS	375	PASS	{"dt":61,"seq":["log","animationstart","log","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:undo-opening	packaged Chrome	SS	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+initial:undo-reload	packaged Chrome	SS	375	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+initial:undo-recapture	packaged Chrome	SS	375	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:next-opening	packaged Chrome	SS	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:next-reload	packaged Chrome	SS	375	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+initial:reload-next-h6	packaged Chrome	SS	375	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+initial:reduce-opening	packaged Chrome	SS	375	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:motion-restored	packaged Chrome	SS	375	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+initial:repeat	packaged Chrome	SS	375	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:skin-opening	packaged Chrome	SS	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+initial:minimalist-drag	packaged Chrome	SS	375	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+initial:interrupt	packaged Chrome	SS	1280	PASS	{"dt":43.6,"seq":["animationstart","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+initial:undo-opening	packaged Chrome	SS	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+initial:undo-reload	packaged Chrome	SS	1280	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+initial:undo-recapture	packaged Chrome	SS	1280	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[]}
+initial:next-opening	packaged Chrome	SS	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:next-reload	packaged Chrome	SS	1280	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+initial:reload-next-h6	packaged Chrome	SS	1280	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+initial:reduce-opening	packaged Chrome	SS	1280	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:motion-restored	packaged Chrome	SS	1280	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+initial:repeat	packaged Chrome	SS	1280	FAIL	{"ori":["a8","a8","h1"],"m":[],"signals":[]}
+initial:skin-opening	packaged Chrome	SS	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+initial:minimalist-drag	packaged Chrome	SS	1280	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+initial:interrupt	packaged Chrome	S	375	FAIL	{"dt":97.5,"seq":["log","animationstart","log","flip","animationcancel","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:undo-opening	packaged Chrome	S	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+initial:undo-reload	packaged Chrome	S	375	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+initial:undo-recapture	packaged Chrome	S	375	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:next-opening	packaged Chrome	S	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+initial:next-reload	packaged Chrome	S	375	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+initial:reload-next-h6	packaged Chrome	S	375	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+initial:reduce-opening	packaged Chrome	S	375	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:motion-restored	packaged Chrome	S	375	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+initial:repeat	packaged Chrome	S	375	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:skin-opening	packaged Chrome	S	375	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+initial:minimalist-drag	packaged Chrome	S	375	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+initial:interrupt	packaged Chrome	S	1280	FAIL	{"dt":39.1,"seq":["animationstart","flip","animationcancel","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+initial:undo-opening	packaged Chrome	S	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:undo-reload	packaged Chrome	S	1280	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+initial:undo-recapture	packaged Chrome	S	1280	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","h1"],"signals":[]}
+initial:next-opening	packaged Chrome	S	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:next-reload	packaged Chrome	S	1280	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+initial:reload-next-h6	packaged Chrome	S	1280	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+initial:reduce-opening	packaged Chrome	S	1280	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:motion-restored	packaged Chrome	S	1280	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+initial:repeat	packaged Chrome	S	1280	FAIL	{"ori":["a8","a8","h1"],"m":[],"signals":[]}
+initial:skin-opening	packaged Chrome	S	1280	PASS	{"counts":[1,1,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+initial:minimalist-drag	packaged Chrome	S	1280	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+initial:interrupt	packaged Chrome	O	375	FAIL	{"dt":78.6,"seq":["log","animationstart","log","flip","animationcancel","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:undo-opening	packaged Chrome	O	375	FAIL	{"counts":[1,2,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"default","markers":[]}
+initial:undo-reload	packaged Chrome	O	375	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["h1","h1"]}
+initial:undo-recapture	packaged Chrome	O	375	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","a8"],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:next-opening	packaged Chrome	O	375	FAIL	{"counts":[1,1,2],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:next-reload	packaged Chrome	O	375	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+initial:reload-next-h6	packaged Chrome	O	375	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+initial:reduce-opening	packaged Chrome	O	375	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:motion-restored	packaged Chrome	O	375	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+initial:repeat	packaged Chrome	O	375	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+initial:skin-opening	packaged Chrome	O	375	FAIL	{"counts":[1,2,2],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"},{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+initial:minimalist-drag	packaged Chrome	O	375	PASS	{"m":["e2e4"],"skin":"minimalist","markers":[{"node":1,"cl":"wc-min-trail"}]}
+initial:interrupt	packaged Chrome	O	1280	NOT RUN	{"dt":177.8,"seq":["animationstart","animationend","flip","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+initial:undo-opening	packaged Chrome	O	1280	FAIL	{"counts":[1,2,2],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:undo-reload	packaged Chrome	O	1280	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+initial:undo-recapture	packaged Chrome	O	1280	PASS	{"m0":["e2e4","d7d5"],"d5":"d5, Tốt đen","m1":["e2e4","d7d5","e4d5"],"starts":1,"ori":["h1","h1","a8"],"signals":[]}
+initial:next-opening	packaged Chrome	O	1280	FAIL	{"counts":[1,2,2],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:next-reload	packaged Chrome	O	1280	PASS	{"d5":"d5, Tốt trắng","starts":0,"fx":null,"ori":["a8","h1"]}
+initial:reload-next-h6	packaged Chrome	O	1280	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1,"ori":"h1"}
+initial:reduce-opening	packaged Chrome	O	1280	PASS	{"counts":[0,0,0],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","a8"],"skin":"default","markers":[]}
+initial:motion-restored	packaged Chrome	O	1280	PASS	{"m":["e2e4","d7d5","e4d5","h7h6"],"starts":1}
+initial:repeat	packaged Chrome	O	1280	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[]}
+initial:skin-opening	packaged Chrome	O	1280	FAIL	{"counts":[1,3,1],"m":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":["a8","h1"],"skin":"horrorfic-chess","markers":[{"node":3,"cl":"wc-horror-strip wc-horror-capture"},{"node":3,"cl":"wc-horror-strip wc-horror-capture"}]}
+initial:minimalist-drag	packaged Chrome	O	1280	FAIL	{"m":["e2e4"],"skin":"minimalist","markers":[]}
+focused:repeat	packaged Chrome	SS	375	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+focused:interrupt	packaged Chrome	SS	375	NOT RUN	{"dt":263.2,"seq":["log","animationstart","log","animationend","flip"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+focused:three-moves-including-interrupt	packaged Chrome	SS	375	FAIL	{"actualMouseMs":263.2,"trusted":false,"starts":3,"moves":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":"a8"}
+focused:repeat	packaged Chrome	SS	1280	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[]}
+focused:interrupt	packaged Chrome	SS	1280	PASS	{"dt":113.1,"seq":["animationstart","flip","animationcancel"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+focused:three-moves-including-interrupt	packaged Chrome	SS	1280	PASS	{"actualMouseMs":113.1,"trusted":true,"starts":3,"moves":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":"a8"}
+focused:repeat	packaged Chrome	O	375	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+focused:interrupt	packaged Chrome	O	375	NOT RUN	{"dt":198,"seq":["log","animationstart","log","animationend","flip","animationstart"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[{"before":"hidden","logVisible":true},{"after":"visible"}]}
+focused:three-moves-including-interrupt	packaged Chrome	O	375	FAIL	{"actualMouseMs":198,"trusted":false,"starts":5,"moves":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":"a8"}
+focused:repeat	packaged Chrome	O	1280	PASS	{"ori":["a8","h1","a8"],"m":[],"signals":[]}
+focused:interrupt	packaged Chrome	O	1280	FAIL	{"dt":92.5,"seq":["animationstart","flip","animationcancel","animationstart","animationend"],"ori":["a8","h1"],"moves":["e2e4"],"writes":[1],"signals":[]}
+focused:three-moves-including-interrupt	packaged Chrome	O	1280	FAIL	{"actualMouseMs":92.5,"trusted":true,"starts":5,"moves":["e2e4","d7d5","e4d5"],"d5":"d5, Tốt trắng","ori":"a8"}
+saved-vfx	packaged Chrome	SS	1280	PASS	{"title":"Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reload không làm mất nước","result":"passed","durationMs":11635,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	375	PASS	{"title":"Weird: đã lưu lá tính nước trong lúc còn hoạt ảnh tay, reload không làm mất nước","result":"passed","durationMs":7311,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	1280	FAIL	{"title":"Weird at 360px: a cancelled drag has no move or trail; a real quiet drop has exactly one wake","result":"failed","durationMs":15883,"reason":"original timeout; assertion not reached"}
+saved-vfx	packaged Chrome	SS	375	FAIL	{"title":"Weird at 360px: a cancelled drag has no move or trail; a real quiet drop has exactly one wake","result":"failed","durationMs":14010,"reason":"original timeout; assertion not reached"}
+saved-vfx	packaged Chrome	SS	1280	PASS	{"title":"QA pinned old default cardless 2","result":"passed","durationMs":7334,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	375	PASS	{"title":"QA pinned old default cardless 2","result":"passed","durationMs":4671,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	1280	PASS	{"title":"QA pinned old default cardless 3","result":"passed","durationMs":7365,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	375	PASS	{"title":"QA pinned old default cardless 3","result":"passed","durationMs":4058,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	1280	PASS	{"title":"v2 pinned replay opens the correct board and Review action","result":"passed","durationMs":15504,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	375	PASS	{"title":"v2 pinned replay opens the correct board and Review action","result":"passed","durationMs":12779,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	1280	PASS	{"title":"v3 pinned replay opens the correct board and Review action","result":"passed","durationMs":16285,"reason":"complete"}
+saved-vfx	packaged Chrome	SS	375	PASS	{"title":"v3 pinned replay opens the correct board and Review action","result":"passed","durationMs":12304,"reason":"complete"}
+hidden-Gambler-king-a8-a7	Chrome separate v4 component fixture	SS	1280	PASS	{"cards":false,"highlight":true,"after":{"count":"1","turn":"w","king":"k","cards":"false","rule":"4"},"aria":"a7, đi được"}
+hidden-Gambler-king-a8-a7	Chrome separate v4 component fixture	SS	1280	PASS	{"cards":true,"highlight":true,"after":{"count":"1","turn":"w","king":"k","cards":"true","rule":"4"},"aria":"a7, đi được"}
+hidden-Gambler-king-a8-a7	Chrome separate v4 component fixture	SS	375	PASS	{"cards":false,"highlight":true,"after":{"count":"1","turn":"w","king":"k","cards":"false","rule":"4"},"aria":"a7, đi được"}
+hidden-Gambler-king-a8-a7	Chrome separate v4 component fixture	SS	375	PASS	{"cards":true,"highlight":true,"after":{"count":"1","turn":"w","king":"k","cards":"true","rule":"4"},"aria":"a7, đi được"}
+targeted-regression-engine	Vitest	SS	NA	PASS	{"passed":169,"failed":0,"pending":0,"tests":169}
+targeted-regression-web	Vitest	SS	NA	PASS	{"passed":150,"failed":0,"pending":0,"tests":150}

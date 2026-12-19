@@ -1,0 +1,559 @@
+{
+  "clock": "performance.now() per document; timestamps compare only inside a sample",
+  "observations": [
+    {
+      "stage": "initial",
+      "variant": "SS",
+      "width": 375,
+      "intervalMs": 61,
+      "landedBeforeEndCancel": true,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 827.1000000089407,
+          "trusted": true
+        },
+        {
+          "t": "animationstart",
+          "ms": 986.2000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 1023.3000000119209,
+          "trusted": true
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 1047.2000000029802,
+          "trusted": true
+        },
+        {
+          "t": "animationcancel",
+          "ms": 1062.7000000029802,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ]
+    },
+    {
+      "stage": "initial",
+      "variant": "SS",
+      "width": 1280,
+      "intervalMs": 43.6,
+      "landedBeforeEndCancel": true,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 987.0999999940395,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 1030.7000000029802,
+          "trusted": true
+        },
+        {
+          "t": "animationcancel",
+          "ms": 1052.8999999910593,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": []
+    },
+    {
+      "stage": "initial",
+      "variant": "S",
+      "width": 375,
+      "intervalMs": 97.5,
+      "landedBeforeEndCancel": true,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 894.0999999940395,
+          "trusted": true
+        },
+        {
+          "t": "animationstart",
+          "ms": 1065.7000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 1114.5,
+          "trusted": true
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 1163.2000000029802,
+          "trusted": true
+        },
+        {
+          "t": "animationcancel",
+          "ms": 1184.7999999970198,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 1199.2000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1366,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ]
+    },
+    {
+      "stage": "initial",
+      "variant": "S",
+      "width": 1280,
+      "intervalMs": 39.1,
+      "landedBeforeEndCancel": true,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 1112.8999999910593,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 1152,
+          "trusted": true
+        },
+        {
+          "t": "animationcancel",
+          "ms": 1167.0999999940395,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 1196.2000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1362.8999999910593,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": []
+    },
+    {
+      "stage": "initial",
+      "variant": "O",
+      "width": 375,
+      "intervalMs": 78.6,
+      "landedBeforeEndCancel": true,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 1274.8999999910593,
+          "trusted": true
+        },
+        {
+          "t": "animationstart",
+          "ms": 1451.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 1497.5999999940395,
+          "trusted": true
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 1530.0999999940395,
+          "trusted": true
+        },
+        {
+          "t": "animationcancel",
+          "ms": 1548.3999999910593,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 1568.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 1736.7999999970198,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ]
+    },
+    {
+      "stage": "initial",
+      "variant": "O",
+      "width": 1280,
+      "intervalMs": 177.8,
+      "landedBeforeEndCancel": false,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 2224.5,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 2388.1000000089407,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 2402.300000011921,
+          "trusted": true
+        },
+        {
+          "t": "animationstart",
+          "ms": 2449.2000000029802,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 2615.4000000059605,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": []
+    },
+    {
+      "stage": "focused",
+      "variant": "SS",
+      "width": 375,
+      "intervalMs": 263.2,
+      "landedBeforeEndCancel": false,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 4301.70000000298,
+          "trusted": true
+        },
+        {
+          "t": "animationstart",
+          "ms": 4761.70000000298,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 4913.79999999702,
+          "trusted": true
+        },
+        {
+          "t": "animationend",
+          "ms": 4934.20000000298,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 5024.899999991059,
+          "trusted": true
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "variant": "SS",
+      "width": 1280,
+      "intervalMs": 113.1,
+      "landedBeforeEndCancel": true,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 3590.3999999910593,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 3703.5,
+          "trusted": true
+        },
+        {
+          "t": "animationcancel",
+          "ms": 3760.8999999910593,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": []
+    },
+    {
+      "stage": "focused",
+      "variant": "O",
+      "width": 375,
+      "intervalMs": 198,
+      "landedBeforeEndCancel": false,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 3471.5,
+          "trusted": true
+        },
+        {
+          "t": "animationstart",
+          "ms": 3775.2999999970198,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "log",
+          "ms": 3907.2000000029802,
+          "trusted": true
+        },
+        {
+          "t": "animationend",
+          "ms": 3943.9000000059605,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 3973.2999999970198,
+          "trusted": true
+        },
+        {
+          "t": "animationstart",
+          "ms": 4042.1000000089407,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": [
+        {
+          "before": "hidden",
+          "logVisible": true
+        },
+        {
+          "after": "visible"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "variant": "O",
+      "width": 1280,
+      "intervalMs": 92.5,
+      "landedBeforeEndCancel": true,
+      "orientationBefore": "a8",
+      "orientationAfter": "h1",
+      "ev": [
+        {
+          "t": "animationstart",
+          "ms": 3310.300000011921,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "click",
+          "role": "flip",
+          "ms": 3402.800000011921,
+          "trusted": true
+        },
+        {
+          "t": "animationcancel",
+          "ms": 3439.300000011921,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationstart",
+          "ms": 3461,
+          "sq": "e4",
+          "node": 1
+        },
+        {
+          "t": "animationend",
+          "ms": 3628.5,
+          "sq": "e4",
+          "node": 1
+        }
+      ],
+      "savedMoves": [
+        "e2e4"
+      ],
+      "savedLengths": [
+        1
+      ],
+      "signals": []
+    }
+  ],
+  "bundles": {
+    "O": {
+      "tree": "a2fcfc84062c98353e0669508ad8ef332b2de164",
+      "assets": 9,
+      "assetsManifestSHA256": "a005876f9fa5495d685d6532263b1f197b9c79d47e32eb4fa44404b29e35e568",
+      "indexSHA256": "d66269f016625139ca72be78b43d528a6647f4994c2807fce33d86b10d048981",
+      "selected": []
+    },
+    "S": {
+      "tree": "c309ec5e5873cc4c65efc5407e2539d76a95873d",
+      "assets": 9,
+      "assetsManifestSHA256": "69b504db023ff55b077197cbf5f0effea0f30305d95fb9c9f103b83664d1336e",
+      "indexSHA256": "12fdf634cda396115fa86fdd8a03356a24e3971988c1e131f6a61677f5bf3710",
+      "selected": []
+    },
+    "SS": {
+      "tree": "92046d1cbf5bbfe3ed0c439ae350d6faedbb50ab",
+      "assets": 9,
+      "assetsManifestSHA256": "89cde08842bc835ae7fe126ad1c38aa2033e6b1933c708a99bc9b92e1b81e898",
+      "indexSHA256": "293cd4ba2dc981e1d36481c5d533f2f48358db09bd1e549ae24b3bb83968f7cd",
+      "selected": []
+    }
+  },
+  "scope": "Windows Google Chrome headless; Playwright via mouse input/CDP, VI, synthetic local fixture accounts; packaged UIs; widths are desktop viewports, not physical phones/FPS measurements",
+  "inputSpec": {
+    "original": "60c98a188c66a616e2e0feedd128db9a5136f103061790581b3ab3e8550fbbd3",
+    "step3": "2707049fdc89a3ecd61af8f084bfadf646306a19ae11bd8e52e7da8f381e0c9e"
+  }
+}
