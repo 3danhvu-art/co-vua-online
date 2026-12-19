@@ -63,7 +63,8 @@ export function evaluateWeirdBaseline(state: WeirdState, side: Color): number {
 
 export function orderValue(state: WeirdState, move: WeirdMove): number {
   const victim = move.kind === 'enpassant' ? 100 : VALUE[state.board[move.to]?.type ?? 'k'];
-  const capture = move.kind === 'bash' || move.kind === 'pass' ? 0 : victim;
+  // Dịch Chuyển (ruleset 4) đổi chỗ với quân mình: không phải nước ăn.
+  const capture = move.kind === 'bash' || move.kind === 'pass' || move.kind === 'swap' ? 0 : victim;
   const promotion = move.promotion ? VALUE[move.promotion] - VALUE.p : 0;
   return capture + promotion + (move.kind === 'castle' || move.kind === 'forceCastle' ? 20 : 0);
 }
