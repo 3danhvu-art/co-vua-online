@@ -2,11 +2,21 @@
 
 **Ước lượng toàn lộ trình 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
 
+## QA S ngày 19/12/2026
+
+[Phân công Web và App/CLI](r32/coordinator/qa-s-main-handoff.md) · [10 bước vá](r32/coordinator/qa-s-inputs.tsv) · [7 ca điều phối](r32/coordinator/qa-r-save-probe.tsx.txt)
+
+Chờ báo cáo QA S. Ưu tiên kiểm thứ tự lưu cùng tài khoản, giới hạn dữ liệu và đối chứng trình duyệt ở 375 px. Chưa duyệt thay đổi dịch vụ hoặc phát hành.
+
 ## QA R ngày 19/12/2026
 
-[Phân công Web và App/CLI](r32/coordinator/qa-r-main-handoff.md) · [9 bước vá](r32/coordinator/qa-r-inputs.tsv) · [Đối chiếu Q](r32/coordinator/qa-q-release-decision.md)
+[Kết luận điều phối](r32/coordinator/qa-r-release-decision.md) · [Phân công R](r32/coordinator/qa-r-main-handoff.md) · [Web R](r32/web/20261219T084649Z-web-qa-r/report.md) · [App/CLI R](r32/phase-b/20261219T084655Z-app-cli-qa-r/report.md)
 
-Đã giao QA R trên nền `fc43ee2`, chờ hai báo cáo độc lập. Điều phối đã dựng và đối chiếu 9/9 bước vá. F1/F1a vẫn BLOCKED, cần xác định nguồn ghi, phân biệt trạng thái lưu và chứng minh khả năng quay lui an toàn. SLIDE cần kiểm bản bổ sung bằng thao tác trong 180 ms khi quân đang trượt. FLIP xét riêng, chưa duyệt merge. Giữ nguyên 72/100 và Gate 01 BLOCKED.
+| Hạng mục | Kết quả trên fc43ee2 | Quyết định |
+| --- | --- | --- |
+| F1/F1a và đề xuất RP | RP đạt 1.112/1.114 Vitest. Bộ kiểm riêng 5/7, hai lỗi báo lưu sai trong mô phỏng khi đảo thứ tự ghi và hợp nhất trên 1.000 ID. | BLOCKED. Còn thiếu dịch vụ chặn đường ghi cũ và bằng chứng quay lui an toàn. |
+| SLIDE | Bản một bước còn trượt lại. Bản hai bước SS đạt 1.091/1.091 và đối chứng desktop. | Chỉ trình xét SS. Chờ kiểm độc lập đường đi qua Nhật ký ở 375 px trước khi xét web chung. |
+| FLIP | Tách khỏi QA R và S. | Giữ điều kiện của Q. |
 
 ## QA Q ngày 19/12/2026
 
@@ -724,3 +734,4 @@ Cột cuối chỉ tính phần bổ sung **sau** mốc 60. Những công việc
 | 19/12/2026 | 72/100 | [Bàn giao QA Q](r32/coordinator/qa-q-main-handoff.md) sau phát hành riêng D2 và #122. Ưu tiên tách tiến độ học, xoay bàn và trượt quân. Thay đổi 0 điểm. Gate 01 BLOCKED. |
 | 19/12/2026 | 72/100 | [Đối chiếu QA Q](r32/coordinator/qa-q-release-decision.md). Chỉ FLIP được đề xuất xét riêng. Giữ F1/F1a và SLIDE. Thay đổi 0 điểm. Gate 01 BLOCKED. |
 | 19/12/2026 | 72/100 | [Phân công QA R](r32/coordinator/qa-r-main-handoff.md) cho Web và App/CLI, kiểm riêng F1/F1a và SLIDE. Thay đổi 0 điểm. Gate 01 BLOCKED. |
+| 19/12/2026 | 72/100 | [Đối chiếu R](r32/coordinator/qa-r-release-decision.md) và [phân công S](r32/coordinator/qa-s-main-handoff.md). Giữ F BLOCKED, SS cần kiểm màn hình hẹp. Thay đổi 0 điểm. Gate 01 BLOCKED. |

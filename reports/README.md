@@ -1,10 +1,16 @@
 # WeirdChess · Bàn giao Gate 01
 
-**19/12/2026 · QA R · 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
+**19/12/2026 · QA S · 72/100 · Gate 01 BLOCKED · Chưa duyệt phát hành toàn hệ thống**
 
 ## Việc đang giao
 
-Đọc [phân công QA R](r32/coordinator/qa-r-main-handoff.md) và [9 bước vá](r32/coordinator/qa-r-inputs.tsv). Web và App/CLI cùng kiểm F1/F1a và SLIDE trên nền `fc43ee2`. Ưu tiên xác định nguồn ghi khi có tiến độ ngoại tuyến và kiểm độc lập thao tác xoay giữa hoạt ảnh. FLIP xét riêng ngoài hai phần việc này. Chỉ cho phép QA cô lập và công bố báo cáo đã lọc.
+Đọc [kết luận QA R](r32/coordinator/qa-r-release-decision.md), [phân công QA S](r32/coordinator/qa-s-main-handoff.md) và [10 bước vá](r32/coordinator/qa-s-inputs.tsv). Web xử lý hai trường hợp báo đồng bộ sai đã tái hiện trong mô phỏng. App/CLI ưu tiên kiểm SS ở 375 px rồi đối chiếu bản lưu RP trên dịch vụ QA cô lập. Chưa duyệt merge hoặc phát hành.
+
+## Kết quả QA R
+
+[Phân công R](r32/coordinator/qa-r-main-handoff.md) · [Web R](r32/web/20261219T084649Z-web-qa-r/report.md) · [App/CLI R](r32/phase-b/20261219T084655Z-app-cli-qa-r/report.md) · [7 ca điều phối](r32/coordinator/qa-r-save-probe.tsx.txt)
+
+SS đạt đối chứng desktop, còn thiếu kiểm độc lập xoay và hoàn tác qua Nhật ký trên màn hình hẹp. F1/F1a vẫn BLOCKED. FLIP tiếp tục xét riêng.
 
 ## Kết quả QA Q
 

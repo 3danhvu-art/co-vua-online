@@ -1,0 +1,132 @@
+// @vitest-environment jsdom
+import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {afterEach, it, expect} from 'vitest';
+import type {SupabaseClient} from '@supabase/supabase-js';
+import {LearningProgressProvider, useLearningScope, useLearningWriter, useProgressSnapshot} from './learningScope';
+import type {LearningProgressRow} from './progressSync';
+
+const current = () => true;
+const ids = (n: number) => Array.from({length: n}, (_,i) => 'p' + i);
+afterEach(() => {cleanup(); localStorage.clear()});
+
+function Probe({n}: {n: number}) {
+  const s = useLearningScope();
+  const data = useProgressSnapshot(s);
+  const writer = useLearningWriter(s, undefined, 1);
+  return <>
+    <output>{writer.phase}/{data.solvedPuzzleIds.length}</output>
+    <button onClick={() => {
+      s.store.setItem('co-vua:puzzles', JSON.stringify({solvedIds: ids(n)}));
+      s.changed();
+      writer.save();
+    }}>edit</button>
+  </>;
+}
+
+for (const [local, other] of [[999,0],[1000,0],[1001,0],[1,999],[1,1000]]) {
+  it('local=' + local + ' cloud=' + other, async () => {
+    const writes: LearningProgressRow[] = [];
+    let reads = 0;
+    const cloud = {
+      user_id: 'synthetic', puzzle_rating: 800, puzzle_streak: 0, puzzle_best_streak: 0,
+      solved_puzzle_ids: ids(other).map(x => 'remote-' + x), failed_puzzle_ids: [],
+      completed_lesson_ids: [], updated_at: new Date(0).toISOString()
+    };
+    const query = {
+      select(){return this}, eq(){return this}, retry(){return this},
+      setHeader(){return this}, abortSignal(){return this},
+      async maybeSingle() {
+        // Initial hydration is empty. A separate device adds history before the next read.
+        return {data: ++reads === 1 || other === 0 ? null : cloud, error: null};
+      },
+      upsert(row: LearningProgressRow) {writes.push(row);return this}, error: null
+    };
+    const client = {
+      supabaseUrl: 'https://qa.invalid', from: () => query,
+      auth: {getSession: async () => ({data:{session:{user:{id:'synthetic'}, access_token:'fixture'}}})}
+    } as unknown as SupabaseClient;
+    render(<LearningProgressProvider client={client} generation={1} userId="synthetic" isCurrent={current}>
+      <Probe n={local}/>
+    </LearningProgressProvider>);
+    await waitFor(() => expect(reads).toBe(1));
+    fireEvent.click(screen.getByRole('button'));
+    const status = () => screen.getByRole('status').textContent!;
+    await waitFor(() => expect(status()).toMatch(/^(saved|unknown)\//));
+    const sent = writes[0]?.solved_puzzle_ids ?? [];
+    const missing = cloud.solved_puzzle_ids.filter(x => !sent.includes(x)).length;
+    console.log(JSON.stringify({local, other, reads, writes:writes.length, sent:sent.length, missing, phaseAndLocalCount:status()}));
+    expect(reads).toBe(2);
+    if (local + other <= 1000) {
+      expect(status()).toBe('saved/' + (local+other));
+      expect(sent.length).toBe(local+other);
+    }
+    if (status().startsWith('saved/')) {
+      expect(sent.length).toBe(local+other);
+      expect(missing).toBe(0);
+    }
+  });
+}
+
+// Same owner, two saves. Hold the first write BEFORE the fake service commits it.
+function TwoEdits() {
+  const s = useLearningScope();
+  const data = useProgressSnapshot(s);
+  const w = useLearningWriter(s, undefined, 5);
+  return <>
+    <output>{w.phase}/{data.solvedPuzzleIds.length}</output>
+    <button onClick={() => {
+      const solvedIds = ['pz-01','pz-02'].slice(0,data.solvedPuzzleIds.length + 1);
+      s.store.setItem('co-vua:puzzles', JSON.stringify({solvedIds}));
+      s.changed(); w.save();
+    }}>solve</button>
+  </>;
+}
+
+for (const delayed of [false,true]) it('two same-owner saves, hold first before commit=' + delayed, async () => {
+  let row: LearningProgressRow|null = null;
+  const sent: number[] = [], committed: number[] = [];
+  let release!: () => void;
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  let reads = 0;
+  const client = {
+    supabaseUrl: 'https://qa.invalid',
+    auth: {getSession: async () => ({data:{session:{user:{id:'synthetic'}, access_token:'fixture'}}})},
+    from: () => ({
+      select(){return this}, eq(){return this}, retry(){return this},
+      setHeader(){return this}, abortSignal(){return this},
+      async maybeSingle(){ reads++; return {data:row, error:null} },
+      upsert(data:LearningProgressRow) {
+        const count = data.solved_puzzle_ids.length;
+        sent.push(count);
+        const write = (async()=>{
+          if (delayed && sent.length === 1) await hold;
+          row = data; committed.push(count);
+          return {error:null};
+        })();
+        return Object.assign(write, {
+          retry(){return this}, setHeader(){return this}, abortSignal(){return this}
+        });
+      }
+    })
+  } as unknown as SupabaseClient;
+  const view = () => <LearningProgressProvider client={client} generation={1} userId="synthetic" isCurrent={current}>
+    <TwoEdits/>
+  </LearningProgressProvider>;
+  const ui=render(view());
+  const status=()=>screen.getByRole('status').textContent!;
+  await waitFor(()=>expect(reads).toBe(1));
+  fireEvent.click(screen.getByRole('button'));
+  await waitFor(()=>expect(sent).toEqual([1]));
+  if (!delayed) await waitFor(()=>expect(status()).toBe('saved/1'));
+  fireEvent.click(screen.getByRole('button'));
+  // Give the second save a chance to finish. A serialized writer may wait for release.
+  await act(async()=>{await new Promise(r=>setTimeout(r,120))});
+  await act(async()=>{release(); await hold});
+  await waitFor(()=>expect(committed).toHaveLength(2));
+  await act(async()=>{await new Promise(r=>setTimeout(r,35))});
+  ui.rerender(view());
+  console.log(JSON.stringify({delayed,sent,committed,phaseAndLocalCount:status()}));
+  expect(sent).toEqual([1,2]);
+  if (!delayed) expect(status()).toBe('saved/2');
+  if (committed.at(-1) !== 2) expect(status()).not.toBe('saved/2');
+});
